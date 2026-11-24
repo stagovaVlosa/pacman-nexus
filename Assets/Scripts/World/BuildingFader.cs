@@ -189,6 +189,13 @@ namespace Nexus
             if (transparentCopies.TryGetValue(src, out var copy) && copy != null) return copy;
             copy = new Material(src) { name = src.name + " (Faded)" };
             Visuals.MakeTransparent(copy);
+            // 24 Nov: URP "Preserve Specular Lighting" keeps reflections at full strength even at alpha 0.08,
+            // so a faded building showed up as a blue ghost (reflected night sky). Fade everything with alpha.
+            copy.SetFloat("_BlendModePreserveSpecular", 0f);
+            copy.SetFloat("_EnvironmentReflections", 0f);
+            copy.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+            copy.SetFloat("_SpecularHighlights", 0f);
+            copy.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
             transparentCopies[src] = copy;
             return copy;
         }

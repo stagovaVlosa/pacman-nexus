@@ -69,6 +69,14 @@ namespace Nexus
                     "Careful: purple Sentinels guard the Nexus Cores here. Get too close and they attack.",
                     "Collect the 10 Cores and bring the Skyline Generator back online!"
                 };
+                case 3: return new[]
+                {
+                    "We're below the city now. The old Underground Transit network... it still has power.",
+                    "These tunnels are older than the city itself. They were part of the original energy grid.",
+                    "Some trains still run on the old lines. Watch the red lights - when they flash, get off the tracks!",
+                    "Something is glitching down here. Bugs that move in ways I can't predict.",
+                    "Find the 10 Nexus Cores and restart the Underground Generator!"
+                };
                 default: return new[] { "A new region. Find the 10 Nexus Cores and restart the Generator!" };
             }
         }

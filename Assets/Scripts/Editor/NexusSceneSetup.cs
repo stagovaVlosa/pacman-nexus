@@ -17,6 +17,8 @@ namespace Nexus.EditorTools
         const string Level1Scene = "Assets/Scenes/Level1_NeonDistrict.unity";
         const string Level2Layout = "Assets/Levels/Level2_SkylineZone.txt";
         const string Level2Scene = "Assets/Scenes/Level2_SkylineZone.unity";
+        const string Level3Layout = "Assets/Levels/Level3_UndergroundTransit.txt";
+        const string Level3Scene = "Assets/Scenes/Level3_UndergroundTransit.unity";
         const string VolumePath = "Assets/Settings/NexusVolumeProfile.asset";
 
         [MenuItem("Nexus/Create Level 1 Scene")]
@@ -28,6 +30,49 @@ namespace Nexus.EditorTools
         {
             CreateLevel(Level2Layout, Level2Scene, "Skyline Zone", 2, LevelTheme.SkylineZone, "");
             LinkLevel1ToLevel2();
+        }
+
+        [MenuItem("Nexus/Create Level 3 Scene")]
+        public static void CreateLevel3()
+        {
+            CreateLevel(Level3Layout, Level3Scene, "Underground Transit", 3, LevelTheme.UndergroundTransit, "");
+            var lb = Object.FindFirstObjectByType<LevelBuilder>();
+            if (lb != null)
+            {
+                lb.realisticLook = true;
+                EditorUtility.SetDirty(lb);
+                EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
+            }
+            LinkLevel2ToLevel3();
+        }
+
+        /// <summary>Sets Level 2's next scene to Level 3 (without rebuilding Level 2) and updates the Build Settings.</summary>
+        [MenuItem("Nexus/Link Level 2 -> Level 3")]
+        public static void LinkLevel2ToLevel3()
+        {
+            var current = EditorSceneManager.GetActiveScene().path;
+            var scene = EditorSceneManager.OpenScene(Level2Scene, OpenSceneMode.Single);
+            var lb = Object.FindFirstObjectByType<LevelBuilder>();
+            if (lb != null)
+            {
+                lb.nextScenePath = Level3Scene;
+                EditorUtility.SetDirty(lb);
+                EditorSceneManager.SaveScene(scene);
+            }
+            UpdateBuildSettings();
+            if (!string.IsNullOrEmpty(current) && current != Level2Scene) EditorSceneManager.OpenScene(current, OpenSceneMode.Single);
+            Debug.Log("Nexus: Level 2 now continues to Level 3. Build Settings updated.");
+        }
+
+        static void UpdateBuildSettings()
+        {
+            var list = new System.Collections.Generic.List<EditorBuildSettingsScene>
+            {
+                new EditorBuildSettingsScene(Level1Scene, true),
+                new EditorBuildSettingsScene(Level2Scene, true)
+            };
+            if (System.IO.File.Exists(Level3Scene)) list.Add(new EditorBuildSettingsScene(Level3Scene, true));
+            EditorBuildSettings.scenes = list.ToArray();
         }
 
         /// <summary>Sets Level 1's next scene to Level 2 (without rebuilding Level 1) and updates the Build Settings.</summary>
@@ -46,11 +91,7 @@ namespace Nexus.EditorTools
                 EditorUtility.SetDirty(lb);
                 EditorSceneManager.SaveScene(scene);
             }
-            EditorBuildSettings.scenes = new[]
-            {
-                new EditorBuildSettingsScene(Level1Scene, true),
-                new EditorBuildSettingsScene(Level2Scene, true)
-            };
+            UpdateBuildSettings();
             if (!string.IsNullOrEmpty(current) && current != Level1Scene) EditorSceneManager.OpenScene(current, OpenSceneMode.Single);
             Debug.Log("Nexus: Level 1 now continues to Level 2 (ENTER after the Generator). Build Settings updated.");
         }

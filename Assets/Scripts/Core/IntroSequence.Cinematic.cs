@@ -75,9 +75,9 @@ namespace Nexus
                 p1 = "CORE WATCH", p1d = "Patrols in a ring around a Nexus Core", p2 = "AMBUSH", p2d = "Attacks within 3 blocks" },
         };
 
-        static readonly string[] DistrictNames = { "NEON DISTRICT", "SKYLINE ZONE", "", "", "" };
-        static readonly string[] DistrictDesc = { "Rain-soaked streets under a dead skyline.", "Sky bridges high above the clouds.", "", "", "" };
-        static readonly string[] DistrictThreats = { "HUNTER · PATROLLER · BLOCKER", "HUNTER · PATROLLER · SENTINEL", "", "", "" };
+        static readonly string[] DistrictNames = { "NEON DISTRICT", "SKYLINE ZONE", "UNDERGROUND", "", "" };
+        static readonly string[] DistrictDesc = { "Rain-soaked streets under a dead skyline.", "Sky bridges high above the clouds.", "A railway labyrinth beneath the city.", "", "" };
+        static readonly string[] DistrictThreats = { "HUNTER · PATROLLER · BLOCKER", "HUNTER · PATROLLER · SENTINEL", "HUNTER · SENTINEL · GLITCH · TRAINS", "", "" };
 
         // ================================================================ flow
 
@@ -159,8 +159,11 @@ namespace Nexus
             if (skip) goto Menu;
 
             // 2. low dolly along a sky bridge
-            Caption("SKY BRIDGES", L(1));
-            yield return Shot(4f, t => { float x = 2f + 10f * t; return Cm(G(x, 13.5f, 1.0f), G(x + 5f, 13.5f, 0.45f), 54f, 1.5f); });
+            Caption(n == 3 ? "TRAIN LINES" : "SKY BRIDGES", L(1));
+            if (n == 3)   // low dolly along the third east-west train line (no parked train on its west part)
+                yield return Shot(4f, t => { float x = 2f + 12f * t; return Cm(G(x, 16f, 0.9f), G(x + 5f, 16f, 0.35f), 54f, 1.5f); });
+            else
+                yield return Shot(4f, t => { float x = 2f + 10f * t; return Cm(G(x, 13.5f, 1.0f), G(x + 5f, 13.5f, 0.45f), 54f, 1.5f); });
             if (skip) goto Menu;
 
             // 3. the offline Generator
@@ -838,7 +841,13 @@ namespace Nexus
             float t = Time.time - titleStart, a = titleFade;
             Box(new Rect(0, VH * 0.2f, VW, VH * 0.6f), new Color(0f, 0f, 0f, 0.35f * a));
             float cy = VH * 0.4f;
-            DrawTracked(titleMain, bTitle, VW / 2f, cy, Mathf.Lerp(70f, titleMain.Length > 8 ? 4f : 8f, Ease(t / 0.7f)), new Color(1f, 1f, 1f, a));
+            // long names (e.g. UNDERGROUND TRANSIT) are shrunk so they fit the screen (24 Nov)
+            int keepTitleSize = bTitle.fontSize;
+            float finalGap = titleMain.Length > 8 ? 4f : 8f, titleW = finalGap * (titleMain.Length - 1);
+            foreach (char ch in titleMain) titleW += bTitle.CalcSize(new GUIContent(ch.ToString())).x;
+            if (titleW > VW * 0.86f) bTitle.fontSize = Mathf.Max(60, Mathf.FloorToInt(keepTitleSize * VW * 0.86f / titleW));
+            DrawTracked(titleMain, bTitle, VW / 2f, cy, Mathf.Lerp(70f, finalGap, Ease(t / 0.7f)), new Color(1f, 1f, 1f, a));
+            bTitle.fontSize = keepTitleSize;
             float a2 = Mathf.Clamp01((t - 0.15f) / 0.3f) * a;
             var y = Visuals.NeonYellow;
             DrawTracked(titleSecond, bNexus, VW / 2f, cy + 118f, Mathf.Lerp(70f, 30f, Ease((t - 0.15f) / 0.7f)), new Color(y.r, y.g, y.b, a2));

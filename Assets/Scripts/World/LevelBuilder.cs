@@ -12,6 +12,10 @@ namespace Nexus
     ///   H  Chaser spawn   B  Blocker post     1-9  Patroller route: two cells with the same digit
     ///   S  Sentinel (guards the nearest Nexus Core, Level 2+)
     ///   Power-ups: *  Devour Mode   &gt;  Speed Burst   +  Energy Shield   %  Magnet
+    ///   Level 3 (Underground Transit), all walkable with an orb unless noted:
+    ///   =  train track east-west   |  train track north-south   _  station platform (safe)
+    ///   T  parked abandoned train (a wall)   W  wrap tunnel at the edge of the map
+    ///   X  Glitch spawn (for now only an orb; the teleporting Glitch comes later)
     ///   (a layout without any power-up gets a default set: 4 Devour near the corners, 2 Speed, 2 Shield, 1 Magnet)
     /// Row 0 of the text is the far (top) side of the maze.
     /// </summary>
@@ -62,6 +66,14 @@ namespace Nexus
 
         /// <summary>Cells that started with a Nexus Core (use HasCore to see if it is still there).</summary>
         public readonly List<Vector2Int> CoreCells = new List<Vector2Int>();
+
+        /// <summary>Level 3: cells with train tracks ('=' and '|'), platforms ('_'), parked trains ('T', walls) and wrap tunnels ('W').</summary>
+        public readonly HashSet<Vector2Int> TrackCells = new HashSet<Vector2Int>();
+        public readonly HashSet<Vector2Int> PlatformCells = new HashSet<Vector2Int>();
+        public readonly HashSet<Vector2Int> ParkedTrainCells = new HashSet<Vector2Int>();
+        public readonly HashSet<Vector2Int> WrapCells = new HashSet<Vector2Int>();
+        /// <summary>Track cell -> true when the track runs north-south ('|'), false for east-west ('=').</summary>
+        public readonly Dictionary<Vector2Int, bool> TrackVertical = new Dictionary<Vector2Int, bool>();
 
         bool[,] walls;
         readonly Dictionary<Vector2Int, Collectible> collectibles = new Dictionary<Vector2Int, Collectible>();
@@ -156,12 +168,30 @@ namespace Nexus
                     char ch = x < rows[y].Length ? rows[y][x] : '#';
                     var cell = new Vector2Int(x, y);
                     if (ch == '#') walls[x, y] = true;
+                    else if (ch == 'T') { walls[x, y] = true; ParkedTrainCells.Add(cell); }
                     else walkableItems.Add((cell, ch));
+                    // Level 3 sets must be known before the walls are built (they decorate the faces next to them)
+                    if (ch == '=' || ch == '|') { TrackCells.Add(cell); TrackVertical[cell] = ch == '|'; }
+                    else if (ch == '_') PlatformCells.Add(cell);
+                    else if (ch == 'W') WrapCells.Add(cell);
                 }
             }
 
+            // Items standing on a platform (a Core, a Bug...) still get the platform under them
+            var platformFill = new List<Vector2Int>();
+            foreach (var (cell, ch) in walkableItems)
+            {
+                if (ch == '_' || ch == '=' || ch == '|') continue;
+                bool ew = rows[cell.y].Length > cell.x + 1 && cell.x > 0 && rows[cell.y][cell.x - 1] == '_' && rows[cell.y][cell.x + 1] == '_';
+                bool ns = cell.y > 0 && cell.y + 1 < Height && cell.x < rows[cell.y - 1].Length && cell.x < rows[cell.y + 1].Length
+                          && rows[cell.y - 1][cell.x] == '_' && rows[cell.y + 1][cell.x] == '_';
+                if (ew || ns) platformFill.Add(cell);
+            }
+            foreach (var c in platformFill) PlatformCells.Add(c);
+
             // Pass 2: build
-            RealisticCity.SetSSAO(realisticLook);
+            // SSAO off underground: ~20 ms per frame on a laptop GPU, and the dark tunnels barely show it
+            RealisticCity.SetSSAO(realisticLook && theme != LevelTheme.UndergroundTransit);
             if (realisticLook && wallPrefab == null)
                 RealisticCity.BuildMazeBuildings(this, wallsRoot);
             else
@@ -184,6 +214,25 @@ namespace Nexus
                 switch (ch)
                 {
                     case '.':
+                        AddCollectible(cell, Collectible.Kind.Orb, itemsRoot);
+                        break;
+                    case '=':
+                    case '|':
+                        TrackCells.Add(cell);
+                        TrackVertical[cell] = ch == '|';
+                        AddCollectible(cell, Collectible.Kind.Orb, itemsRoot);
+                        break;
+                    case '_':
+                        PlatformCells.Add(cell);
+                        AddCollectible(cell, Collectible.Kind.Orb, itemsRoot);
+                        break;
+                    case 'W':
+                        WrapCells.Add(cell);
+                        AddCollectible(cell, Collectible.Kind.Orb, itemsRoot);
+                        break;
+                    case 'X':
+                        // Glitch spawn: empty (with an orb) until the Glitch Bug exists - a second Hunter made the wide
+                        // Level 3 too hard (Autopilot lost all lives)
                         AddCollectible(cell, Collectible.Kind.Orb, itemsRoot);
                         break;
                     case 'C':

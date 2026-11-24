@@ -13,7 +13,7 @@ namespace Nexus
     /// Real art (prefabs) can replace this later through LevelBuilder.wallPrefab.
     /// </summary>
     /// <summary>Look of a level (CityVisuals builds buildings, streets, ground and atmosphere for it).</summary>
-    public enum LevelTheme { NeonDistrict, SkylineZone }
+    public enum LevelTheme { NeonDistrict, SkylineZone, UndergroundTransit }
 
     public static class CityVisuals
     {

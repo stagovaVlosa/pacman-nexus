@@ -21,7 +21,7 @@ namespace Nexus
     ///  - dark moonlit lighting, SSAO, fog, calm bloom, filmic grading and a touch of film grain.
     /// Pac-Man, the Bugs, the grid and the gameplay are not touched.
     /// </summary>
-    public static class RealisticCity
+    public static partial class RealisticCity
     {
         /// <summary>True while a level is built/played with the realistic look (other scripts tone their neon down).</summary>
         public static bool Active;
@@ -44,6 +44,7 @@ namespace Nexus
             lightsRoot = new GameObject("StreetLights").transform;
             lightsRoot.SetParent(level.transform, false);
             lightCount = 0; signLightCount = 0;
+            if (Under) { BuildUndergroundWalls(level, wallsRoot); return; }   // Level 3: RealisticCity.Underground.cs
             var used = new HashSet<Vector2Int>();
             for (int y = 0; y < level.Height; y++)
                 for (int x = 0; x < level.Width; x++)
@@ -58,6 +59,7 @@ namespace Nexus
         /// <summary>Background city around the maze (merged into big meshes later by CityVisuals.Optimize).</summary>
         public static void BuildSkyline(LevelBuilder level, Transform city, int band)
         {
+            if (Under) { BuildUndergroundBand(level, city, band); return; }
             EnsureMaterials();
             var used = new HashSet<Vector2Int>();
             for (int y = -band; y < level.Height + band; y++)
@@ -120,6 +122,7 @@ namespace Nexus
         public static void BuildStreets(LevelBuilder level, Transform city, int band)
         {
             if (Sky) { BuildSkyBridges(level, city, band); return; }
+            if (Under) { BuildUndergroundFloor(level, city, band); return; }
             EnsureMaterials();
             float cs = level.cellSize;
 
@@ -219,6 +222,7 @@ namespace Nexus
         public static void ApplyAtmosphere()
         {
             if (Sky) { ApplySkyAtmosphere(); return; }
+            if (Under) { ApplyUndergroundAtmosphere(); return; }
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogColor = Hex("#10131D");
@@ -416,6 +420,7 @@ namespace Nexus
         /// <summary>Turns the URP Screen Space Ambient Occlusion feature on or off (soft contact shadows).</summary>
         public static void SetSSAO(bool on)
         {
+            if (on && PerformanceGuard.Active) on = false;   // weak GPU: keep SSAO off while playing (24 Nov)
             var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
             if (urp == null) return;
             var field = typeof(UniversalRenderPipelineAsset).GetField("m_RendererDataList", BindingFlags.NonPublic | BindingFlags.Instance);
