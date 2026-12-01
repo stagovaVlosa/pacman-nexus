@@ -54,7 +54,9 @@ namespace Nexus
             get
             {
                 var gm = GameManager.Instance;
-                return gm != null && !gm.LevelComplete && !gm.GameOver && !IntroSequence.Active;
+                // PBT9 BUG-02: after the LAST region is restored there is no ENTER to continue, so ESC must open
+                // the menu (otherwise the player is stuck). With a next region ENTER loads it, so ESC stays off.
+                return gm != null && (!gm.LevelComplete || !gm.HasNextLevel) && !gm.GameOver && !IntroSequence.Active;
             }
         }
 

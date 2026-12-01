@@ -321,3 +321,16 @@ User picked the direction "Rusty industrial" (over "Clean modern metro" and "Tox
 - Fix: new `Core/PerformanceGuard.cs` (RuntimeInitializeOnLoadMethod). Only on a weak GPU (Intel integrated, not Arc, or <1.5 GB VRAM), only while playing: Render Scale 0.75, main light shadows 1024 / 1 cascade, SSAO off. Original URP asset values come back on Stop (Application.quitting) - project settings stay full quality, strong PCs get the full look. `RealisticCity.SetSSAO` now keeps SSAO off while the guard is active (one line). Gameplay, levels, content untouched.
 - Tested: compiles, no errors; Level 1 in Play ~30-34 ms/frame (~30 fps, was ~64 ms); after Stop: scale 1, 2048/2, SSAO on, asset not dirty.
 - If still not smooth enough: make a Windows build (faster than the editor), or Render Scale 0.65.
+
+
+## PBT9 testing and debugging (1 Dec)
+- Tested in Editor (main@3742600, v0.1.0) following the book chapter 3.6 (5 steps). Evidence filled in PBT9_Evidenca_Praktike_Testim_Debugging_ xlsx; screenshots in Docs/Screenshots/PBT9/.
+- Fixed (NOT committed yet, need a teammate retest -> VERIFIED):
+  - BUG-01 Generator activated when Pac-Man reversed just before it (instant reverse swaps cell/target). New PlayerMovement.LastReachedCell; Generator uses it.
+  - BUG-02 Stuck after the last region (L3): ESC was blocked at LevelComplete. PauseMenu.CanPause allows ESC when there is no next region; HUD text says PRESS ESC FOR THE MENU.
+  - BUG-03 Energy Blast before the first move did not slide/unfreeze the Bug (BugAI returned before knockback). New BugAI.SlideKnockback, runs before the HasStarted gate.
+  - BUG-04 (regression of BUG-02) REGION RESTORED banner drew over the pause menu. GameHUD skips it while paused.
+  - NexusPlayTests now reads lives.invulnerableTime (was fixed 2 s).
+- Open: NexusPlayTests waits in editor real time while the game uses game time -> 2 timing checks fail (OBS-06); L3 minimap small; intro orbs as big blobs; pause menu lacks Settings/Main Menu; score resets per region (design decision).
+- Regression: Autopilot Bugs ON L1 PASS 49.2 s, L3 PASS 82.4 s; ESC/ENTER flows checked with the real keyboard.
+- Files changed: Player/PlayerMovement.cs, World/Generator.cs, Enemies/BugAI.cs, UI/PauseMenu.cs, UI/GameHUD.cs, Editor/NexusPlayTests.cs.

@@ -276,8 +276,14 @@ namespace Nexus
         {
             if (level == null) return;
             if (GameManager.Instance != null && !GameManager.Instance.IsPlaying) return;
-            // Nothing moves until the player presses a direction (start and after losing a life)
-            if (PlayerMovement.Instance != null && !PlayerMovement.Instance.HasStarted) return;
+            // Nothing moves until the player presses a direction (start and after losing a life).
+            // PBT9 BUG-03: an Energy Blast fired before that still pushes and freezes the Bug (slide + freeze timer run).
+            if (PlayerMovement.Instance != null && !PlayerMovement.Instance.HasStarted)
+            {
+                if (knockT < 1f) SlideKnockback();
+                if (frozenLeft > 0f) frozenLeft -= Time.deltaTime;
+                return;
+            }
 
             if (eatenLeft > 0f)
             {
@@ -290,9 +296,7 @@ namespace Nexus
 
             if (knockT < 1f)
             {
-                // Slide to the knockback cell
-                knockT = Mathf.Min(1f, knockT + Time.deltaTime / KnockDuration);
-                transform.position = Vector3.Lerp(knockFrom, level.CellToWorld(cell, floatHeight), 1f - (1f - knockT) * (1f - knockT));
+                SlideKnockback();   // slide to the knockback cell
             }
             if (frozenLeft > 0f)
             {
@@ -326,6 +330,13 @@ namespace Nexus
             }
 
             AnimateBody();
+        }
+
+        /// <summary>Energy Blast knockback: slide to the knockback cell (ease out).</summary>
+        void SlideKnockback()
+        {
+            knockT = Mathf.Min(1f, knockT + Time.deltaTime / KnockDuration);
+            transform.position = Vector3.Lerp(knockFrom, level.CellToWorld(cell, floatHeight), 1f - (1f - knockT) * (1f - knockT));
         }
 
         void PickNextTarget()
