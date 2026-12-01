@@ -28,6 +28,11 @@ namespace Nexus
         public bool IsMoving => target != cell;
         /// <summary>The cell Pac-Man is moving into (equals CurrentCell when standing still).</summary>
         public Vector2Int TargetCell => target;
+        /// <summary>
+        /// The last cell whose centre Pac-Man really reached (PBT9 BUG-01). An instant reverse swaps cell/target,
+        /// so CurrentCell can name a cell he never entered; the Generator uses this instead.
+        /// </summary>
+        public Vector2Int LastReachedCell { get; private set; }
         /// <summary>False until the player presses a direction (at the start and after losing a life). Bugs wait for it.</summary>
         public bool HasStarted { get; private set; }
 
@@ -51,6 +56,7 @@ namespace Nexus
             level = builder;
             this.start = start;
             cell = target = start;
+            LastReachedCell = start;
             dir = queued = laneReturn = Vector2Int.zero;
             transform.position = level.CellToWorld(start, floatHeight);
             body = transform.Find("Body");
@@ -68,6 +74,7 @@ namespace Nexus
         public void Respawn()
         {
             cell = target = start;
+            LastReachedCell = start;
             dir = queued = laneReturn = Vector2Int.zero;
             queuedNoExpiry = false;
             HasStarted = false;
@@ -107,6 +114,7 @@ namespace Nexus
                     transform.position = goal;
                     remaining -= dist;
                     cell = target;
+                    LastReachedCell = cell;
                     level.OnPlayerEnteredCell(cell);
                     PickNextTarget();
                 }

@@ -135,15 +135,15 @@ namespace Nexus.EditorTools
             bug.transform.position = player.transform.position;
             yield return 0.05f;
             Check(gm.Lives == 2, "no life lost while invulnerable");
-            yield return 1.8f;
-            Check(!lives.IsInvulnerable, "invulnerability ends after 2 seconds");
+            yield return lives.invulnerableTime - 0.2f;   // PBT9: read the real value (3 s), was a fixed 2 s
+            Check(!lives.IsInvulnerable, $"invulnerability ends after {lives.invulnerableTime} seconds");
             bool allVisible = true;
             foreach (var r in player.GetComponentsInChildren<Renderer>()) allVisible &= r.enabled;
             Check(allVisible, "Pac-Man visible again after blinking");
 
             // Two more hits -> game over
             bug.transform.position = player.transform.position;
-            yield return 2.3f;
+            yield return lives.invulnerableTime + 0.3f;
             bug.transform.position = player.transform.position;
             yield return 0.1f;
             Check(gm.Lives == 0 && gm.GameOver, $"game over at 0 lives (lives {gm.Lives}, over {gm.GameOver})");

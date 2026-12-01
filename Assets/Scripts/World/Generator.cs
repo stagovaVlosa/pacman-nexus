@@ -71,7 +71,7 @@ namespace Nexus
         }
 
         public bool PlayerIsHere =>
-            PlayerMovement.Instance != null && PlayerMovement.Instance.CurrentCell == cell;
+            PlayerMovement.Instance != null && PlayerMovement.Instance.LastReachedCell == cell;   // PBT9 BUG-01: not CurrentCell (changes on an instant reverse)
 
         public bool IsActive => active;
 

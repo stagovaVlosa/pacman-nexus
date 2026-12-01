@@ -100,12 +100,12 @@ namespace Nexus
                 GUI.Label(new Rect(0, Screen.height / 2f + 15, Screen.width, 30), $"Score: {gm.Score}", small);
                 GUI.Label(new Rect(0, Screen.height / 2f + 50, Screen.width, 30), "Press SPACE to restart", small);
             }
-            else if (gm.LevelComplete)
+            else if (gm.LevelComplete && !PauseMenu.Paused)   // PBT9 REG-02: the pause menu must not be covered
             {
                 GUI.Label(new Rect(0, Screen.height / 2f - 40, Screen.width, 60), "REGION RESTORED", big);
                 GUI.Label(new Rect(0, Screen.height / 2f + 20, Screen.width, 30), $"Final score: {gm.Score}", small);
                 GUI.Label(new Rect(0, Screen.height / 2f + 55, Screen.width, 30),
-                    gm.HasNextLevel ? "Press ENTER for the next region" : "More regions coming soon", small);
+                    gm.HasNextLevel ? "Press ENTER for the next region" : "More regions coming soon - press ESC for the menu", small);
             }
             else
             {
@@ -654,7 +654,7 @@ namespace Nexus
                 GUI.Label(new Rect(0, VH / 2f + 18f, VW, 30f), $"SCORE  {gm.Score:N0}", cCenter);
                 GUI.Label(new Rect(0, VH / 2f + 56f, VW, 24f), "PRESS SPACE TO RESTART", cSmallC);
             }
-            else if (gm.LevelComplete)
+            else if (gm.LevelComplete && !PauseMenu.Paused)   // PBT9 REG-02: the pause menu must not be covered
             {
                 GUI.color = new Color(0f, 0f, 0f, 0.45f);
                 GUI.DrawTexture(new Rect(0, VH / 2f - 80f, VW, 170f), Texture2D.whiteTexture);
@@ -665,7 +665,7 @@ namespace Nexus
                 GUI.color = Color.white;
                 GUI.Label(new Rect(0, VH / 2f + 22f, VW, 30f), $"FINAL SCORE  {gm.Score:N0}", cCenter);
                 GUI.Label(new Rect(0, VH / 2f + 56f, VW, 24f),
-                    gm.HasNextLevel ? "PRESS ENTER FOR THE NEXT REGION" : "MORE REGIONS COMING SOON", cSmallC);
+                    gm.HasNextLevel ? "PRESS ENTER FOR THE NEXT REGION" : "MORE REGIONS COMING SOON  -  PRESS ESC FOR THE MENU", cSmallC);
             }
             else if (message != null && Time.time < messageUntil)
             {
