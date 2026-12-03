@@ -563,9 +563,11 @@ namespace Nexus
             PrepareCityView();
             RealisticCity.SetCityPower(1f);
             LoadCardImages();
+            BuildCityMap();
             var center = CityCenter();
             float size = level.Width * level.cellSize, angle = 150f;
             selected = Mathf.Clamp(level.levelNumber - 1, 0, 4);
+            mapZoom = 0f; mapFade = 0f;
             menuStart = Time.time;
             float b0 = bars;
             advance = false;
@@ -582,12 +584,15 @@ namespace Nexus
                 var kb = Keyboard.current;
                 if (kb != null && t > 0.3f)
                 {
-                    int dir = 0;
-                    if (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame) dir = 1;
-                    if (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame) dir = -1;
-                    if (dir != 0)
+                    // City Map: move to the nearest district in the pressed direction (map y points down)
+                    Vector2 dir = Vector2.zero;
+                    if (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame) dir = Vector2.right;
+                    if (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame) dir = Vector2.left;
+                    if (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame) dir = Vector2.down;
+                    if (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame) dir = Vector2.up;
+                    if (dir != Vector2.zero)
                     {
-                        int ns = Mathf.Clamp(selected + dir, 0, 4);
+                        int ns = MapNeighbour(selected, dir);
                         if (ns != selected) { selected = ns; selectAt = Time.time; IntroAudio.Tick(); }
                     }
                 }
@@ -602,7 +607,8 @@ namespace Nexus
                 yield return null;
             }
             IntroAudio.Impact(0.8f);
-            flash = 0.7f;
+            flash = 0.5f;
+            yield return MapZoomIn();
         }
 
         IEnumerator CinematicSwoop()
@@ -964,42 +970,8 @@ namespace Nexus
             GUI.color = Color.white;
         }
 
-        void DrawDistricts(float VW, float VH)
-        {
-            float a = menuAlpha;
-            Box(new Rect(0, 0, VW, VH), new Color(0f, 0f, 0f, 0.5f * a));
-            float t = Time.time - menuStart;
-            float hx = 80f, hy = VH * 0.13f;
-            GUI.color = new Color(1f, 1f, 1f, a);
-            GUI.Label(new Rect(hx, hy, 600f, 20f), Sp("PAC-MAN NEXUS  ·  NEXUS CITY"), bSmall);
-            GUI.Label(new Rect(hx - 2f, hy + 18f, 900f, 60f), "SELECT DISTRICT", bHeaderBig);
-            int online = 0; for (int i = 0; i < 5; i++) if (DistrictState(i) == 3) online++;
-            GUI.Label(new Rect(VW - 480f, hy + 30f, 400f, 24f), $"<color=#{HexOf(Visuals.NeonYellow)}>{online}</color> / 5   GENERATORS ONLINE", bSmallR);
-
-            float cw = 236f, ch = 360f, gap = 26f;
-            float total = cw * 5f + gap * 4f, x0 = VW / 2f - total / 2f, y0 = VH * 0.3f;
-            for (int i = 0; i < 5; i++)
-            {
-                float e = Ease((t - 0.15f - i * 0.07f) / 0.4f);
-                bool sel = i == selected;
-                float lift = sel ? -14f * Ease((Time.time - selectAt) / 0.2f + (selectAt < menuStart ? 1f : 0f)) : 0f;
-                float shake = sel && Time.time - shakeAt < 0.35f ? Mathf.Sin((Time.time - shakeAt) * 60f) * 9f * (1f - (Time.time - shakeAt) / 0.35f) : 0f;
-                var r = new Rect(x0 + i * (cw + gap) + shake, y0 + (1f - e) * 60f + lift, cw, ch);
-                DrawCard(i, r, sel, a * e);
-            }
-
-            // info under the selected card + controls
-            int s = DistrictState(selected);
-            string info = s == 0 ? (level != null && level.levelNumber == 2 ? "10 NEXUS CORES   ·   SENTINELS GUARD THE CORES   ·   NO TIME LIMIT" : "10 NEXUS CORES   ·   1 GENERATOR   ·   NO TIME LIMIT")
-                        : s == 1 ? "LOCKED  ·  RESTORE THE NEON DISTRICT FIRST"
-                        : s == 3 ? "RESTORED  ·  GENERATOR ONLINE" : "NO SIGNAL FROM THIS DISTRICT YET";
-            GUI.color = new Color(1f, 1f, 1f, a);
-            GUI.Label(new Rect(0, y0 + ch + 34f, VW, 24f), info, bSmallC);
-            float blink = 0.6f + 0.4f * Mathf.Sin(Time.time * 4f);
-            GUI.Label(new Rect(0, VH - VH * 0.11f * bars - 52f, VW, 24f),
-                $"<color=#FFFFFF>←  →</color>   BROWSE            <color=#{HexOf(Visuals.NeonYellow)}>ENTER</color>   START", bSmallC);
-            GUI.color = Color.white;
-        }
+        /// <summary>District selection = the City Map (IntroSequence.CityMap.cs). The old card row is kept in DrawCard.</summary>
+        void DrawDistricts(float VW, float VH) => DrawCityMap(VW, VH);
 
         void DrawCard(int i, Rect r, bool sel, float a)
         {
