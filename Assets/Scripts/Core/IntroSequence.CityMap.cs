@@ -20,31 +20,35 @@ namespace Nexus
         const int MW = 1600, MH = 1000;
 
         // index = level number - 1
+        // Level 1 sits AROUND the Nexus core: sections A (south-west), B (north-west), C (north-east),
+        // linked by the glass tube ring that circles the core. The west edge of the city is a dark bay.
         static readonly Rect[] MapBox =
         {
-            new Rect(40f, 220f, 470f, 560f),    // 0 Outskirts (west)
-            new Rect(570f, 30f, 460f, 310f),    // 1 Skyline (north)
-            new Rect(570f, 660f, 460f, 310f),   // 2 Underground Transit (south)
-            new Rect(1090f, 220f, 470f, 560f),  // 3 Data Core (east)
+            new Rect(325f, 75f, 945f, 780f),    // 0 Neon Outskirts: bounding box of the 3 sections (shape = ellipses)
+            new Rect(570f, 20f, 460f, 280f),    // 1 Skyline (north)
+            new Rect(570f, 700f, 460f, 280f),   // 2 Underground Transit (south)
+            new Rect(1090f, 280f, 470f, 500f),  // 3 Data Core (east)
             new Rect(660f, 360f, 280f, 280f),   // 4 The Nexus (centre)
         };
 
+        // hub = where navigation, avenues and "you are here" point to (district 0 = section A, the start)
         static readonly Vector2[] MapHub =
         {
-            new Vector2(275f, 500f), new Vector2(800f, 185f), new Vector2(800f, 815f), new Vector2(1325f, 500f), new Vector2(800f, 500f)
+            new Vector2(430f, 760f), new Vector2(800f, 160f), new Vector2(800f, 840f), new Vector2(1325f, 530f), new Vector2(800f, 500f)
         };
 
-        // the three Outskirts sections (ellipses): A (start, bottom), B (top), C (generator, east)
-        static readonly Vector2[] OutCenter = { new Vector2(150f, 650f), new Vector2(190f, 360f), new Vector2(400f, 520f) };
-        static readonly Vector2[] OutRadius = { new Vector2(95f, 100f), new Vector2(115f, 105f), new Vector2(95f, 130f) };
+        // the three Level 1 sections (ellipses): A = start (south-west), B (north-west), C = Generator (north-east)
+        static readonly Vector2[] OutCenter = { new Vector2(430f, 760f), new Vector2(430f, 245f), new Vector2(1160f, 170f) };
+        static readonly Vector2[] OutRadius = { new Vector2(105f, 92f), new Vector2(105f, 92f), new Vector2(100f, 82f) };
+        static Rect OutBox(int s) => new Rect(OutCenter[s].x - OutRadius[s].x, OutCenter[s].y - OutRadius[s].y, OutRadius[s].x * 2f, OutRadius[s].y * 2f);
 
         static readonly Vector2 NexusC = new Vector2(800f, 500f);
-        const float NexusR = 130f;
+        const float NexusR = 130f, RailRingR = 155f, TubeRingR = 188f;
 
         static readonly string[] MapNames = { "NEON OUTSKIRTS", "SKYLINE DISTRICT", "UNDERGROUND TRANSIT", "DATA CORE", "THE NEXUS" };
         static readonly string[] MapDesc =
         {
-            "Rain-soaked streets at the edge of the city. Three sections linked by a surface railway.",
+            "Three rain-soaked neighbourhoods around the dead Nexus core, linked by the glass tube ring.",
             "Sky bridges above the clouds, with two hidden floors under the elevated road.",
             "The metro under every district: tunnels, stations and trains.",
             "Power plants and server halls that once fed the whole city.",
@@ -57,7 +61,7 @@ namespace Nexus
         };
         static readonly string[] MapLinks =
         {
-            "SURFACE RAIL  ·  TUBE TO THE NEXUS", "TUBE TO THE NEXUS  ·  METRO BELOW", "METRO TO EVERY DISTRICT",
+            "GLASS TUBE RING  ·  A → B → C", "TUBE RING  ·  METRO BELOW", "METRO TO EVERY DISTRICT",
             "FREIGHT LINE  ·  TUBE TO THE NEXUS", "EVERY TUBE AND LINE MEETS HERE"
         };
         static readonly Color[] MapAccent =
@@ -105,7 +109,7 @@ namespace Nexus
         {
             var full = new Rect(0f, 0f, MW, MH);
             if (mapZoom <= 0f) return full;
-            var b = MapBox[selected];
+            var b = selected == 0 ? OutBox(0) : MapBox[selected];   // Level 1 zooms into section A, where it starts
             float w = Mathf.Max(b.width * 1.25f, b.height * 1.25f * MW / MH), h = w * MH / MW;
             var target = new Rect(b.center.x - w / 2f, b.center.y - h / 2f, w, h);
             float t = mapZoom;
@@ -129,12 +133,24 @@ namespace Nexus
                 for (int x = 0; x < MW; x++)
                 {
                     var c = baseC;
-                    if (x % 50 == 0 || y % 50 == 0) c += new Color(0.025f, 0.035f, 0.05f, 0f);
-                    if (InsideAnyDistrict(x, y) >= 0) c += new Color(0.022f, 0.026f, 0.034f, 0f);
+                    bool district = InsideAnyDistrict(x, y) >= 0;
+                    float shore = 250f + 45f * Mathf.Sin(y / 95f) + 25f * Mathf.Sin(y / 31f + 1.3f);
+                    if (!district && x < shore)
+                    {
+                        // dark bay on the west edge, faint wave lines
+                        c = new Color(0.015f, 0.035f, 0.065f, 0.93f);
+                        if ((y + (int)(6f * Mathf.Sin(x / 23f))) % 14 == 0 && (x / 9) % 3 != 0) c += new Color(0.02f, 0.05f, 0.08f, 0f);
+                        if (x > shore - 3f) c = new Color(0.08f, 0.16f, 0.24f, 0.93f);   // shore line
+                    }
+                    else
+                    {
+                        if (x % 50 == 0 || y % 50 == 0) c += new Color(0.025f, 0.035f, 0.05f, 0f);
+                        if (district) c += new Color(0.022f, 0.026f, 0.034f, 0f);
+                    }
                     ground[y * MW + x] = c;
                 }
             var road = new Color(0.11f, 0.12f, 0.15f, 1f);
-            Circle(ground, NexusC, NexusR + 38f, 8f, road);
+            Circle(ground, NexusC, (RailRingR + TubeRingR) / 2f, 8f, road);
             for (int i = 0; i < 4; i++) Line(ground, MapHub[i], NexusC, 7f, road);
 
             // buildings (grey, tinted per district when drawn)
@@ -146,39 +162,51 @@ namespace Nexus
 
             // network: railway (orange) and glass tubes (cyan)
             var U = MapHub[2];
-            // surface railway between the three Outskirts sections, then a tunnel portal towards the city
-            Rail(net, new[] { OutCenter[1], OutCenter[2], OutCenter[0] }, true);
-            Rail(net, new[] { OutCenter[2], new Vector2(525f, 600f) }, true);
-            Rail(net, new[] { new Vector2(525f, 600f), new Vector2(NexusC.x - NexusR - 25f, 560f) }, false);
-            // ring line around the Nexus + spokes to the districts
-            CircleDashed(net, NexusC, NexusR + 25f, 3f, RailCol);
-            Rail(net, new[] { MapHub[1], new Vector2(800f, NexusC.y - NexusR - 25f) }, false);
-            Rail(net, new[] { MapHub[3], new Vector2(NexusC.x + NexusR + 25f, 500f) }, false);
-            Rail(net, new[] { U, new Vector2(800f, NexusC.y + NexusR + 25f) }, false);
+            // metro: ring line around the Nexus + spokes to the districts
+            CircleDashed(net, NexusC, RailRingR, 3f, RailCol);
+            Rail(net, new[] { MapHub[1], new Vector2(800f, NexusC.y - RailRingR) }, false);
+            Rail(net, new[] { MapHub[3], new Vector2(1090f, 505f), new Vector2(NexusC.x + RailRingR, 500f) }, false);
+            Rail(net, new[] { U, new Vector2(800f, NexusC.y + RailRingR) }, false);
+            Rail(net, new[] { new Vector2(560f, 500f), new Vector2(NexusC.x - RailRingR, 500f) }, false);
+            // metro under the Level 1 sections: A -> Underground hub, C -> Data Core
+            Rail(net, new[] { OutCenter[0], new Vector2(560f, 840f), U }, false);
+            Rail(net, new[] { OutCenter[1], new Vector2(560f, 500f), new Vector2(560f, 700f), OutCenter[0] }, false);
+            Rail(net, new[] { OutCenter[2], new Vector2(1325f, 240f), MapHub[3] }, false);
             // freight line Data Core -> metro hub, and the dense metro grid under the Underground district
-            Rail(net, new[] { MapHub[3], new Vector2(1250f, 760f), new Vector2(1030f, 815f), U }, false);
-            Rail(net, new[] { new Vector2(610f, 760f), new Vector2(990f, 760f) }, false);
-            Rail(net, new[] { new Vector2(610f, 880f), new Vector2(990f, 880f) }, false);
-            Rail(net, new[] { new Vector2(690f, 690f), new Vector2(690f, 940f) }, false);
-            Rail(net, new[] { new Vector2(910f, 690f), new Vector2(910f, 940f) }, false);
+            Rail(net, new[] { MapHub[3], new Vector2(1250f, 810f), new Vector2(1030f, 840f), U }, false);
+            Rail(net, new[] { new Vector2(610f, 780f), new Vector2(990f, 780f) }, false);
+            Rail(net, new[] { new Vector2(610f, 900f), new Vector2(990f, 900f) }, false);
+            Rail(net, new[] { new Vector2(690f, 725f), new Vector2(690f, 955f) }, false);
+            Rail(net, new[] { new Vector2(910f, 725f), new Vector2(910f, 955f) }, false);
             // metro under the Skyline (it gets a station on its lowest floor)
-            Rail(net, new[] { new Vector2(610f, 120f), new Vector2(990f, 120f) }, false);
+            Rail(net, new[] { new Vector2(610f, 110f), new Vector2(990f, 110f) }, false);
 
-            // glass tubes: every district to the Nexus (enter at 45 degrees)
+            // glass tubes: the ring around the core, spokes into the core, and A, B, C + Data Core onto the ring
+            {
+                int n = 64;
+                var ring = new Vector2[n + 1];
+                for (int i = 0; i <= n; i++)
+                {
+                    float an = i * 2f * Mathf.PI / n;
+                    ring[i] = NexusC + new Vector2(Mathf.Cos(an), Mathf.Sin(an)) * TubeRingR;
+                }
+                Tube(net, ring);
+            }
+            System.Func<Vector2, Vector2> OnRing = q => NexusC + (q - NexusC).normalized * TubeRingR;
             float k = NexusR * 0.7071f;
-            Tube(net, new[] { OutCenter[1], new Vector2(520f, 330f), new Vector2(NexusC.x - k, NexusC.y - k) });
-            Tube(net, new[] { new Vector2(960f, 250f), new Vector2(NexusC.x + k, NexusC.y - k) });
-            Tube(net, new[] { new Vector2(1180f, 650f), new Vector2(NexusC.x + k, NexusC.y + k) });
-            Tube(net, new[] { new Vector2(640f, 740f), new Vector2(NexusC.x - k, NexusC.y + k) });
+            foreach (var d in new[] { new Vector2(-1f, -1f), new Vector2(1f, -1f), new Vector2(1f, 1f), new Vector2(-1f, 1f) })
+                Tube(net, new[] { NexusC + d * (TubeRingR * 0.7071f), NexusC + d * k });
+            for (int s = 0; s < 3; s++) Tube(net, new[] { OutCenter[s], OnRing(OutCenter[s]) });
+            Tube(net, new[] { new Vector2(1120f, 470f), OnRing(new Vector2(1120f, 470f)) });
 
             // stations
             var st = new Color(1f, 0.86f, 0.7f, 1f);
             foreach (var p in OutCenter) Square(net, p, 7f, st);
             Square(net, MapHub[1], 7f, st); Square(net, U, 9f, st); Square(net, MapHub[3], 7f, st);
-            Square(net, new Vector2(800f, NexusC.y - NexusR - 25f), 6f, st);
-            Square(net, new Vector2(800f, NexusC.y + NexusR + 25f), 6f, st);
-            Square(net, new Vector2(NexusC.x - NexusR - 25f, 500f), 6f, st);
-            Square(net, new Vector2(NexusC.x + NexusR + 25f, 500f), 6f, st);
+            Square(net, new Vector2(800f, NexusC.y - RailRingR), 6f, st);
+            Square(net, new Vector2(800f, NexusC.y + RailRingR), 6f, st);
+            Square(net, new Vector2(NexusC.x - RailRingR, 500f), 6f, st);
+            Square(net, new Vector2(NexusC.x + RailRingR, 500f), 6f, st);
 
             mapGround = ToTex(ground); mapBuildings = ToTex(build); mapNetwork = ToTex(net);
         }
@@ -456,30 +484,35 @@ namespace Nexus
 
             var full = new Rect(0f, 0f, MW, MH);
             Tex(mapGround, full, new Color(1f, 1f, 1f, a));
-            for (int i = 0; i < 5; i++) Tex(mapBuildings, MapBox[i], DistrictTint(i, a));
+            for (int s3 = 0; s3 < 3; s3++) Tex(mapBuildings, OutBox(s3), DistrictTint(0, a));
+            for (int i = 1; i < 5; i++) Tex(mapBuildings, MapBox[i], DistrictTint(i, a));
             Tex(mapNetwork, full, new Color(1f, 1f, 1f, a * 0.95f));
             // scan lines
             GUI.color = new Color(0.5f, 0.85f, 1f, 0.05f * a);
             GUI.DrawTextureWithTexCoords(new Rect(0, 0, R.width, R.height), noiseTex, new Rect(Time.time * 0.02f, 0f, R.width / 256f, R.height / 256f));
 
-            // selection brackets
+            // selection brackets (Level 1: around each of its three sections)
             {
-                var b = S(MapBox[selected]);
                 int st = DistrictState(selected);
                 var c = st == 0 ? Visuals.NeonYellow : new Color(0.85f, 0.87f, 0.9f);
                 float pulse = 0.65f + 0.35f * Mathf.Sin(Time.time * 5f);
                 float shake = Time.time - shakeAt < 0.35f ? Mathf.Sin((Time.time - shakeAt) * 60f) * 8f * (1f - (Time.time - shakeAt) / 0.35f) : 0f;
-                b.x += shake;
                 var bc = new Color(c.r, c.g, c.b, pulse * ui);
-                float L = 26f, th = 3f;
-                Box(new Rect(b.x, b.y, L, th), bc); Box(new Rect(b.x, b.y, th, L), bc);
-                Box(new Rect(b.xMax - L, b.y, L, th), bc); Box(new Rect(b.xMax - th, b.y, th, L), bc);
-                Box(new Rect(b.x, b.yMax - th, L, th), bc); Box(new Rect(b.x, b.yMax - L, th, L), bc);
-                Box(new Rect(b.xMax - L, b.yMax - th, L, th), bc); Box(new Rect(b.xMax - th, b.yMax - L, th, L), bc);
+                var rects = selected == 0 ? new[] { OutBox(0), OutBox(1), OutBox(2) } : new[] { MapBox[selected] };
+                foreach (var q in rects)
+                {
+                    var b = S(q);
+                    b.x += shake;
+                    float L = Mathf.Min(26f, b.width * 0.3f), th = 3f;
+                    Box(new Rect(b.x, b.y, L, th), bc); Box(new Rect(b.x, b.y, th, L), bc);
+                    Box(new Rect(b.xMax - L, b.y, L, th), bc); Box(new Rect(b.xMax - th, b.y, th, L), bc);
+                    Box(new Rect(b.x, b.yMax - th, L, th), bc); Box(new Rect(b.x, b.yMax - L, th, L), bc);
+                    Box(new Rect(b.xMax - L, b.yMax - th, L, th), bc); Box(new Rect(b.xMax - th, b.yMax - L, th, L), bc);
+                }
             }
 
             // district labels
-            var anchors = new[] { new Vector2(55f, 790f), new Vector2(585f, 40f), new Vector2(585f, 670f), new Vector2(1105f, 790f), new Vector2(950f, 372f) };
+            var anchors = new[] { new Vector2(330f, 862f), new Vector2(585f, 28f), new Vector2(585f, 708f), new Vector2(1105f, 788f), new Vector2(995f, 612f) };
             for (int i = 0; i < 5; i++)
             {
                 int st = DistrictState(i);
@@ -492,12 +525,12 @@ namespace Nexus
                 GUI.Label(new Rect(p.x + 28f, p.y + 18f, 300f, 16f), chip, mLabelSmall);
             }
             // Outskirts sections
-            string[] sec = { "A", "B", "C" };
+            string[] sec = { "A  START", "B", "C  GENERATOR" };
             for (int s = 0; s < 3; s++)
             {
                 var p = P(OutCenter[s] + new Vector2(14f, -26f));
                 GUI.color = new Color(1f, 1f, 1f, 0.75f * ui);
-                GUI.Label(new Rect(p.x, p.y, 40f, 16f), sec[s], mLabelSmall);
+                GUI.Label(new Rect(p.x, p.y, 140f, 16f), sec[s], mLabelSmall);
             }
             // you are here
             int cur = Mathf.Clamp(level != null ? level.levelNumber - 1 : 0, 0, 4);
