@@ -334,3 +334,14 @@ User picked the direction "Rusty industrial" (over "Clean modern metro" and "Tox
 - Open: NexusPlayTests waits in editor real time while the game uses game time -> 2 timing checks fail (OBS-06); L3 minimap small; intro orbs as big blobs; pause menu lacks Settings/Main Menu; score resets per region (design decision).
 - Regression: Autopilot Bugs ON L1 PASS 49.2 s, L3 PASS 82.4 s; ESC/ENTER flows checked with the real keyboard.
 - Files changed: Player/PlayerMovement.cs, World/Generator.cs, Enemies/BugAI.cs, UI/PauseMenu.cs, UI/GameHUD.cs, Editor/NexusPlayTests.cs.
+
+## One-city redesign - step 1: City Map (3 Dec)
+Plan agreed with the user (deadline ~3 weeks, working daily): the whole game is ONE city - 4 districts around the central Nexus, joined by glass transit tubes and a city-wide railway. Order of work:
+1. City Map (DONE) 2. Level 1 = 3 sections (A 3 / B 5 / C 7 cores, Generator in C), linked by surface railway or tubes (user to pick: train rides vs tubes) 3. Level 2 = 2 extra floors under the elevated road (lowest floor = metro station) 4. Level 3 tunnel signs to the other districts 5. Level 4 Data Core (power gates + Interceptor) and Level 5 The Nexus (Eraser boss, city power-on ending on the map) 6. moving trains in Level 3 if time allows.
+Not doing: one continuous world without loading (too heavy for the Intel HD 620).
+- Git: restore point tag `pre-city-redesign` (= 3a8241e, the PBT9 fixes); all redesign work on branch `city-redesign` (pushed to GitHub). Push is done from the user's PC with Git GUI (Claude's shell cannot reach github.com).
+- New `Core/IntroSequence.CityMap.cs`: map drawn in code into 3 textures (ground, buildings tinted per district state, network). Districts: 0 Neon Outskirts (W, sections A/B/C as ellipses), 1 Skyline District (N), 2 Underground Transit (S, metro hub), 3 Data Core (E), 4 The Nexus (centre ring). Surface rail in the Outskirts, dashed metro tunnels, ring line around the Nexus, freight line Data Core -> hub, cyan glass tubes from every district to the Nexus. Dark flickering = no signal, accent = available, bright = restored. Arrow keys / WASD pick the nearest district in that direction; ENTER zooms the map into the district (MapZoomIn) and the existing swoop takes over.
+- `IntroSequence.Cinematic.cs`: Districts() builds the map, uses MapNeighbour, runs MapZoomIn after ENTER; DrawDistricts() now calls DrawCityMap (old DrawCard kept, unused).
+- District 01 is called "NEON OUTSKIRTS" on the map (keeps the Neon look in its new Outskirts role) - user may rename.
+- Tested: compiles, no errors; Level 1 Play -> map shows, ENTER -> zoom -> swoop -> gameplay. Screenshots `Assets/Screenshots/citymap_v1.png`, `citymap_zoom.png`, `citymap_after.png`.
+- NEXT: step 2, Level 1 sections (LevelBuilder: list of layouts, cores per section, transit cell, transition shot, HUD x/N).
