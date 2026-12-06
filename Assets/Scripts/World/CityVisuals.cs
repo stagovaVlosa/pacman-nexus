@@ -477,7 +477,8 @@ namespace Nexus
                 // Sea of sunset clouds below the bridges, drifting slowly
                 var clouds = Visuals.Shape(PrimitiveType.Cube, "CloudSea", parent, Vector3.zero,
                     new Vector3(size, 0.1f, size), CloudMaterial(size));
-                clouds.transform.position = new Vector3((level.Width - 1) * cs / 2f, -6f, (level.Height - 1) * cs / 2f);
+                // lower Skyline floors: the clouds are closer below the deck
+                clouds.transform.position = new Vector3((level.Width - 1) * cs / 2f, -6f + RealisticCity.FloorDepth * 1.7f, (level.Height - 1) * cs / 2f);
                 clouds.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
                 clouds.AddComponent<UvScroll>().speed = new Vector2(0.004f, 0.0015f);
                 // Flying cars over the district

@@ -126,7 +126,8 @@ namespace Nexus
                 CoresBefore = lb.IsSectioned ? lb.CoresBeforeSection : 0;
                 if (lb.IsSectioned)
                 {
-                    levelName = $"{lb.levelName}  {lb.SectionLetter}";
+                    levelName = lb.sectionNames != null && lb.sectionNames.Length > 0
+                        ? $"{lb.levelName}  ·  {lb.SectionLabel(lb.SectionIndex)}" : $"{lb.levelName}  {lb.SectionLetter}";
                     if (LevelSession.Carry)
                     {
                         Score = LevelSession.Score;

@@ -677,14 +677,15 @@ namespace Nexus
                 GUI.color = new Color(0f, 0f, 0f, 0.45f);
                 GUI.DrawTexture(new Rect(0, VH / 2f - 80f, VW, 170f), Texture2D.whiteTexture);
                 GUI.color = Color.white;
-                GUI.Label(new Rect(0, VH / 2f - 62f, VW, 70f), Spaced($"SECTION {lb.SectionLetter} CLEAR"), cTitle);
+                bool elevator = lb.theme == LevelTheme.SkylineZone;
+                GUI.Label(new Rect(0, VH / 2f - 62f, VW, 70f), Spaced($"{lb.SectionLabel(lb.SectionIndex)} CLEAR"), cTitle);
                 GUI.color = new Color(Visuals.Cyan.r, Visuals.Cyan.g, Visuals.Cyan.b, 0.9f);
                 GUI.DrawTexture(new Rect(VW / 2f - 160f, VH / 2f + 10f, 320f, 2f), Texture2D.whiteTexture);
                 GUI.color = Color.white;
-                GUI.Label(new Rect(0, VH / 2f + 22f, VW, 30f), $"NEXT  ·  SECTION {LevelSession.Letter(lb.SectionIndex + 1)}  ·  {lb.CoresInSection(lb.SectionIndex + 1)} NEXUS CORES", cCenter);
+                GUI.Label(new Rect(0, VH / 2f + 22f, VW, 30f), $"NEXT  ·  {lb.SectionLabel(lb.SectionIndex + 1)}  ·  {lb.CoresInSection(lb.SectionIndex + 1)} NEXUS CORES", cCenter);
                 float blinkT = 0.7f + 0.3f * Mathf.Sin(Time.time * 4f);
                 GUI.color = new Color(Visuals.Cyan.r, Visuals.Cyan.g, Visuals.Cyan.b, blinkT);
-                GUI.Label(new Rect(0, VH / 2f + 58f, VW, 30f), "PRESS  ENTER  TO  BOARD  THE  TRANSIT  TUBE", cCenter);
+                GUI.Label(new Rect(0, VH / 2f + 58f, VW, 30f), elevator ? "PRESS  ENTER  TO  TAKE  THE  ELEVATOR  DOWN" : "PRESS  ENTER  TO  BOARD  THE  TRANSIT  TUBE", cCenter);
                 GUI.color = Color.white;
             }
             else if (gm.LevelComplete && !PauseMenu.Paused && !TubeTransit.Busy)   // PBT9 REG-02: the pause menu must not be covered

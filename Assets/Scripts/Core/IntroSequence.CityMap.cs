@@ -601,7 +601,7 @@ namespace Nexus
             string status;
             if (st == 0)
             {
-                int cores = GameManager.Instance != null ? GameManager.Instance.CoresRequired : 10;
+                int cores = GameManager.Instance != null ? GameManager.Instance.CoresTotal : 10;   // whole district (all sections / floors)
                 status = $"<color=#FF3158>●</color>  GENERATOR OFFLINE   ·   {cores} NEXUS CORES";
             }
             else if (st == 3) status = "<color=#5CFF8A>●</color>  GENERATOR ONLINE   ·   POWER RESTORED";

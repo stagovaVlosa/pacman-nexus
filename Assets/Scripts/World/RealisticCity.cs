@@ -25,6 +25,9 @@ namespace Nexus
     {
         /// <summary>True while a level is built/played with the realistic look (other scripts tone their neon down).</summary>
         public static bool Active;
+        /// <summary>Skyline Zone floors (0 upper road, 1 middle deck, 2 lower deck): lower = the towers around rise higher,
+        /// the clouds come closer and the light gets a bit shadier. Set by LevelBuilder before building.</summary>
+        public static int FloorDepth;
 
         /// <summary>Skyline Zone (21 Nov): daylight sunset look, towers drop far below the sky bridges into the clouds.</summary>
         static bool Sky => CityVisuals.CurrentTheme == LevelTheme.SkylineZone;
@@ -95,7 +98,7 @@ namespace Nexus
                     float dist = Mathf.Max(Mathf.Max(-band - gx, gx - level.Width - band), Mathf.Max(-band - gy, gy - level.Height - band));
                     float sx = Range(rng, 1.1f, 2.5f) * cs, sz = Range(rng, 1.1f, 2.5f) * cs;
                     var p = level.CellToWorld(new Vector2Int(gx, gy)) + new Vector3(Range(rng, 0.3f, Step - sx - 0.3f), 0f, -Range(rng, 0.3f, Step - sz - 0.3f));
-                    float top = Sky ? Range(rng, -2.5f, 6f) + Mathf.Min(dist, 25f) * 0.08f : Range(rng, 1.4f, 5.5f) + Mathf.Min(dist, 25f) * 0.12f;
+                    float top = Sky ? Range(rng, -2.5f, 6f) + Mathf.Min(dist, 25f) * 0.08f + FloorDepth * 3f : Range(rng, 1.4f, 5.5f) + Mathf.Min(dist, 25f) * 0.12f;
                     if (rng.NextDouble() < 0.12) top *= 1.6f;   // a few landmark towers
                     float y0 = Sky ? -SkyDepth : 0f;
                     Material m;
@@ -331,7 +334,9 @@ namespace Nexus
                         dash.Box(p + new Vector3(0f, 0.004f, -cs * 0.5f), new Vector3(0.36f * cs, 0.002f, 0.025f), 1f);
                     if (Wk(c + E) && !Wk(c + W) && !Wk(c + E + E) && Wk(c + N) && Wk(c + S) && Wk(c + E + N) && Wk(c + E + S))
                         dash.Box(p + new Vector3(cs * 0.5f, 0.004f, 0f), new Vector3(0.025f, 0.002f, 0.36f * cs), 1f);
-                    if (x % 4 == 0 && y % 4 == 0)
+                    // no pillar inside a glass elevator shaft (Skyline floors)
+                    bool shaft = level.IsSectioned && (c == level.GeneratorCell || (level.SectionIndex > 0 && c == level.PlayerStart));
+                    if (x % 4 == 0 && y % 4 == 0 && !shaft)
                     {
                         float len = SkyDepth - DeckT;
                         pillars.Box(p + Vector3.down * (DeckT + len / 2f), new Vector3(0.18f, len, 0.18f), 1f);
@@ -352,7 +357,7 @@ namespace Nexus
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogColor = Hex("#E2A98A");
-            RenderSettings.fogDensity = 0.011f;
+            RenderSettings.fogDensity = 0.011f + FloorDepth * 0.004f;
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = Hex("#8E9CC0");
             RenderSettings.ambientEquatorColor = Hex("#C49686");
@@ -364,7 +369,7 @@ namespace Nexus
             if (sun == null) sun = new GameObject("Sun").AddComponent<Light>();
             sun.type = LightType.Directional;
             sun.color = Hex("#FFD8B4");
-            sun.intensity = 1.75f;
+            sun.intensity = 1.75f - FloorDepth * 0.3f;   // lower decks sit in the towers' shade
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = 0.8f;
             sun.transform.rotation = Quaternion.Euler(26f, -58f, 0f);
@@ -558,7 +563,7 @@ namespace Nexus
             }
             if (far)
             {
-                float h = Range(rng, 4f, 9f);
+                float h = Range(rng, 4f, 9f) + FloorDepth * 3f;   // lower floors: the skyline towers rise far above you
                 if (r.w >= 3 && rng.NextDouble() < 0.6)
                 {
                     float mid = Mathf.Lerp(xMin, xMax, Range(rng, 0.4f, 0.6f));

@@ -11,10 +11,14 @@ namespace Nexus
     ///    TubeTransit plays the ride to the next section. The player decides when to board.
     /// The arrival tube (sections B, C) is the same shape on the 'P' cell, always open, purely decorative.
     /// The tube rises from the street, bends at the top and runs sideways off the map, above the roofs.
+    /// Skyline Zone (vertical = true): a glass ELEVATOR instead - a straight shaft from the floor above down
+    /// through the deck into the clouds, linking the upper road, the middle deck and the lower deck.
     /// </summary>
     public class TubeStation : MonoBehaviour
     {
         public const float RiseHeight = 5.2f, RunLength = 46f;
+        /// <summary>Elevator (Skyline Zone): how far the shaft reaches above and below the deck.</summary>
+        public const float ElevUp = 4.6f, ElevDown = 9f;
 
         public static TubeStation Departure { get; private set; }
         public static TubeStation Arrival { get; private set; }
@@ -23,6 +27,8 @@ namespace Nexus
         /// <summary>World direction the tube leaves in at the top (east or west, towards the nearer map edge).</summary>
         public Vector3 runDir = Vector3.right;
         public bool isArrival;
+        /// <summary>Glass elevator (Skyline Zone floors) instead of the bent tube.</summary>
+        public bool vertical;
 
         Transform rings;
         Light glow;
@@ -47,6 +53,7 @@ namespace Nexus
             st.cell = cell;
             st.isArrival = arrival;
             st.runDir = cell.x < lb.Width / 2 ? Vector3.left : Vector3.right;
+            st.vertical = lb.theme == LevelTheme.SkylineZone;
             st.BuildVisual();
             if (arrival) Arrival = st; else Departure = st;
             return st;
@@ -62,6 +69,8 @@ namespace Nexus
 
             // floor plate + door ring at street level
             Visuals.Shape(PrimitiveType.Cylinder, "Plate", transform, new Vector3(0f, 0.03f, 0f), new Vector3(1.15f, 0.03f, 1.15f), steel);
+
+            if (vertical) { BuildElevator(glass, steel); return; }
 
             // vertical glass shaft
             Visuals.Shape(PrimitiveType.Cylinder, "Shaft", transform, new Vector3(0f, RiseHeight / 2f, 0f), new Vector3(0.95f, RiseHeight / 2f, 0.95f), glass);
@@ -100,6 +109,30 @@ namespace Nexus
             if (isArrival) SetOpen(true, instant: true);
         }
 
+        /// <summary>Skyline elevator: one glass shaft through the deck, rings all the way, a steel collar at deck level.</summary>
+        void BuildElevator(Material glass, Material steel)
+        {
+            float len = ElevUp + ElevDown, mid = (ElevUp - ElevDown) / 2f;
+            Visuals.Shape(PrimitiveType.Cylinder, "Shaft", transform, new Vector3(0f, mid, 0f), new Vector3(0.95f, len / 2f, 0.95f), glass);
+            Visuals.Shape(PrimitiveType.Cylinder, "Collar", transform, new Vector3(0f, -0.16f, 0f), new Vector3(1.25f, 0.14f, 1.25f), steel);
+            var mb = new MeshBuilder();
+            for (float y = -ElevDown + 0.35f; y < ElevUp; y += 0.6f)
+                mb.Tube(MeshBuilder.Circle(0.5f, 20, new Vector3(0f, y, 0f), MeshBuilder.Flat), 0.03f, 6, true);
+            rings = Visuals.MeshPart("Rings", transform, mb.ToMesh("ElevatorRings"), ringLocked).transform;
+
+            glow = new GameObject("Glow").AddComponent<Light>();
+            glow.transform.SetParent(transform, false);
+            glow.transform.localPosition = Vector3.up * 1.4f;
+            glow.type = LightType.Point;
+            glow.shadows = LightShadows.None;
+            glow.color = Visuals.Cyan;
+            glow.range = 6f;
+            glow.intensity = 0f;
+            foreach (var rend in GetComponentsInChildren<Renderer>())
+                rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            if (isArrival) SetOpen(true, instant: true);
+        }
+
         void SetOpen(bool value, bool instant = false)
         {
             open = value;
@@ -129,7 +162,8 @@ namespace Nexus
             if (!open && gm.AllCoresCollected)
             {
                 SetOpen(true);
-                if (GameHUD.Instance != null) GameHUD.Instance.ShowMessage("TUBE STATION OPEN  -  GO TO THE STATION", 3.5f);
+                if (GameHUD.Instance != null)
+                    GameHUD.Instance.ShowMessage(vertical ? "ELEVATOR OPEN  -  GO TO THE ELEVATOR" : "TUBE STATION OPEN  -  GO TO THE STATION", 3.5f);
             }
             if (!gm.IsPlaying) return;
 
@@ -138,7 +172,7 @@ namespace Nexus
             {
                 if (gm.AllCoresCollected) gm.CompleteLevel();
                 else if (GameHUD.Instance != null)
-                    GameHUD.Instance.ShowMessage($"Collect all {gm.CoresRequired} Nexus Cores to open the tube", 2f);
+                    GameHUD.Instance.ShowMessage($"Collect all {gm.CoresRequired} Nexus Cores to open the {(vertical ? "elevator" : "tube")}", 2f);
             }
             playerWasHere = here;
         }

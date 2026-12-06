@@ -35,6 +35,8 @@ namespace Nexus
         [Tooltip("One-city redesign: the level split into sections linked by glass transit tubes (Level 1: A, B, C). " +
                  "Empty = the single 'layout' above. All sections but the last get a tube station on 'G' instead of the Generator.")]
         public TextAsset[] sections;
+        [Tooltip("Optional names for the sections (Level 2: UPPER ROAD, MIDDLE DECK, LOWER DECK). Empty = SECTION A, B, C.")]
+        public string[] sectionNames;
         public float cellSize = 1f;
         public float wallHeight = 1.2f;
         [Tooltip("How many rows of background buildings surround the maze")]
@@ -62,6 +64,10 @@ namespace Nexus
         public int SectionCount => IsSectioned ? sections.Length : 1;
         public bool HasNextSection => IsSectioned && SectionIndex < sections.Length - 1;
         public string SectionLetter => LevelSession.Letter(SectionIndex);
+        /// <summary>Display name of section i: its name from sectionNames, or "SECTION A/B/C".</summary>
+        public string SectionLabel(int i) =>
+            sectionNames != null && i >= 0 && i < sectionNames.Length && !string.IsNullOrEmpty(sectionNames[i])
+                ? sectionNames[i].ToUpper() : $"SECTION {LevelSession.Letter(i)}";
         /// <summary>Nexus Cores of the whole level (every section) and of the sections before this one.</summary>
         public int TotalCores { get; private set; }
         public int CoresBeforeSection { get; private set; }
@@ -120,10 +126,12 @@ namespace Nexus
             RealisticCity.Active = realisticLook;
             // Realistic look: one warm accent (Pac-Man yellow) instead of the neon cyan, so the UI matches the city
             GameHUD.Accent = realisticLook ? Visuals.Hex("#FFC93C") : CityVisuals.AccentFor(theme);
+            // Skyline floors: the lower the floor, the deeper among the same towers (RealisticCity / CityVisuals)
+            RealisticCity.FloorDepth = IsSectioned && theme == LevelTheme.SkylineZone ? SectionIndex : 0;
             Build(source.text);
             if (IsSectioned && SectionIndex > 0) TubeTransit.StartArrival();
-            // Level 2+: title card with BYTE's story lines (Level 1 has the full intro cinematic)
-            if (levelNumber > 1) IntroSequence.StartLevelCard(this);
+            // Level 2+: title card with BYTE's story lines (Level 1 has the full intro cinematic); later sections arrive by tube
+            if (levelNumber > 1 && SectionIndex == 0) IntroSequence.StartLevelCard(this);
             else IntroSequence.SkipNextLevelCard = false;
         }
 

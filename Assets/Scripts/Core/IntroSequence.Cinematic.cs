@@ -167,7 +167,7 @@ namespace Nexus
             if (skip) goto Menu;
 
             // 3. the offline Generator
-            Caption("CENTRAL GENERATOR  //  OFFLINE", L(2));
+            Caption(level.HasNextSection ? "GLASS ELEVATOR  //  TO THE LOWER DECKS" : "CENTRAL GENERATOR  //  OFFLINE", L(2));
             var gp = level.CellToWorld(level.GeneratorCell);
             yield return Shot(4f, t => { float a = (120f + 50f * t) * Mathf.Deg2Rad; return Cm(gp + new Vector3(Mathf.Sin(a) * 6f, 3.4f, Mathf.Cos(a) * 6f), gp + Vector3.up * 0.6f, 40f); });
             if (skip) goto Menu;
