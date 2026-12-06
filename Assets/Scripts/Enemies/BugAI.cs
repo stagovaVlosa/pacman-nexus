@@ -288,7 +288,7 @@ namespace Nexus
             if (eatenLeft > 0f)
             {
                 eatenLeft -= Time.deltaTime;
-                if (eatenLeft <= 0f) PlaceAt(spawn);   // back home, normal colour again
+                if (eatenLeft <= 0f) { eatenLeft = 0f; SetVisible(true); PlaceAt(spawn); }   // back home, visible and normal colour again (bug fix: it used to come back invisible)
                 return;
             }
             if (vulnerableLeft > 0f) vulnerableLeft -= Time.deltaTime;
