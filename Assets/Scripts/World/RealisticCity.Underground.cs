@@ -6,7 +6,9 @@ using UnityEngine.Rendering.Universal;
 namespace Nexus
 {
     /// <summary>
-    /// Level 3 "Underground Transit" look (24 Nov). Used instead of the city when the level theme is
+    /// Level 3 "Underground Transit" look. v5 (6 Dec): NEON METRO (user: the rusty orange look was unreadable) -
+    /// dark clean tunnel blocks, glossy black floor, every metro line glows in its own colour (A cyan, B magenta,
+    /// C yellow) along the maze edges, white platforms, cool white lamps. Before 6 Dec: rusty industrial (24 Nov). Used instead of the city when the level theme is
     /// LevelTheme.UndergroundTransit and LevelBuilder.realisticLook is on. Same grid and gameplay as every level:
     ///  - wall cells become tunnel walls: grimy white metro tiles at the bottom, a coloured line stripe, raw concrete
     ///    with water stains above; pipes, cable trays and fluorescent lamps along the corridors; the open "ceiling"
@@ -32,9 +34,22 @@ namespace Nexus
         static Material stationWallMat, tunnelTopMat, tunnelFloorMat, platformMat, ballastMat, trainMat;
         static Material tunnelLampMat, railSteelMat, sleeperMat, pipeMat, trainRoofMat, signPanelMat, glassDarkMat, copingMat, trackLedMat;
         static Material rockMat, cableMat, ribMat, rustMat;
-        static readonly Color Sodium = Hex("#FF9A3C");
+        static readonly Color Sodium = Hex("#DDF0FF");   // v5: cool white lamps (name kept)
 
-        static readonly Color LineOrange = Hex("#E8832A"), LineTeal = Hex("#1FB4C4"), LineRed = Hex("#D13A3A");
+        // metro line colours (v5): line A cyan, line B magenta, line C (north-south) yellow
+        static readonly Color LineOrange = Hex("#19E3FF"), LineTeal = Hex("#FF2BD6"), LineRed = Hex("#FFD23A");
+
+        /// <summary>Colour of the metro line a track cell belongs to: the north-south line is yellow, the east-west
+        /// lines alternate cyan / magenta from top to bottom.</summary>
+        static Color TrackLineColor(LevelBuilder level, Vector2Int c)
+        {
+            if (level.TrackVertical.TryGetValue(c, out var v) && v) return LineRed;
+            var rows = new SortedSet<int>();
+            foreach (var t in level.TrackCells) if (level.TrackVertical.TryGetValue(t, out var tv) && !tv) rows.Add(t.y);
+            int i = 0;
+            foreach (var y in rows) { if (y == c.y) break; i++; }
+            return i % 2 == 0 ? LineOrange : LineTeal;
+        }
 
         // ------------------------------------------------------------------ materials
 
@@ -44,25 +59,25 @@ namespace Nexus
             if (tunnelWallMats != null && tunnelWallMats[0] != null) return;
             tunnelWallMats = new[]
             {
-                Pbr("FacadeTunnel", MakeTunnelWall(61, Hex("#8A3E1C")), Color.white),
-                Pbr("FacadeTunnel2", MakeTunnelWall(62, Hex("#4A3022")), Hex("#E8DCCB")),
-                Pbr("FacadeTunnel3", MakeTunnelWall(63, Hex("#6E5A2A")), Hex("#DCCFBE")),
+                Pbr("FacadeTunnel", MakeTunnelWall(61, LineOrange), Color.white),
+                Pbr("FacadeTunnel2", MakeTunnelWall(62, LineTeal), Color.white),
+                Pbr("FacadeTunnel3", MakeTunnelWall(63, LineRed), Color.white),
             };
             stationWallMat = Pbr("FacadeStation", MakeTunnelWall(64, LineOrange * 0.85f, true), Color.white);
-            tunnelTopMat = Pbr("RoofTunnel", MakeTunnelTop(65), Hex("#9A9CA2"));   // darker than the floor, so corridors read
+            tunnelTopMat = Pbr("RoofTunnel", MakeTunnelTop(65), Color.white);   // flat dark panels: the glowing edges outline the maze
             tunnelFloorMat = Pbr("TunnelFloor", MakeTunnelFloor(66), Color.white);
             platformMat = Pbr("PlatformTiles", MakePlatformTiles(67), Color.white);
-            ballastMat = Pbr("Ballast", MakeGravel(68), Hex("#D8C8B4"));
-            trainMat = Pbr("FacadeTrain", MakeTrainBody(69), Hex("#D8C8B6"));
+            ballastMat = Pbr("Ballast", MakeGravel(68), Hex("#5A606A"));
+            trainMat = Pbr("FacadeTrain", MakeTrainBody(69), Color.white);
             tunnelLampMat = Plain("TunnelLamp", Hex("#FFC080"), 0f, 0.5f, Sodium * 2.6f);
             rockMat = Pbr("RoofRock", MakeRock(70), Color.white);
             cableMat = Plain("Cables", Hex("#141210"), 0.1f, 0.45f);
-            ribMat = Plain("TunnelRib", Hex("#7A6E60"), 0f, 0.22f);
-            rustMat = Plain("RustSteel", Hex("#6A3C22"), 0.55f, 0.3f);
+            ribMat = Plain("TunnelRib", Hex("#2A2E36"), 0.6f, 0.55f);
+            rustMat = Plain("RustSteel", Hex("#2C3038"), 0.7f, 0.5f);   // v5: dark steel (name kept)
             railSteelMat = Plain("RailSteel", Hex("#C4CAD2"), 0.9f, 0.86f, Hex("#8090A0") * 0.12f);
-            sleeperMat = Plain("Sleeper", Hex("#6A513A"), 0f, 0.25f);
-            trackLedMat = Plain("TrackLed", Hex("#FFD08A"), 0f, 0.5f, Hex("#FFB050") * 2.0f);
-            pipeMat = Plain("Pipe", Hex("#5A3A26"), 0.6f, 0.35f);
+            sleeperMat = Plain("Sleeper", Hex("#3A3E45"), 0f, 0.3f);
+            trackLedMat = Plain("TrackLed", Hex("#BFF6FF"), 0f, 0.5f, Hex("#7FEFFF") * 2.2f);
+            pipeMat = Plain("Pipe", Hex("#2A2E35"), 0.7f, 0.5f);
             trainRoofMat = Plain("TrainRoof", Hex("#4A4F56"), 0.7f, 0.4f);
             signPanelMat = Plain("SignPanel", Hex("#111418"), 0.3f, 0.6f);
             glassDarkMat = Plain("TrainGlass", Hex("#0C1014"), 0f, 0.95f, Hex("#4A6A80") * 0.15f);
@@ -117,8 +132,8 @@ namespace Nexus
             var c0 = new Vector3((xMin + xMax) / 2f, h / 2f, (zMin + zMax) / 2f);
             var s0 = new Vector3(xMax - xMin, h, zMax - zMin);
             b.Get(wallMat).Sides(c0, s0, 2f, 1.2f, c0.x + c0.z);
-            // Top: rough rock (the earth the tunnels were dug through), not a roof
-            RockTop(root, xMin, xMax, zMin, zMax, h);
+            // Top: flat dark panels (v5) - the glowing line edges outline the maze from above
+            b.Get(tunnelTopMat).Top(c0, s0, 2f);
 
             // Details on every face that looks into a corridor
             for (int j = 0; j < r.d; j++)
@@ -147,10 +162,11 @@ namespace Nexus
 
             // Edge on top of the wall along the corridor (outlines the maze from above): rusty steel angle, yellow next
             // to the tracks, and a bundle of black cables lying behind it
-            b.Get(track ? paintYellowMat : copingMat).Box(face - wd * 0.035f + Vector3.up * (h + 0.015f), along * cs + Abs(wd) * 0.07f + Vector3.up * 0.03f, 1f);
-            b.Get(cableMat).Box(face - wd * 0.1f + Vector3.up * (h + 0.025f), along * cs + Abs(wd) * 0.045f + Vector3.up * 0.045f, 1f);
-            if ((hash & 1) == 0)
-                b.Get(cableMat).Box(face - wd * 0.15f + Vector3.up * (h + 0.02f), along * cs + Abs(wd) * 0.03f + Vector3.up * 0.035f, 1f);
+            // v5 neon edge: along a track it glows in that metro line's colour, along platforms white, along
+            // walkways a dim blue - from above the maze is drawn in light
+            var edgeCol = track ? TrackLineColor(level, n) : platform ? Hex("#EAF6FF") : Hex("#2A5A80");
+            b.Get(darkMetalMat).Box(face - wd * 0.05f + Vector3.up * (h + 0.008f), along * cs + Abs(wd) * 0.1f + Vector3.up * 0.016f, 1f);
+            b.Get(SignMat(edgeCol)).Box(face - wd * 0.03f + Vector3.up * (h + 0.02f), along * cs + Abs(wd) * (track ? 0.05f : 0.035f) + Vector3.up * 0.018f, 1f);
 
             if (h > 0.8f)
             {
@@ -169,7 +185,7 @@ namespace Nexus
                     {
                         tunnelLightSpots.Add(lp);
                         tunnelLights++;
-                        AddLight(lp, Color.Lerp(Hex("#FF9038"), Hex("#FFB060"), (float)rng.NextDouble()), 3.8f, 3.6f, true);
+                        AddLight(lp, Color.Lerp(Hex("#CFE6FF"), Hex("#9EE8FF"), (float)rng.NextDouble()), 3.8f, 3.0f, true);
                     }
                 }
             }
@@ -189,15 +205,15 @@ namespace Nexus
             // Station name boards along the platforms (line colour by position on the map)
             if (platform && hash % 4 == 0 && h > 0.8f)
             {
-                var lineCol = c.y < level.Height / 2 ? LineOrange : LineRed;
+                var lineCol = level.TrackCells.Contains(n + d) ? TrackLineColor(level, n + d) : c.y < level.Height / 2 ? LineOrange : LineTeal;
                 b.Get(signPanelMat).Box(face + wd * 0.02f + Vector3.up * 0.72f, along * 0.55f + Abs(wd) * 0.03f + Vector3.up * 0.18f, 1f);
                 b.Get(SignMat(lineCol)).Box(face + wd * 0.036f + Vector3.up * 0.77f, along * 0.48f + Abs(wd) * 0.01f + Vector3.up * 0.03f, 1f);
                 b.Get(SignMat(Hex("#E8EEF5"))).Box(face + wd * 0.036f + Vector3.up * 0.7f, along * 0.3f + Abs(wd) * 0.01f + Vector3.up * 0.02f, 1f);
             }
-            else if (!track && !platform && h > 0.8f && rng.NextDouble() < 0.05)
+            else if (!track && !platform && h > 0.8f && rng.NextDouble() < 0.1)
             {
-                // A rare neon accent (old ads / exit markers)
-                var col = rng.NextDouble() < 0.5 ? Hex("#FF5A1E") : Hex("#FFC23A");
+                // Neon accents (ads / exit markers) on the walkway walls
+                var col = rng.NextDouble() < 0.5 ? Hex("#FF2BD6") : Hex("#19E3FF");
                 b.Get(SignMat(col)).Box(face + wd * 0.03f + Vector3.up * 0.55f, along * 0.05f + Abs(wd) * 0.02f + Vector3.up * 0.32f, 1f);
             }
         }
@@ -432,8 +448,8 @@ namespace Nexus
                     var bc = new Vector3(root.position.x, h / 2f, root.position.z);
                     var bs = new Vector3(xMax - xMin, h, zMax - zMin);
                     b.Get(tunnelWallMats[0]).Sides(bc, bs, 2f, 1.2f, bc.x);
+                    b.Get(tunnelTopMat).Top(bc, bs, 2f);
                     b.Finish(root);
-                    RockTop(root, xMin, xMax, zMin, zMax, h);
                 }
         }
 
@@ -443,12 +459,12 @@ namespace Nexus
         {
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogColor = Hex("#160E08");
+            RenderSettings.fogColor = Hex("#05070C");
             RenderSettings.fogDensity = 0.012f;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = Hex("#A49484");
-            RenderSettings.ambientEquatorColor = Hex("#62564A");
-            RenderSettings.ambientGroundColor = Hex("#2C2118");
+            RenderSettings.ambientSkyColor = Hex("#7A8AA8");
+            RenderSettings.ambientEquatorColor = Hex("#3C4458");
+            RenderSettings.ambientGroundColor = Hex("#14171E");
 
             // Cold "work light" from above. No shadows: there is no sun underground, the lamps do the mood,
             // and on the user's laptop GPU the sun shadows cost ~17 ms per frame
@@ -457,29 +473,29 @@ namespace Nexus
                 if (l.type == LightType.Directional) { key = l; break; }
             if (key == null) key = new GameObject("WorkLight").AddComponent<Light>();
             key.type = LightType.Directional;
-            key.color = Hex("#FFC890");
-            key.intensity = 1.6f;
+            key.color = Hex("#D6E6FF");
+            key.intensity = 1.35f;
             key.shadows = LightShadows.None;
             key.transform.rotation = Quaternion.Euler(64f, -30f, 0f);
             RenderSettings.sun = key;
             var cam = Camera.main;
-            if (cam != null) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Hex("#0C0805"); }
+            if (cam != null) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Hex("#05060A"); }
 
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
             var bloom = profile.Add<Bloom>(true);
-            bloom.intensity.value = 0.6f;
-            bloom.threshold.value = 1.05f;
+            bloom.intensity.value = 0.95f;
+            bloom.threshold.value = 1.0f;
             bloom.scatter.value = 0.62f;
             var color = profile.Add<ColorAdjustments>(true);
-            color.postExposure.value = 1.1f;
-            color.contrast.value = 18f;
-            color.saturation.value = -4f;
+            color.postExposure.value = 1.05f;
+            color.contrast.value = 20f;
+            color.saturation.value = 10f;
             var wb = profile.Add<WhiteBalance>(true);
-            wb.temperature.value = 7f;
-            wb.tint.value = 2f;
+            wb.temperature.value = -8f;
+            wb.tint.value = 4f;
             var split = profile.Add<SplitToning>(true);
-            split.shadows.value = Hex("#3A2618");     // brown shadows
-            split.highlights.value = Hex("#FFB060");  // sodium highlights
+            split.shadows.value = Hex("#0E1E3A");     // deep blue shadows
+            split.highlights.value = Hex("#E6F4FF");  // clean white highlights
             split.balance.value = -18f;
             var vignette = profile.Add<Vignette>(true);
             vignette.color.value = Color.black;
@@ -487,7 +503,7 @@ namespace Nexus
             vignette.smoothness.value = 0.5f;
             var grain = profile.Add<FilmGrain>(true);
             grain.type.value = FilmGrainLookup.Thin1;
-            grain.intensity.value = 0.14f;
+            grain.intensity.value = 0.08f;
             profile.Add<Tonemapping>(true).mode.value = TonemappingMode.ACES;
 
             var volume = new GameObject("RealisticPostFX").AddComponent<Volume>();
@@ -597,29 +613,27 @@ namespace Nexus
                         bool grout = fx < Grout || fy < Grout;
                         int tid = Mathf.FloorToInt(xo / TileW) + row * 31;
                         float tv = Hash(tid, row, seed);
-                        var tile = station ? Color.Lerp(Hex("#D2C4A8"), Hex("#E4D8C0"), tv) : Color.Lerp(Hex("#A89678"), Hex("#C4B290"), tv);
-                        float grime = Mathf.Lerp(station ? 0.75f : 0.5f, 1f, Mathf.Clamp01(Y / 0.5f)) * Mathf.Lerp(0.75f, 1f, n);
-                        if (!station && stain > 0.58f) grime *= 0.8f;
-                        if (!station && Hash(tid, 7, seed) > 0.96f) tile = Hex("#5A5A55");   // a missing tile
-                        var col = (grout ? Hex("#3A3934") : tile) * grime;
+                        var tile = station ? Color.Lerp(Hex("#DCE3EA"), Hex("#EEF2F6"), tv) : Color.Lerp(Hex("#22262E"), Hex("#2E333C"), tv);
+                        float grime = Mathf.Lerp(0.85f, 1f, Mathf.Clamp01(Y / 0.5f)) * Mathf.Lerp(0.9f, 1f, n);
+                        var col = (grout ? Hex("#121418") : tile) * grime;
                         // bevel: tile edges slightly lower
                         float edge = Mathf.Min(Mathf.Min(fx, TileW - fx), Mathf.Min(fy, TileH - fy));
                         float hgt = grout ? 0.2f : Mathf.Lerp(0.6f, 1f, Mathf.Clamp01(edge / 0.012f));
-                        c.Set(px, py, col, hgt, 0f, grout ? 0.2f : (station ? 0.82f : 0.68f));
+                        c.Set(px, py, col, hgt, 0f, grout ? 0.2f : 0.88f);
                     }
                     else if (Y < 0.56f)
                     {
                         float fx = Mathf.Repeat(X, TileW);
                         bool grout = fx < Grout || Y < 0.5f + Grout;
-                        var col = grout ? Hex("#2E2D29") : stripe * Mathf.Lerp(0.85f, 1.1f, Hash(Mathf.FloorToInt(X / TileW), 3, seed));
+                        var col = grout ? Hex("#121418") : stripe * Mathf.Lerp(0.85f, 1.1f, Hash(Mathf.FloorToInt(X / TileW), 3, seed));
                         c.Set(px, py, col, grout ? 0.2f : 1f, 0f, grout ? 0.2f : 0.75f);
+                        if (!grout) { c.emi[py * T + px] = stripe * 0.9f; c.hasEmission = true; }   // the line stripe glows
                     }
                     else
                     {
                         bool seam = Mathf.Repeat(X, 1f) < 0.008f || Mathf.Abs(Y - 0.92f) < 0.005f;
-                        var col = Color.Lerp(Hex("#4E4740"), Hex("#6A6156"), n * 0.7f + Hash(px, py, seed) * 0.3f);
+                        var col = Color.Lerp(Hex("#1A1D23"), Hex("#262A31"), n * 0.7f + Hash(px, py, seed) * 0.3f);
                         float wet = Mathf.InverseLerp(0.52f, 0.7f, stain);
-                        if (stain > 0.6f) col = Color.Lerp(col, Hex("#6E3A1E"), Mathf.InverseLerp(0.6f, 0.75f, stain) * 0.7f);   // rust streaks
                         col *= Mathf.Lerp(1f, 0.62f, wet);
                         if (seam) col *= 0.5f;
                         c.Set(px, py, col, seam ? 0.2f : 0.6f + n * 0.4f, 0f, Mathf.Lerp(0.22f, 0.6f, wet));
@@ -643,9 +657,7 @@ namespace Nexus
                     int panel = Mathf.FloorToInt(X) + Mathf.FloorToInt(Y) * 7;
                     bool grate = Hash(panel, 1, seed) > 0.72f && Mathf.Repeat(X, 1f) > 0.2f && Mathf.Repeat(X, 1f) < 0.8f
                                  && Mathf.Repeat(Y, 1f) > 0.3f && Mathf.Repeat(Y, 1f) < 0.7f;
-                    var col = Color.Lerp(Hex("#26282C"), Hex("#3A3C41"), n * 0.7f + Hash(px, py, seed) * 0.3f);
-                    float rust = Fbm(u, v, 3, 2, seed + 3);
-                    if (rust > 0.62f) col = Color.Lerp(col, Hex("#4A3426"), (rust - 0.62f) * 3f);
+                    var col = Color.Lerp(Hex("#0F1115"), Hex("#191C22"), n * 0.7f + Hash(px, py, seed) * 0.3f);
                     if (seam) col *= 0.45f;
                     if (grate)
                     {
@@ -672,12 +684,13 @@ namespace Nexus
                     float speck = Hash(px, py, seed);
                     bool seam = Mathf.Repeat(X, 1f) < 0.01f || Mathf.Repeat(Y, 1f) < 0.01f;
                     float slab = Hash(Mathf.FloorToInt(X), Mathf.FloorToInt(Y), seed);
-                    var col = Color.Lerp(Hex("#4E473F"), Hex("#6A6155"), big * 0.5f + speck * 0.3f + slab * 0.2f);
+                    var col = Color.Lerp(Hex("#1C1F26"), Hex("#2A2E36"), big * 0.5f + speck * 0.3f + slab * 0.2f);
                     if (Fbm(u, v, 6, 2, seed + 9) > 0.7f) col *= 0.7f;   // oil
                     col *= Mathf.Lerp(1f, 0.62f, wet);
                     if (seam) col *= 0.55f;
-                    float hgt = seam ? 0.2f : Mathf.Lerp(speck * 0.4f + big * 0.6f, 0.45f, wet);
-                    c.Set(px, py, col, hgt, 0f, seam ? 0.3f : Mathf.Lerp(0.3f, 0.96f, wet));
+                    // v5: evenly glossy and flat (wet patches with bumpy normals made noisy white speckles under the lamps)
+                    float hgt = seam ? 0.2f : 0.55f + big * 0.05f;
+                    c.Set(px, py, col, hgt, 0f, seam ? 0.35f : 0.78f + wet * 0.08f);
                 }
             return c.Build(2.5f);
         }
@@ -694,7 +707,7 @@ namespace Nexus
                     bool seam = px % SL < 2 || py % SL < 2;
                     float t = Hash(px / SL, py / SL, seed);
                     float chip = Hash(px, py, seed);
-                    var col = Color.Lerp(Hex("#8A8072"), Hex("#A69A88"), t * 0.5f + Fbm(u, v, 8, 2, seed) * 0.5f);
+                    var col = Color.Lerp(Hex("#C9D0D8"), Hex("#E2E7EC"), t * 0.5f + Fbm(u, v, 8, 2, seed) * 0.5f);
                     if (chip > 0.9f) col *= 0.7f; else if (chip < 0.06f) col *= 1.25f;
                     float wet = Fbm(u, v, 2, 2, seed + 4) > 0.6f ? 1f : 0f;
                     col *= Mathf.Lerp(1f, 0.8f, wet);
@@ -735,20 +748,19 @@ namespace Nexus
                         else
                         {
                             int win = Mathf.FloorToInt(X / 0.4f);
-                            bool lit = Hash(win, 5, seed) > 0.8f;
+                            bool lit = Hash(win, 5, seed) > 0.45f;
                             c.Set(px, py, Color.Lerp(Hex("#0B1014"), Hex("#1A2630"), (Y - 0.4f) * 4f), 0.2f, 0f, 0.95f);
-                            if (lit) { c.emi[py * T + px] = Hex("#FFB060") * 0.3f; c.hasEmission = true; }
+                            if (lit) { c.emi[py * T + px] = Hex("#BFEFFF") * 0.45f; c.hasEmission = true; }
                         }
                     }
                     else if (Y > 0.29f && Y < 0.335f)
                     {
-                        c.Set(px, py, Color.Lerp(Hex("#9A1F26"), Hex("#B8323A"), dirt), 1f, 0.3f, 0.6f);
+                        c.Set(px, py, Color.Lerp(Hex("#12B8D8"), Hex("#3FE6FF"), dirt), 1f, 0.3f, 0.6f);
+                        c.emi[py * T + px] = Hex("#19E3FF") * 0.5f; c.hasEmission = true;   // glowing line stripe
                     }
                     else
                     {
                         var col = doorSeam ? steel * 0.4f : steel;
-                        float rr = Fbm(u, v, 5, 2, seed + 11);
-                        if (rr > 0.6f) col = Color.Lerp(col, Hex("#7A4022"), Mathf.InverseLerp(0.6f, 0.78f, rr) * 0.8f);   // rust patches
                         c.Set(px, py, col, doorSeam ? 0.2f : 0.8f, 0.85f, doorSeam ? 0.3f : 0.55f);
                     }
                 }

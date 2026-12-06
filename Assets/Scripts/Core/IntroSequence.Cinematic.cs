@@ -160,8 +160,13 @@ namespace Nexus
 
             // 2. low dolly along a sky bridge
             Caption(n == 3 ? "TRAIN LINES" : "SKY BRIDGES", L(1));
-            if (n == 3)   // low dolly along the third east-west train line (no parked train on its west part)
-                yield return Shot(4f, t => { float x = 2f + 12f * t; return Cm(G(x, 16f, 0.9f), G(x + 5f, 16f, 0.35f), 54f, 1.5f); });
+            if (n == 3)
+            {
+                // low dolly along the longest clear stretch of east-west track (no parked train in the way)
+                LongestBridge(out float trow, out int tx0, out int tlen, true);
+                float trun = Mathf.Max(2f, Mathf.Min(12f, tlen - 7f));
+                yield return Shot(4f, t => { float x = tx0 + 1f + trun * t; return Cm(G(x, trow, 0.9f), G(x + 5f, trow, 0.35f), 54f, 1.5f); });
+            }
             else
             {
                 // along the longest straight bridge of this layout (the floors have different sizes)
@@ -227,7 +232,7 @@ namespace Nexus
         }
 
         /// <summary>Longest horizontal run of walkable cells; row is centred between two lanes when the bridge is 2 wide.</summary>
-        void LongestBridge(out float row, out int x0, out int len)
+        void LongestBridge(out float row, out int x0, out int len, bool tracksOnly = false)
         {
             row = 13.5f; x0 = 2; len = 0;
             for (int y = 1; y < level.Height - 1; y++)
@@ -235,7 +240,8 @@ namespace Nexus
                 int start = -1;
                 for (int x = 0; x <= level.Width; x++)
                 {
-                    bool w = x < level.Width && level.IsWalkable(new Vector2Int(x, y));
+                    var cell = new Vector2Int(x, y);
+                    bool w = x < level.Width && level.IsWalkable(cell) && (!tracksOnly || level.TrackCells.Contains(cell));
                     if (w && start < 0) start = x;
                     if (!w && start >= 0)
                     {
@@ -245,7 +251,7 @@ namespace Nexus
                     }
                 }
             }
-            bool wide = true;
+            bool wide = !tracksOnly;
             for (int x = x0; x < x0 + len; x++) if (!level.IsWalkable(new Vector2Int(x, (int)row + 1))) { wide = false; break; }
             if (wide) row += 0.5f;
         }
