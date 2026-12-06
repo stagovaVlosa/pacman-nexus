@@ -574,6 +574,21 @@ namespace Nexus
         static string Spaced(string s) => string.Join(" ", s.ToUpper().ToCharArray()).Replace("   ", "    ");
         static string HexOf(Color c) => ColorUtility.ToHtmlStringRGB(c);
 
+        /// <summary>Extra x offset of core pip i: a gap after each section's pips (Level 1: 3 | 5 | 7).</summary>
+        static float SectionGap(int i)
+        {
+            var lb = LevelBuilder.Instance;
+            if (lb == null || !lb.IsSectioned) return 0f;
+            float gap = 0f;
+            int sum = 0;
+            for (int s = 0; s < lb.SectionCount - 1; s++)
+            {
+                sum += lb.CoresInSection(s);
+                if (i >= sum) gap += 8f;
+            }
+            return gap;
+        }
+
         void DrawCleanHud(GameManager gm)
         {
             if (cHeader == null) CreateCleanStyles();
@@ -598,17 +613,18 @@ namespace Nexus
             y += 8f;
 
             // Nexus Cores: big number, small "/10", label and ten pips
-            string cores = gm.CoresCollected.ToString();
+            string cores = gm.CoresShown.ToString();
             var bigSize = cBig.CalcSize(new GUIContent(cores));
             GUI.Label(new Rect(x - 2f, y, bigSize.x + 4f, 66f), cores, cBig);
-            GUI.Label(new Rect(x + bigSize.x + 4f, y + 22f, 60f, 30f), "/" + gm.CoresRequired, cDenom);
+            GUI.Label(new Rect(x + bigSize.x + 4f, y + 22f, 60f, 30f), "/" + gm.CoresTotal, cDenom);
             float lx = x + bigSize.x + 56f;
             GUI.Label(new Rect(lx, y + 14f, 200f, 16f), "N E X U S   C O R E S", cLabel);
-            for (int i = 0; i < gm.CoresRequired; i++)
+            for (int i = 0; i < gm.CoresTotal; i++)
             {
-                var pr = new Rect(lx + i * 15f, y + 36f, 11f, 11f);
-                bool got = i < gm.CoresCollected;
-                bool newest = got && i == gm.CoresCollected - 1;
+                // sections: a small gap between the pips of each section (3 | 5 | 7)
+                var pr = new Rect(lx + i * 15f + SectionGap(i), y + 36f, 11f, 11f);
+                bool got = i < gm.CoresShown;
+                bool newest = got && i == gm.CoresShown - 1;
                 float pulse = newest ? 0.8f + 0.2f * Mathf.Sin(Time.time * 4f) : 1f;
                 GUI.color = got ? new Color(Accent.r, Accent.g, Accent.b, pulse) : new Color(1f, 1f, 1f, 0.28f);
                 GUI.DrawTexture(pr, got ? pipTex : pipFrameTex);
@@ -654,7 +670,24 @@ namespace Nexus
                 GUI.Label(new Rect(0, VH / 2f + 18f, VW, 30f), $"SCORE  {gm.Score:N0}", cCenter);
                 GUI.Label(new Rect(0, VH / 2f + 56f, VW, 24f), "PRESS SPACE TO RESTART", cSmallC);
             }
-            else if (gm.LevelComplete && !PauseMenu.Paused)   // PBT9 REG-02: the pause menu must not be covered
+            else if (gm.LevelComplete && gm.HasNextSection && !PauseMenu.Paused && !TubeTransit.Busy)
+            {
+                // section done, standing in the tube station: the player decides when to board
+                var lb = LevelBuilder.Instance;
+                GUI.color = new Color(0f, 0f, 0f, 0.45f);
+                GUI.DrawTexture(new Rect(0, VH / 2f - 80f, VW, 170f), Texture2D.whiteTexture);
+                GUI.color = Color.white;
+                GUI.Label(new Rect(0, VH / 2f - 62f, VW, 70f), Spaced($"SECTION {lb.SectionLetter} CLEAR"), cTitle);
+                GUI.color = new Color(Visuals.Cyan.r, Visuals.Cyan.g, Visuals.Cyan.b, 0.9f);
+                GUI.DrawTexture(new Rect(VW / 2f - 160f, VH / 2f + 10f, 320f, 2f), Texture2D.whiteTexture);
+                GUI.color = Color.white;
+                GUI.Label(new Rect(0, VH / 2f + 22f, VW, 30f), $"NEXT  ·  SECTION {LevelSession.Letter(lb.SectionIndex + 1)}  ·  {lb.CoresInSection(lb.SectionIndex + 1)} NEXUS CORES", cCenter);
+                float blinkT = 0.7f + 0.3f * Mathf.Sin(Time.time * 4f);
+                GUI.color = new Color(Visuals.Cyan.r, Visuals.Cyan.g, Visuals.Cyan.b, blinkT);
+                GUI.Label(new Rect(0, VH / 2f + 58f, VW, 30f), "PRESS  ENTER  TO  BOARD  THE  TRANSIT  TUBE", cCenter);
+                GUI.color = Color.white;
+            }
+            else if (gm.LevelComplete && !PauseMenu.Paused && !TubeTransit.Busy)   // PBT9 REG-02: the pause menu must not be covered
             {
                 GUI.color = new Color(0f, 0f, 0f, 0.45f);
                 GUI.DrawTexture(new Rect(0, VH / 2f - 80f, VW, 170f), Texture2D.whiteTexture);

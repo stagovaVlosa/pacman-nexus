@@ -42,6 +42,7 @@ namespace Nexus
             if (shownThisSession) return;
             var lb = FindFirstObjectByType<LevelBuilder>();
             if (lb == null || lb.levelNumber != 1) return;   // other levels use StartLevelCard
+            if (lb.SectionIndex > 0) return;                  // sections B, C start with the tube arrival (TubeTransit)
             shownThisSession = true;
             Active = true;
             new GameObject("IntroSequence").AddComponent<IntroSequence>();
@@ -388,7 +389,10 @@ namespace Nexus
             Active = false;
             var byteComp = byteGo != null ? byteGo.GetComponent<ByteCompanion>() : null;
             if (byteComp != null)
-                byteComp.Say(cardMode ? "Find the 10 Nexus Cores. Watch the Sentinels!" : "Arrow keys to move. Find the 10 Nexus Cores!", 6f);
+                {
+                int n = GameManager.Instance != null ? GameManager.Instance.CoresRequired : 10;
+                byteComp.Say(cardMode ? $"Find the {n} Nexus Cores. Watch the Sentinels!" : $"Arrow keys to move. Find the {n} Nexus Cores!", 6f);
+            }
             Destroy(gameObject, 0.1f);
         }
 

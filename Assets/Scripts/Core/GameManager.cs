@@ -34,7 +34,14 @@ namespace Nexus
         public int Lives { get; private set; }
         public bool GameOver { get; private set; }
         /// <summary>False after the level is complete, the game is over or the game is paused: movement and enemies stop.</summary>
-        public bool IsPlaying => !LevelComplete && !GameOver && !IntroSequence.Active && !PauseMenu.Paused;
+        public bool IsPlaying => !LevelComplete && !GameOver && !IntroSequence.Active && !PauseMenu.Paused && !TubeTransit.Busy;
+
+        /// <summary>Sections (one-city redesign): cores of the earlier sections, and of the whole level, for the HUD.</summary>
+        public int CoresBefore { get; private set; }
+        public int CoresTotal { get; private set; } = 10;
+        public int CoresShown => CoresBefore + CoresCollected;
+        /// <summary>True in a section that ends at a tube station (the next section follows, not a new level).</summary>
+        public bool HasNextSection => LevelBuilder.Instance != null && LevelBuilder.Instance.HasNextSection;
 
         public event Action OnAllCoresCollected;
         public event Action OnLevelComplete;
@@ -44,7 +51,7 @@ namespace Nexus
         float gameOverTime, completeTime;
 
         /// <summary>True when this level has a next region to load (LevelBuilder.nextScenePath).</summary>
-        public bool HasNextLevel => LevelBuilder.Instance != null && !string.IsNullOrEmpty(LevelBuilder.Instance.nextScenePath);
+        public bool HasNextLevel => LevelBuilder.Instance != null && (LevelBuilder.Instance.HasNextSection || !string.IsNullOrEmpty(LevelBuilder.Instance.nextScenePath));
 
         void Awake()
         {
@@ -61,7 +68,10 @@ namespace Nexus
             // Level complete: ENTER loads the next region
             if (LevelComplete && HasNextLevel && kb != null && Time.unscaledTime - completeTime > 1.5f
                 && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame))
-                LoadScene(LevelBuilder.Instance.nextScenePath);
+            {
+                if (HasNextSection) TubeTransit.Depart();   // board the tube: ride to the next section
+                else if (!TubeTransit.Busy) LoadScene(LevelBuilder.Instance.nextScenePath);
+            }
         }
 
         /// <summary>Removes one life (collected Nexus Cores stay collected). At 0 lives the game is over.</summary>
@@ -82,10 +92,20 @@ namespace Nexus
         public void Restart()
         {
             IntroSequence.SkipNextLevelCard = true;   // retrying a level does not show its title card again
+            // Sections: retry the same section with full lives and what the player had when it started
+            var lb = LevelBuilder.Instance;
+            if (lb != null && lb.IsSectioned && lb.SectionIndex > 0)
+            {
+                LevelSession.Carry = true;
+                LevelSession.Score = LevelSession.EntryScore;
+                LevelSession.Energy = LevelSession.EntryEnergy;
+                LevelSession.Lives = startLives;
+            }
+            else LevelSession.Carry = false;
             LoadScene(SceneManager.GetActiveScene().path);
         }
 
-        static void LoadScene(string path)
+        public static void LoadScene(string path)
         {
 #if UNITY_EDITOR
             // Works in Play mode even if the scene is not in the Build Settings
@@ -99,8 +119,24 @@ namespace Nexus
         {
             if (LevelBuilder.Instance != null)
             {
-                levelName = LevelBuilder.Instance.levelName;
-                if (LevelBuilder.Instance.CoreCount > 0) CoresRequired = LevelBuilder.Instance.CoreCount;
+                var lb = LevelBuilder.Instance;
+                levelName = lb.levelName;
+                if (lb.CoreCount > 0) CoresRequired = lb.CoreCount;
+                CoresTotal = lb.IsSectioned ? lb.TotalCores : CoresRequired;
+                CoresBefore = lb.IsSectioned ? lb.CoresBeforeSection : 0;
+                if (lb.IsSectioned)
+                {
+                    levelName = $"{lb.levelName}  {lb.SectionLetter}";
+                    if (LevelSession.Carry)
+                    {
+                        Score = LevelSession.Score;
+                        Energy = LevelSession.Energy;
+                        Lives = Mathf.Max(1, LevelSession.Lives);
+                    }
+                    LevelSession.Carry = false;
+                    LevelSession.EntryScore = Score;
+                    LevelSession.EntryEnergy = Energy;
+                }
             }
         }
 

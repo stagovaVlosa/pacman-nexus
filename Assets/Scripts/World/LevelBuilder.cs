@@ -32,6 +32,9 @@ namespace Nexus
 
         [Header("Layout")]
         public TextAsset layout;
+        [Tooltip("One-city redesign: the level split into sections linked by glass transit tubes (Level 1: A, B, C). " +
+                 "Empty = the single 'layout' above. All sections but the last get a tube station on 'G' instead of the Generator.")]
+        public TextAsset[] sections;
         public float cellSize = 1f;
         public float wallHeight = 1.2f;
         [Tooltip("How many rows of background buildings surround the maze")]
@@ -52,6 +55,18 @@ namespace Nexus
         public int Width { get; private set; }
         public int Height { get; private set; }
         public int CoreCount { get; private set; }
+
+        // ---- sections (one-city redesign) ----
+        public bool IsSectioned => sections != null && sections.Length > 0;
+        public int SectionIndex { get; private set; }
+        public int SectionCount => IsSectioned ? sections.Length : 1;
+        public bool HasNextSection => IsSectioned && SectionIndex < sections.Length - 1;
+        public string SectionLetter => LevelSession.Letter(SectionIndex);
+        /// <summary>Nexus Cores of the whole level (every section) and of the sections before this one.</summary>
+        public int TotalCores { get; private set; }
+        public int CoresBeforeSection { get; private set; }
+        public int CoresInSection(int i) => IsSectioned && i >= 0 && i < sections.Length && sections[i] != null ? CountCores(sections[i].text) : 0;
+        static int CountCores(string text) { int n = 0; foreach (char ch in text) if (ch == 'C') n++; return n; }
         public Vector2Int PlayerStart { get; private set; }
         public Vector2Int GeneratorCell { get; private set; }
         /// <summary>Every Bug of the level, Chasers first.</summary>
@@ -84,7 +99,20 @@ namespace Nexus
         void Awake()
         {
             Instance = this;
-            if (layout == null)
+            LevelSession.EnterScene(gameObject.scene.path);
+            var source = layout;
+            if (IsSectioned)
+            {
+                SectionIndex = Mathf.Clamp(LevelSession.Section, 0, sections.Length - 1);
+                source = sections[SectionIndex];
+                for (int i = 0; i < sections.Length; i++)
+                {
+                    int n = CoresInSection(i);
+                    TotalCores += n;
+                    if (i < SectionIndex) CoresBeforeSection += n;
+                }
+            }
+            if (source == null)
             {
                 Debug.LogError("LevelBuilder: no layout TextAsset assigned.");
                 return;
@@ -92,7 +120,8 @@ namespace Nexus
             RealisticCity.Active = realisticLook;
             // Realistic look: one warm accent (Pac-Man yellow) instead of the neon cyan, so the UI matches the city
             GameHUD.Accent = realisticLook ? Visuals.Hex("#FFC93C") : CityVisuals.AccentFor(theme);
-            Build(layout.text);
+            Build(source.text);
+            if (IsSectioned && SectionIndex > 0) TubeTransit.StartArrival();
             // Level 2+: title card with BYTE's story lines (Level 1 has the full intro cinematic)
             if (levelNumber > 1) IntroSequence.StartLevelCard(this);
             else IntroSequence.SkipNextLevelCard = false;
@@ -470,6 +499,14 @@ namespace Nexus
 
         void BuildGenerator()
         {
+            // Sections: a glass tube station instead of the Generator (all sections but the last), and the
+            // arrival tube on the start cell (all sections but the first)
+            if (IsSectioned && SectionIndex > 0) TubeStation.Build(this, PlayerStart, true);
+            if (HasNextSection)
+            {
+                TubeStation.Build(this, GeneratorCell, false);
+                return;
+            }
             GameObject go;
             if (generatorPrefab != null)
             {

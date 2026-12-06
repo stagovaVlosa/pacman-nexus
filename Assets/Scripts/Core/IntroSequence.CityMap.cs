@@ -72,6 +72,9 @@ namespace Nexus
         static readonly Color RailCol = Visuals.Hex("#FF9A3C");
 
         Texture2D mapGround, mapBuildings, mapNetwork;
+
+        /// <summary>Level 1 section Pac-Man is in (0 = A, 1 = B, 2 = C).</summary>
+        static int CurSection => LevelBuilder.Instance != null ? Mathf.Clamp(LevelBuilder.Instance.SectionIndex, 0, 2) : 0;
         float mapZoom, mapFade;
         GUIStyle mName, mText, mLabel, mLabelSmall;
 
@@ -109,7 +112,7 @@ namespace Nexus
         {
             var full = new Rect(0f, 0f, MW, MH);
             if (mapZoom <= 0f) return full;
-            var b = selected == 0 ? OutBox(0) : MapBox[selected];   // Level 1 zooms into section A, where it starts
+            var b = selected == 0 ? OutBox(CurSection) : MapBox[selected];   // Level 1 zooms into the section Pac-Man is in
             float w = Mathf.Max(b.width * 1.25f, b.height * 1.25f * MW / MH), h = w * MH / MW;
             var target = new Rect(b.center.x - w / 2f, b.center.y - h / 2f, w, h);
             float t = mapZoom;
@@ -535,7 +538,7 @@ namespace Nexus
             // you are here
             int cur = Mathf.Clamp(level != null ? level.levelNumber - 1 : 0, 0, 4);
             {
-                var p = P(cur == 0 ? OutCenter[0] : MapHub[cur]);
+                var p = P(cur == 0 ? OutCenter[CurSection] : MapHub[cur]);
                 float r = 7f + 5f * ((Time.time * 1.2f) % 1f);
                 var y = Visuals.NeonYellow;
                 Box(new Rect(p.x - r, p.y - r, r * 2f, r * 2f), new Color(y.r, y.g, y.b, 0.25f * (1f - (Time.time * 1.2f) % 1f) * a));

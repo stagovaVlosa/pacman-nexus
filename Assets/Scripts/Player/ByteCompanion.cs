@@ -115,8 +115,10 @@ namespace Nexus
             gm.OnLevelComplete -= SayComplete;
         }
 
-        void SayReturn() => Say("Return to the Generator", lineTime + 1f);
-        void SayComplete() => Say($"Generator online. {GameManager.Instance.levelName} restored!", float.PositiveInfinity);
+        void SayReturn() => Say(GameManager.Instance.HasNextSection ? "The tube station is open. Head there!" : "Return to the Generator", lineTime + 1f);
+        void SayComplete() => Say(GameManager.Instance.HasNextSection
+            ? "Section clear! Press ENTER when you are ready to ride the tube."
+            : $"Generator online. {(LevelBuilder.Instance != null ? LevelBuilder.Instance.levelName : GameManager.Instance.levelName)} restored!", float.PositiveInfinity);
 
         /// <summary>Shows a line in the dialogue panel for 'seconds' (Infinity = until the scene ends).</summary>
         public void Say(string text, float seconds)

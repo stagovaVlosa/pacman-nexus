@@ -345,3 +345,21 @@ Not doing: one continuous world without loading (too heavy for the Intel HD 620)
 - District 01 is called "NEON OUTSKIRTS" on the map (keeps the Neon look in its new Outskirts role) - user may rename.
 - Tested: compiles, no errors; Level 1 Play -> map shows, ENTER -> zoom -> swoop -> gameplay. Screenshots `Assets/Screenshots/citymap_v1.png`, `citymap_zoom.png`, `citymap_after.png`.
 - NEXT: step 2, Level 1 sections (LevelBuilder: list of layouts, cores per section, transit cell, transition shot, HUD x/N).
+
+## Invisible Bug fix (6 Dec)
+- User: "game over but nothing ate me". Found in Play: ChaserBug 0.5 units from Pac-Man with all renderers OFF, not eaten, not frozen.
+- Cause: BugAI.Update counted eatenLeft down to <= 0 and then called PlaceAt(spawn); PlaceAt only calls SetVisible(true) when eatenLeft > 0, so a Bug eaten in Devour Mode came back INVISIBLE but still deadly.
+- Fix (BugAI.cs, one line): when the timer runs out -> eatenLeft = 0; SetVisible(true); PlaceAt(spawn). Compiles without errors. NOT yet tested in Play (Unity was closed by mistake during the test) - test: eat a Bug with Devour Mode, wait 5 s, it must reappear at its spawn. Not committed yet.
+- Also: keys only work when the Game view has focus (click it after pressing Play).
+
+## One-city redesign - step 2: Level 1 = sections A/B/C linked by glass transit tubes (6 Dec)
+User decision: the three Level 1 sections sit AROUND the Nexus core (map: A south-west = start, B north-west, C north-east = Generator), linked by a glass tube ring - tubes, not trains.
+- Layouts `Assets/Levels/Level1_SectionA/B/C.txt` (generator `Docs/LevelBackups/Level1_SectionGenerator.py`, checks: fully connected, no dead ends, core counts):
+  A 23x18, 3 cores, 1 Patroller, tube station in a top-right plaza; B 28x23, 5 cores, Hunter + Patroller, arrival plaza bottom, station top-left; C 33x28, 7 cores, Hunter + 2 Patrollers + 2 Blockers, arrival plaza bottom, Generator in a central plaza. Old single layout `Level1_NeonDistrict.txt` kept (unused while `sections` is set).
+- `LevelBuilder.sections` (TextAsset[]; Level 1 scene has A, B, C assigned and saved). Same scene reloaded per section; `Core/LevelSession.cs` (static) keeps section index, score, energy, lives across the reload; a different scene resets to section A.
+- `World/TubeStation.cs`: glass shaft + elbow + run sideways above the roofs, torus light rings (one mesh, red = locked, cyan = open), steel pylons. On 'G' in A and B (instead of the Generator): opens when the section's cores are collected, reaching it completes the section. Arrival tube on 'P' in B and C (decorative, open).
+- `World/TubeTransit.cs`: ENTER at the station -> Pac-Man rises up the shaft, camera chases him along the tube, fade with "SECTION B / n NEXUS CORES AHEAD", reload. Arrival: in along the tube, down the shaft, camera settles, BYTE line. `TubeTransit.Busy` stops play (GameManager.IsPlaying).
+- GameManager: CoresBefore / CoresTotal / CoresShown (HUD shows x/15 with pip gaps 3|5|7), HasNextSection, ENTER -> tube ride, retry after Game Over restarts the same section with entry score/energy and full lives, levelName "Neon District  A/B/C". HUD: "SECTION A CLEAR / NEXT ... / PRESS ENTER TO BOARD THE TRANSIT TUBE". BYTE lines for station/sections; intro BYTE line uses the real core count. City Map marker + zoom follow the current section. Intro only in section A.
+- Tested (Autopilot, Bugs ON): A PASS 3/3 (no lives lost) -> ride -> B PASS 5/5 23.9 s -> ride -> C PASS 7/7 32.1 s, 2 blasts -> REGION RESTORED 15/15, score 10,720, carried correctly. Screenshots `sectionA_start.png`, `sectionA_station_v2.png`, `sectionC_arrival.png` (B clear banner), `tube_ride_1/2.png`, `sectionC_arrive.png`, `sectionC_complete.png`.
+- NOT tested yet: Game Over + retry inside section B/C; real keyboard play by the user; sounds for the ride (none yet). HUD stays visible during the ride (could hide it).
+- NEXT: step 3, Level 2 Skyline: two smaller floors under the elevated road (reuse the section system + an elevator/tube), lowest floor = metro station.

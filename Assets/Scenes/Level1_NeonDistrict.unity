@@ -486,6 +486,10 @@ MonoBehaviour:
   theme: 0
   nextScenePath: Assets/Scenes/Level2_SkylineZone.unity
   layout: {fileID: 4900000, guid: c9f31899427664f47b72590c73c966d5, type: 3}
+  sections:
+  - {fileID: 4900000, guid: 177efa9bd46f07f4094ba3c324acdbd3, type: 3}
+  - {fileID: 4900000, guid: 0282755b90ed55a4b88949d884ce4b51, type: 3}
+  - {fileID: 4900000, guid: cb83b39e10dc6fb40b5efc1013c09ad8, type: 3}
   cellSize: 1
   wallHeight: 1.2
   skylineBand: 3
