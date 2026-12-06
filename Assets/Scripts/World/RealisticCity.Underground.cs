@@ -427,6 +427,10 @@ namespace Nexus
             EnsureUndergroundMaterials();
             int B = band + 2;
             var open = new HashSet<Vector2Int>(TunnelMouthCells(level, band, true));
+            // the Ring Line tunnel around the maze stays open
+            for (int y = -B; y < level.Height + B; y++)
+                for (int x = -B; x < level.Width + B; x++)
+                    if (RingLine.OnRing(level, new Vector2Int(x, y))) open.Add(new Vector2Int(x, y));
             var used = new HashSet<Vector2Int>();
             for (int y = -B; y < level.Height + B; y++)
                 for (int x = -B; x < level.Width + B; x++)

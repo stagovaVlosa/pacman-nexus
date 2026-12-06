@@ -44,6 +44,8 @@ namespace Nexus
 
         static readonly Vector2 NexusC = new Vector2(800f, 500f);
         const float NexusR = 130f, RailRingR = 155f, TubeRingR = 188f;
+        /// <summary>The Ring Line around the whole city (ellipse radii, map pixels).</summary>
+        const float CityRingRX = 735f, CityRingRY = 468f;
 
         static readonly string[] MapNames = { "NEON OUTSKIRTS", "SKYLINE DISTRICT", "UNDERGROUND TRANSIT", "DATA CORE", "THE NEXUS" };
         static readonly string[] MapDesc =
@@ -181,6 +183,17 @@ namespace Nexus
             Rail(net, new[] { new Vector2(610f, 900f), new Vector2(990f, 900f) }, false);
             Rail(net, new[] { new Vector2(690f, 725f), new Vector2(690f, 955f) }, false);
             Rail(net, new[] { new Vector2(910f, 725f), new Vector2(910f, 955f) }, false);
+            // the RING LINE (user idea, 6 Dec): one surface railway around the whole city, passing every district,
+            // crossing the bay on a bridge; it is the same line that runs around every level in the game
+            {
+                var loop = new Vector2[97];
+                for (int i = 0; i <= 96; i++)
+                {
+                    float an = i * 2f * Mathf.PI / 96;
+                    loop[i] = NexusC + new Vector2(Mathf.Cos(an) * CityRingRX, Mathf.Sin(an) * CityRingRY);
+                }
+                Rail(net, loop, true);
+            }
             // metro under the Skyline (it gets a station on its lowest floor)
             Rail(net, new[] { new Vector2(610f, 110f), new Vector2(990f, 110f) }, false);
 
@@ -459,7 +472,7 @@ namespace Nexus
             foreach (var cx in new[] { R.x, R.xMax - 2f }) foreach (var cy in new[] { R.y, R.yMax - 22f }) Box(new Rect(cx, cy, 2f, 22f), tc);
             GUI.color = new Color(1f, 1f, 1f, 0.7f * ui);
             GUI.Label(new Rect(R.x, R.yMax + 6f, R.width, 18f),
-                $"<color=#{HexOf(Visuals.Cyan)}>━━</color>  TRANSIT TUBE      <color=#{HexOf(RailCol)}>═══</color>  SURFACE RAIL      <color=#{HexOf(RailCol)}>- - -</color>  METRO TUNNEL      <color=#FFDCB3>■</color>  STATION",
+                $"<color=#{HexOf(Visuals.Cyan)}>━━</color>  TRANSIT TUBE      <color=#{HexOf(RailCol)}>═══</color>  RING LINE / SURFACE RAIL      <color=#{HexOf(RailCol)}>- - -</color>  METRO TUNNEL      <color=#FFDCB3>■</color>  STATION",
                 mLabelSmall);
 
             // info panel
@@ -490,6 +503,29 @@ namespace Nexus
             for (int s3 = 0; s3 < 3; s3++) Tex(mapBuildings, OutBox(s3), DistrictTint(0, a));
             for (int i = 1; i < 5; i++) Tex(mapBuildings, MapBox[i], DistrictTint(i, a));
             Tex(mapNetwork, full, new Color(1f, 1f, 1f, a * 0.95f));
+            // trains running on the Ring Line around the city and on the metro ring around the core
+            {
+                float pulse = 0.75f + 0.25f * Mathf.Sin(Time.time * 6f);
+                var head = new Color(1f, 0.93f, 0.78f, a * pulse);
+                float sz = Mathf.Max(9f, 18f * R.width / view.width);
+                for (int k = 0; k < 3; k++)
+                {
+                    float an = Time.time * 0.07f + k * 2.0944f;
+                    var tp = P(NexusC + new Vector2(Mathf.Cos(an) * CityRingRX, Mathf.Sin(an) * CityRingRY));
+                    for (int c = 1; c <= 3; c++)   // three trailing cars
+                    {
+                        var tb = P(NexusC + new Vector2(Mathf.Cos(an - 0.022f * c) * CityRingRX, Mathf.Sin(an - 0.022f * c) * CityRingRY));
+                        Box(new Rect(tb.x - sz * 0.35f, tb.y - sz * 0.35f, sz * 0.7f, sz * 0.7f), new Color(RailCol.r, RailCol.g, RailCol.b, a * (1f - c * 0.2f)));
+                    }
+                    Box(new Rect(tp.x - sz / 2f, tp.y - sz / 2f, sz, sz), head);
+                }
+                for (int k = 0; k < 2; k++)
+                {
+                    float an = -Time.time * 0.22f + k * Mathf.PI;
+                    var tp = P(NexusC + new Vector2(Mathf.Cos(an), Mathf.Sin(an)) * RailRingR);
+                    Box(new Rect(tp.x - sz * 0.4f, tp.y - sz * 0.4f, sz * 0.8f, sz * 0.8f), head);
+                }
+            }
             // scan lines
             GUI.color = new Color(0.5f, 0.85f, 1f, 0.05f * a);
             GUI.DrawTextureWithTexCoords(new Rect(0, 0, R.width, R.height), noiseTex, new Rect(Time.time * 0.02f, 0f, R.width / 256f, R.height / 256f));

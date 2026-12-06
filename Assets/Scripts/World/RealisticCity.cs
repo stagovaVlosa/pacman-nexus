@@ -69,8 +69,8 @@ namespace Nexus
                 for (int x = -band; x < level.Width + band; x++)
                 {
                     var c = new Vector2Int(x, y);
-                    if (level.InBounds(c) || used.Contains(c)) continue;
-                    var r = GrowRect(c, used, p => !level.InBounds(p) && p.x >= -band && p.y >= -band
+                    if (level.InBounds(c) || used.Contains(c) || RingLine.OnRing(level, c)) continue;   // Ring Line channel stays free
+                    var r = GrowRect(c, used, p => !level.InBounds(p) && !RingLine.OnRing(level, p) && p.x >= -band && p.y >= -band
                                                    && p.x < level.Width + band && p.y < level.Height + band, 4, 4);
                     BuildBlock(level, r, city, true);
                 }

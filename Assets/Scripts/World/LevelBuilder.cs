@@ -315,6 +315,8 @@ namespace Nexus
             wallsRoot.gameObject.AddComponent<BuildingFader>();
 
             var city = BuildFloor();
+            // the city's Ring Line runs around every level (2 cells outside the maze), a train circling on it
+            RingLine.Build(this, transform);
             BuildGenerator();
             PlacePowerUps(walkableItems, itemsRoot);
             BuildPlayer();

@@ -128,7 +128,8 @@ namespace Nexus
 
             // Realistic look (21 Nov, cinematic HUD): smaller map, thin white frame instead of a thick neon ring
             bool clean = RealisticCity.Active;
-            float diameter = clean ? Mathf.Clamp(Screen.height * 0.22f, 110f, 280f) : Mathf.Clamp(Screen.height * sizeOfScreen, 150f, 360f);
+            // 6 Dec (user: "make the minimap bigger, you can't see where you are going"): 0.22 -> 0.32 of the screen height
+            float diameter = clean ? Mathf.Clamp(Screen.height * 0.32f, 160f, 400f) : Mathf.Clamp(Screen.height * sizeOfScreen, 150f, 360f);
             float m = clean ? 28f * GameHUD.UiScale : margin;
             var circle = new Rect(Screen.width - diameter - m, m, diameter, diameter);
 
@@ -137,13 +138,15 @@ namespace Nexus
             GUI.color = clean ? new Color(1f, 1f, 1f, 0.3f) : GameHUD.Accent;
             GUI.DrawTexture(circle, ringTex);
 
-            // The square maze fits inside the circle
-            float side = diameter * 0.68f;
-            float cellPx = side / Mathf.Max(level.Width, level.Height);
+            // The maze (+ the Ring Line around it) fits inside the circle: sized by its diagonal, so wide maps use the
+            // full width of the circle instead of being shrunk to a square
+            int ringPad = RingLine.Active ? RingLine.Offset * 2 + 1 : 0;
+            float cellPx = diameter * 0.95f / Mathf.Sqrt(Mathf.Pow(level.Width + ringPad, 2f) + Mathf.Pow(level.Height + ringPad, 2f));
             var map = new Rect(circle.center.x - cellPx * level.Width / 2f, circle.center.y - cellPx * level.Height / 2f,
                                cellPx * level.Width, cellPx * level.Height);
             GUI.color = Color.white;
             GUI.DrawTexture(map, mapTex);
+            if (RingLine.Active) DrawRingLine(map, cellPx);
 
             // Generator: always shown; blinks once all cores are collected (go back there)
             var gm = GameManager.Instance;
@@ -247,6 +250,25 @@ namespace Nexus
         GUIStyle legendStyle;
 
         /// <summary>Tiny legend under the minimap: YOU / CORE / POWER / BUG / GENERATOR with their map symbols.</summary>
+        /// <summary>The city's Ring Line around the maze (orange) and its train (bright dot).</summary>
+        void DrawRingLine(Rect map, float cellPx)
+        {
+            float o = RingLine.Offset;
+            float x0 = map.x + (-o + 0.5f) * cellPx, y0 = map.y + (-o + 0.5f) * cellPx;
+            float x1 = map.x + (level.Width - 1 + o + 0.5f) * cellPx, y1 = map.y + (level.Height - 1 + o + 0.5f) * cellPx;
+            float t = Mathf.Max(1.5f, cellPx * 0.35f);
+            var c = RingLine.RingColor;
+            GUI.color = new Color(c.r, c.g, c.b, 0.85f);
+            GUI.DrawTexture(new Rect(x0, y0 - t / 2f, x1 - x0, t), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(x0, y1 - t / 2f, x1 - x0, t), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(x0 - t / 2f, y0, t, y1 - y0), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(x1 - t / 2f, y0, t, y1 - y0), Texture2D.whiteTexture);
+            var g = RingLine.TrainGrid;
+            GUI.color = new Color(1f, 0.92f, 0.75f, 1f);
+            DrawIcon(map, cellPx, g, 2.4f, dotTex);
+            GUI.color = Color.white;
+        }
+
         void DrawLegend(Rect circle)
         {
             if (legendStyle == null)
