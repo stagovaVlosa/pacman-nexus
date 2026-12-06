@@ -1,5 +1,6 @@
 """Level 2 Skyline Zone floors for the one-city redesign (Pac-Man Nexus).
 
+Order of play (user, 6 Dec): LOWER DECK first, elevator UP to the MIDDLE DECK, then UP to the UPPER ROAD (Generator).
 Upper road  = the existing Level 2 layout, only 4 of its 10 cores kept (the 3 the Sentinels guard + 1);
               the central Generator platform becomes the elevator down ('G').
 Middle deck = smaller sky-bridge maze (2-wide bridges, like Level 2 v2), 3 cores, Hunter + Sentinel.
@@ -84,12 +85,16 @@ def bridges(n, lanes, seed, close, plaza, plaza2=None):
     k = len(lanes)
     for j in range(k):
         for i in range(k - 1):
-            segs.append([(x, y) for x in range(lanes[i] + 2, lanes[i + 1]) for y in (lanes[j], lanes[j] + 1)])
-            segs.append([(x, y) for y in range(lanes[i] + 2, lanes[i + 1]) for x in (lanes[j], lanes[j] + 1)])
+            segs.append({'cells': [(x, y) for x in range(lanes[i] + 2, lanes[i + 1]) for y in (lanes[j], lanes[j] + 1)],
+                         'a': (i, j), 'b': (i + 1, j), 'open': True})
+            segs.append({'cells': [(x, y) for y in range(lanes[i] + 2, lanes[i + 1]) for x in (lanes[j], lanes[j] + 1)],
+                         'a': (j, i), 'b': (j, i + 1), 'open': True})
+    deg = lambda n: sum(1 for t in segs if t['open'] and n in (t['a'], t['b']))
     rng.shuffle(segs)
     total = lambda: len(walk_cells(g))
     closed = 0
-    for s in segs:
+    for seg in segs:
+        s = seg['cells']
         if closed >= close:
             break
         if any(g[y][x] != '.' for x, y in s):
@@ -98,16 +103,21 @@ def bridges(n, lanes, seed, close, plaza, plaza2=None):
             continue
         if plaza2 and any(abs(x - plaza2[0]) <= plaza2[2] + 2 and abs(y - plaza2[1]) <= plaza2[2] + 2 for x, y in s):
             continue
+        seg['open'] = False
         for x, y in s:
             g[y][x] = '#'
         cells = walk_cells(g)
-        ok = len(bfs(g, (plaza[0], plaza[1]))) == len(cells)
+        ok = deg(seg['a']) >= 2 and deg(seg['b']) >= 2          # no 2-wide cul-de-sac at either end
+        ok = ok and len(bfs(g, (plaza[0], plaza[1]))) == len(cells)
         ok = ok and not [c for c in cells if sum((c[0] + dx, c[1] + dy) in cells for dx, dy in D) <= 1]
         if ok:
             closed += 1
         else:
+            seg['open'] = True
             for x, y in s:
                 g[y][x] = '.'
+    bad = [(i, j) for i in range(k) for j in range(k) if deg((i, j)) < 2]
+    assert not bad, f"lane crossings with < 2 exits: {bad}" 
     return g
 
 

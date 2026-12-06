@@ -163,11 +163,16 @@ namespace Nexus
             if (n == 3)   // low dolly along the third east-west train line (no parked train on its west part)
                 yield return Shot(4f, t => { float x = 2f + 12f * t; return Cm(G(x, 16f, 0.9f), G(x + 5f, 16f, 0.35f), 54f, 1.5f); });
             else
-                yield return Shot(4f, t => { float x = 2f + 10f * t; return Cm(G(x, 13.5f, 1.0f), G(x + 5f, 13.5f, 0.45f), 54f, 1.5f); });
+            {
+                // along the longest straight bridge of this layout (the floors have different sizes)
+                LongestBridge(out float row, out int bx0, out int blen);
+                float run = Mathf.Max(2f, Mathf.Min(10f, blen - 7f));
+                yield return Shot(4f, t => { float x = bx0 + 1f + run * t; return Cm(G(x, row, 1.0f), G(x + 5f, row, 0.45f), 54f, 1.5f); });
+            }
             if (skip) goto Menu;
 
             // 3. the offline Generator
-            Caption(level.HasNextSection ? "GLASS ELEVATOR  //  TO THE LOWER DECKS" : "CENTRAL GENERATOR  //  OFFLINE", L(2));
+            Caption(level.HasNextSection ? "GLASS ELEVATOR  //  UP TO THE ELEVATED ROAD" : "CENTRAL GENERATOR  //  OFFLINE", L(2));
             var gp = level.CellToWorld(level.GeneratorCell);
             yield return Shot(4f, t => { float a = (120f + 50f * t) * Mathf.Deg2Rad; return Cm(gp + new Vector3(Mathf.Sin(a) * 6f, 3.4f, Mathf.Cos(a) * 6f), gp + Vector3.up * 0.6f, 40f); });
             if (skip) goto Menu;
@@ -219,6 +224,30 @@ namespace Nexus
             capTag = capLine = null;
             yield return Districts();
             yield return CinematicSwoop();
+        }
+
+        /// <summary>Longest horizontal run of walkable cells; row is centred between two lanes when the bridge is 2 wide.</summary>
+        void LongestBridge(out float row, out int x0, out int len)
+        {
+            row = 13.5f; x0 = 2; len = 0;
+            for (int y = 1; y < level.Height - 1; y++)
+            {
+                int start = -1;
+                for (int x = 0; x <= level.Width; x++)
+                {
+                    bool w = x < level.Width && level.IsWalkable(new Vector2Int(x, y));
+                    if (w && start < 0) start = x;
+                    if (!w && start >= 0)
+                    {
+                        int l = x - start;
+                        if (l > len) { len = l; x0 = start; row = y; }
+                        start = -1;
+                    }
+                }
+            }
+            bool wide = true;
+            for (int x = x0; x < x0 + len; x++) if (!level.IsWalkable(new Vector2Int(x, (int)row + 1))) { wide = false; break; }
+            if (wide) row += 0.5f;
         }
 
         // ---------------------------------------------------------------- 1. cold open

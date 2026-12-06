@@ -581,13 +581,13 @@ MonoBehaviour:
   nextScenePath: Assets/Scenes/Level3_UndergroundTransit.unity
   layout: {fileID: 4900000, guid: 8ceeb791fec1536499e4c283b6d90e5c, type: 3}
   sections:
-  - {fileID: 4900000, guid: 2e1131b9b1281f848af8cb3e7bfab7c2, type: 3}
-  - {fileID: 4900000, guid: d60171c4a51599643a2ca111dafcc0f1, type: 3}
   - {fileID: 4900000, guid: cd8656014ae4fce4da7d5e88c45d942d, type: 3}
+  - {fileID: 4900000, guid: d60171c4a51599643a2ca111dafcc0f1, type: 3}
+  - {fileID: 4900000, guid: 2e1131b9b1281f848af8cb3e7bfab7c2, type: 3}
   sectionNames:
-  - UPPER ROAD
-  - MIDDLE DECK
   - LOWER DECK
+  - MIDDLE DECK
+  - UPPER ROAD
   cellSize: 1
   wallHeight: 1.2
   skylineBand: 3

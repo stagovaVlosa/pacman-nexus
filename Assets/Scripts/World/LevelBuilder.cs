@@ -127,7 +127,8 @@ namespace Nexus
             // Realistic look: one warm accent (Pac-Man yellow) instead of the neon cyan, so the UI matches the city
             GameHUD.Accent = realisticLook ? Visuals.Hex("#FFC93C") : CityVisuals.AccentFor(theme);
             // Skyline floors: the lower the floor, the deeper among the same towers (RealisticCity / CityVisuals)
-            RealisticCity.FloorDepth = IsSectioned && theme == LevelTheme.SkylineZone ? SectionIndex : 0;
+            // (Level 2 is played bottom-up: lower deck first, the upper road last)
+            RealisticCity.FloorDepth = IsSectioned && theme == LevelTheme.SkylineZone ? SectionCount - 1 - SectionIndex : 0;
             Build(source.text);
             if (IsSectioned && SectionIndex > 0) TubeTransit.StartArrival();
             // Level 2+: title card with BYTE's story lines (Level 1 has the full intro cinematic); later sections arrive by tube

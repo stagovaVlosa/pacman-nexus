@@ -181,7 +181,8 @@ namespace Nexus
             Destroy(gameObject, 0.1f);
         }
 
-        /// <summary>Skyline elevator: Pac-Man sinks down the glass shaft, through the deck, into the clouds.</summary>
+        /// <summary>Skyline elevator (floors go UP: lower deck -> middle deck -> upper road): Pac-Man rises up the glass
+        /// shaft and out of sight towards the floor above, the camera tilting up after him.</summary>
         IEnumerator ElevatorDown(TubeStation st, Transform player, Camera cam, GameManager gm, LevelBuilder lb, int next)
         {
             Vector3 p0 = player.position, camP0 = cam.transform.position;
@@ -189,25 +190,25 @@ namespace Nexus
             var side = Vector3.right;
             // 1. camera swings down to a low side view of the shaft
             float t0 = Time.time, dur = 0.9f;
-            var camTo = st.Base + Vector3.up * 1.6f - Vector3.forward * 6.2f + side * 1.2f;
+            var camTo = st.Base + Vector3.up * 0.9f - Vector3.forward * 6.2f + side * 1.2f;
             while (Time.time - t0 < dur)
             {
                 float t = Smooth((Time.time - t0) / dur);
                 cam.transform.position = Vector3.Lerp(camP0, camTo, t);
-                cam.transform.rotation = Quaternion.Slerp(camR0, Quaternion.LookRotation(st.Base + Vector3.up * 0.3f - camTo), t);
+                cam.transform.rotation = Quaternion.Slerp(camR0, Quaternion.LookRotation(st.Base + Vector3.up * 1.2f - camTo), t);
                 yield return null;
             }
-            // 2. down the shaft, camera following, into the clouds
+            // 2. up the shaft and beyond, camera rising behind him, towards the light
             t0 = Time.time; dur = 2.4f;
-            var bottom = st.Base + Vector3.down * (TubeStation.ElevDown - 0.6f);
+            var top = st.Base + Vector3.up * (TubeStation.ElevUp + 4f);
             while (Time.time - t0 < dur)
             {
                 float u = (Time.time - t0) / dur;
-                player.position = Vector3.Lerp(p0, bottom, u * u);
-                var want = player.position + Vector3.up * 1.4f - Vector3.forward * 5.6f + side * 1.2f;
-                cam.transform.position = Vector3.Lerp(cam.transform.position, want, 1f - Mathf.Exp(-Time.deltaTime * 5f));
+                player.position = Vector3.Lerp(p0, top, u * u);
+                var want = player.position + Vector3.down * 0.6f - Vector3.forward * 5.8f + side * 1.2f;
+                cam.transform.position = Vector3.Lerp(cam.transform.position, want, 1f - Mathf.Exp(-Time.deltaTime * 4f));
                 cam.transform.rotation = Quaternion.Slerp(cam.transform.rotation,
-                    Quaternion.LookRotation(player.position - cam.transform.position), 1f - Mathf.Exp(-Time.deltaTime * 6f));
+                    Quaternion.LookRotation(player.position + Vector3.up * 0.8f - cam.transform.position), 1f - Mathf.Exp(-Time.deltaTime * 6f));
                 if (u > 0.5f) { black = Smooth((u - 0.5f) / 0.5f); titleAlpha = black; }
                 yield return null;
             }
@@ -222,18 +223,18 @@ namespace Nexus
             GameManager.LoadScene(gameObject.scene.path);
         }
 
-        /// <summary>Skyline elevator arrival: Pac-Man comes down the shaft from the floor above onto the start cell.</summary>
+        /// <summary>Skyline elevator arrival: Pac-Man comes UP the shaft from the floor below and stops on the start cell.</summary>
         IEnumerator ElevatorArrive(TubeStation st, Transform player, Camera cam, CameraFollow follow, LevelBuilder lb)
         {
             Vector3 rest = player.position;
             var side = Vector3.right;
-            var camPos = st.Base + Vector3.up * 2.2f - Vector3.forward * 6.4f + side * 1.2f;
-            var from = st.Base + Vector3.up * (TubeStation.ElevUp + 1.5f);
+            var camPos = st.Base + Vector3.up * 2.4f - Vector3.forward * 6.4f + side * 1.2f;
+            var from = st.Base + Vector3.down * (TubeStation.ElevDown - 0.8f);
             float t0 = Time.time, dur = 2.2f;
             while (Time.time - t0 < dur)
             {
                 float u = (Time.time - t0) / dur;
-                player.position = Vector3.Lerp(from, rest, Smooth(u));
+                player.position = Vector3.Lerp(from, rest, 1f - (1f - u) * (1f - u));
                 cam.transform.position = camPos;
                 cam.transform.rotation = Quaternion.LookRotation(player.position - cam.transform.position);
                 black = 1f - Smooth(u / 0.4f);
@@ -263,7 +264,7 @@ namespace Nexus
             var byteComp = FindFirstObjectByType<ByteCompanion>();
             if (byteComp != null)
                 byteComp.Say(lb.SectionIndex == lb.SectionCount - 1
-                    ? $"Lowest deck. {lb.CoreCount} Nexus Cores, then restart the Generator."
+                    ? $"The elevated road! {lb.CoreCount} Nexus Cores, then restart the Generator in the centre."
                     : $"{lb.SectionLabel(lb.SectionIndex)}: {lb.CoreCount} Nexus Cores. Watch the Sentinels!", 6f);
             Destroy(gameObject, 0.1f);
         }

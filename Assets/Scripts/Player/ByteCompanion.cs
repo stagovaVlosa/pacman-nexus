@@ -118,7 +118,7 @@ namespace Nexus
         static bool IsSky => LevelBuilder.Instance != null && LevelBuilder.Instance.theme == LevelTheme.SkylineZone;
         void SayReturn() => Say(GameManager.Instance.HasNextSection ? (IsSky ? "The elevator is open. Head there!" : "The tube station is open. Head there!") : "Return to the Generator", lineTime + 1f);
         void SayComplete() => Say(GameManager.Instance.HasNextSection
-            ? (IsSky ? "Floor clear! Press ENTER to take the elevator down." : "Section clear! Press ENTER when you are ready to ride the tube.")
+            ? (IsSky ? "Floor clear! Press ENTER to take the elevator up." : "Section clear! Press ENTER when you are ready to ride the tube.")
             : $"Generator online. {(LevelBuilder.Instance != null ? LevelBuilder.Instance.levelName : GameManager.Instance.levelName)} restored!", float.PositiveInfinity);
 
         /// <summary>Shows a line in the dialogue panel for 'seconds' (Infinity = until the scene ends).</summary>

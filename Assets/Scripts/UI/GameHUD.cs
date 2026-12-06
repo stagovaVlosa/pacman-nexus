@@ -685,7 +685,7 @@ namespace Nexus
                 GUI.Label(new Rect(0, VH / 2f + 22f, VW, 30f), $"NEXT  ·  {lb.SectionLabel(lb.SectionIndex + 1)}  ·  {lb.CoresInSection(lb.SectionIndex + 1)} NEXUS CORES", cCenter);
                 float blinkT = 0.7f + 0.3f * Mathf.Sin(Time.time * 4f);
                 GUI.color = new Color(Visuals.Cyan.r, Visuals.Cyan.g, Visuals.Cyan.b, blinkT);
-                GUI.Label(new Rect(0, VH / 2f + 58f, VW, 30f), elevator ? "PRESS  ENTER  TO  TAKE  THE  ELEVATOR  DOWN" : "PRESS  ENTER  TO  BOARD  THE  TRANSIT  TUBE", cCenter);
+                GUI.Label(new Rect(0, VH / 2f + 58f, VW, 30f), elevator ? "PRESS  ENTER  TO  TAKE  THE  ELEVATOR  UP" : "PRESS  ENTER  TO  BOARD  THE  TRANSIT  TUBE", cCenter);
                 GUI.color = Color.white;
             }
             else if (gm.LevelComplete && !PauseMenu.Paused && !TubeTransit.Busy)   // PBT9 REG-02: the pause menu must not be covered
