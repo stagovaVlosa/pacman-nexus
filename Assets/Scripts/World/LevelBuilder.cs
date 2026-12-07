@@ -93,6 +93,8 @@ namespace Nexus
         public readonly HashSet<Vector2Int> PlatformCells = new HashSet<Vector2Int>();
         public readonly HashSet<Vector2Int> ParkedTrainCells = new HashSet<Vector2Int>();
         public readonly HashSet<Vector2Int> WrapCells = new HashSet<Vector2Int>();
+        /// <summary>Level 3 Ring Line: 'V' cells = the city in the middle of the ring (a wall, shown as the city).</summary>
+        public readonly HashSet<Vector2Int> ViewCells = new HashSet<Vector2Int>();
         /// <summary>Track cell -> true when the track runs north-south ('|'), false for east-west ('=').</summary>
         public readonly Dictionary<Vector2Int, bool> TrackVertical = new Dictionary<Vector2Int, bool>();
 
@@ -207,6 +209,7 @@ namespace Nexus
                     var cell = new Vector2Int(x, y);
                     if (ch == '#') walls[x, y] = true;
                     else if (ch == 'T') { walls[x, y] = true; ParkedTrainCells.Add(cell); }
+                    else if (ch == 'V') { walls[x, y] = true; ViewCells.Add(cell); }
                     else walkableItems.Add((cell, ch));
                     // Level 3 sets must be known before the walls are built (they decorate the faces next to them)
                     if (ch == '=' || ch == '|') { TrackCells.Add(cell); TrackVertical[cell] = ch == '|'; }
@@ -317,6 +320,8 @@ namespace Nexus
             var city = BuildFloor();
             // the city's Ring Line runs around every level (2 cells outside the maze), a train circling on it
             RingLine.Build(this, transform);
+            // Level 3 (the Ring Line itself): real trains on the main loop track
+            if (theme == LevelTheme.UndergroundTransit) RingTrain.BuildAll(this, transform);
             BuildGenerator();
             PlacePowerUps(walkableItems, itemsRoot);
             BuildPlayer();

@@ -62,7 +62,7 @@ namespace Nexus
         /// <summary>Background city around the maze (merged into big meshes later by CityVisuals.Optimize).</summary>
         public static void BuildSkyline(LevelBuilder level, Transform city, int band)
         {
-            if (Under) { BuildUndergroundBand(level, city, band); return; }
+            if (Under) { BuildUndergroundBand(level, city, band); BuildFarCity(level, city, band); return; }   // the rest of the city around the Ring Line
             EnsureMaterials();
             var used = new HashSet<Vector2Int>();
             for (int y = -band; y < level.Height + band; y++)

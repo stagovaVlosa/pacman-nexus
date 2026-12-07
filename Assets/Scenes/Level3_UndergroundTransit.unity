@@ -294,11 +294,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 780ab09b10e5993498233dced4ecaadf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Nexus.LevelBuilder
-  levelName: Underground Transit
+  levelName: The Ring Line
   levelNumber: 3
   theme: 2
   nextScenePath: 
   layout: {fileID: 4900000, guid: 2dce2918101ec3d4b9d1116712181efe, type: 3}
+  sections: []
+  sectionNames: []
   cellSize: 1
   wallHeight: 1.2
   skylineBand: 3

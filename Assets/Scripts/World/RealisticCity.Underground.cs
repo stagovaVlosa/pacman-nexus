@@ -97,11 +97,12 @@ namespace Nexus
                 for (int x = 0; x < level.Width; x++)
                 {
                     var c = new Vector2Int(x, y);
-                    if (level.IsWalkable(c) || used.Contains(c)) continue;
-                    var r = GrowRect(c, used, p => level.InBounds(p) && !level.IsWalkable(p) && !level.ParkedTrainCells.Contains(p), 4, 4);
+                    if (level.IsWalkable(c) || used.Contains(c) || level.ViewCells.Contains(c)) continue;
+                    var r = GrowRect(c, used, p => level.InBounds(p) && !level.IsWalkable(p) && !level.ParkedTrainCells.Contains(p) && !level.ViewCells.Contains(p), 4, 4);
                     BuildTunnelBlock(level, r, wallsRoot);
                 }
             BuildParkedTrains(level, wallsRoot);
+            BuildRingCityView(level, wallsRoot);   // Ring Line: the city in the middle of the ring
         }
 
         static void BuildTunnelBlock(LevelBuilder level, Block r, Transform parent)

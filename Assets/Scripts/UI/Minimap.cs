@@ -111,7 +111,8 @@ namespace Nexus
                     // Realistic look (21 Nov): muted grey streets on near-black blocks instead of cyan on blue
                     var street = RealisticCity.Active ? new Color32(0x9A, 0x9E, 0xA6, 255) : Street;
                     var block = RealisticCity.Active ? new Color32(0x12, 0x14, 0x19, 255) : Building;
-                    var col = !discovered[x, y] ? Hidden : level.IsWalkable(c) ? street : block;
+                    var col = level.ViewCells.Contains(c) ? new Color32(0x2A, 0x1E, 0x3A, 255)   // Ring Line: the city in the middle
+                            : !discovered[x, y] ? Hidden : level.IsWalkable(c) ? street : block;
                     // Texture row 0 is the bottom; grid row 0 is the top of the maze
                     int py0 = (level.Height - 1 - y) * PixelsPerCell, px0 = x * PixelsPerCell;
                     for (int py = 0; py < PixelsPerCell; py++)
@@ -147,6 +148,15 @@ namespace Nexus
             GUI.color = Color.white;
             GUI.DrawTexture(map, mapTex);
             if (RingLine.Active) DrawRingLine(map, cellPx);
+            foreach (var train in RingTrain.All)
+            {
+                // Level 3 trains: white head with an orange body behind, so you see where they are and where they go
+                GUI.color = RingLine.RingColor;
+                DrawIcon(map, cellPx, train.HeadGrid, 2.6f, dotTex);
+                GUI.color = Color.white;
+                DrawIcon(map, cellPx, train.HeadGrid, 1.6f, dotTex);
+            }
+            GUI.color = Color.white;
 
             // Generator: always shown; blinks once all cores are collected (go back there)
             var gm = GameManager.Instance;

@@ -72,11 +72,11 @@ namespace Nexus
                 };
                 case 3: return new[]
                 {
-                    "We're below the city now. The old Underground Transit network... it still has power.",
-                    "These tunnels are older than the city itself. They were part of the original energy grid.",
-                    "Some trains still run on the old lines. Watch the red lights - when they flash, get off the tracks!",
-                    "Something is glitching down here. Bugs that move in ways I can't predict.",
-                    "Find the 10 Nexus Cores and restart the Underground Generator!"
+                    "The Ring Line! The railway that circles the whole city - every district is right there.",
+                    "Look: the Outskirts, the Skyline, the Data Core... and the dead Nexus in the middle.",
+                    "The trains still run on the main track. Cross it fast - a train costs you a life!",
+                    "Bugs patrol the walkways along the city. Use the crossings and the stations.",
+                    "Find the 10 Nexus Cores and restart the Generator at the central station!"
                 };
                 default: return new[] { "A new region. Find the 10 Nexus Cores and restart the Generator!" };
             }

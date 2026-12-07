@@ -76,6 +76,16 @@ namespace Nexus
             bug.Eat();
         }
 
+        /// <summary>Level 3 Ring Line: hit by a train (same as a Bug hit; the Energy Shield absorbs it).</summary>
+        public void TrainHit()
+        {
+            var gm = GameManager.Instance;
+            if (gm == null || !gm.IsPlaying || invulnerableLeft > 0f) return;
+            if (powers != null && powers.ConsumeShield()) { invulnerableLeft = 1f; return; }
+            if (GameHUD.Instance != null) GameHUD.Instance.ShowMessage("HIT BY A TRAIN  -  WATCH THE TRACKS", 2.2f);
+            Hit(gm);
+        }
+
         void Hit(GameManager gm)
         {
             gm.LoseLife();

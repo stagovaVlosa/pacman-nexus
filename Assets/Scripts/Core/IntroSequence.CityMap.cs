@@ -47,23 +47,23 @@ namespace Nexus
         /// <summary>The Ring Line around the whole city (ellipse radii, map pixels).</summary>
         const float CityRingRX = 735f, CityRingRY = 468f;
 
-        static readonly string[] MapNames = { "NEON OUTSKIRTS", "SKYLINE DISTRICT", "UNDERGROUND TRANSIT", "DATA CORE", "THE NEXUS" };
+        static readonly string[] MapNames = { "NEON OUTSKIRTS", "SKYLINE DISTRICT", "THE RING LINE", "DATA CORE", "THE NEXUS" };
         static readonly string[] MapDesc =
         {
             "Three rain-soaked neighbourhoods around the dead Nexus core, linked by the glass tube ring.",
             "Sky bridges above the clouds, with two hidden floors under the elevated road.",
-            "The metro under every district: tunnels, stations and trains.",
+            "The railway that circles the whole city. Trains still run on it.",
             "Power plants and server halls that once fed the whole city.",
             "The heart of the city. Restart the Nexus and bring the light back."
         };
         static readonly string[] MapThreats =
         {
-            "HUNTER · PATROLLER · BLOCKER", "HUNTER · PATROLLER · SENTINEL", "HUNTER · SENTINEL · GLITCH · TRAINS",
+            "HUNTER · PATROLLER · BLOCKER", "HUNTER · PATROLLER · SENTINEL", "HUNTER · SENTINEL · PATROLLER · TRAINS",
             "INTERCEPTOR · POWER GATES", "ERASER"
         };
         static readonly string[] MapLinks =
         {
-            "GLASS TUBE RING  ·  A → B → C", "TUBE RING  ·  METRO BELOW", "METRO TO EVERY DISTRICT",
+            "GLASS TUBE RING  ·  A → B → C", "TUBE RING  ·  METRO BELOW", "CIRCLES EVERY DISTRICT · CENTRAL STATION",
             "FREIGHT LINE  ·  TUBE TO THE NEXUS", "EVERY TUBE AND LINE MEETS HERE"
         };
         static readonly Color[] MapAccent =
