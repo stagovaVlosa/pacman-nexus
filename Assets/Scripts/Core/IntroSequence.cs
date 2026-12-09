@@ -72,11 +72,11 @@ namespace Nexus
                 };
                 case 3: return new[]
                 {
-                    "The Nexus Fun Park! Before the blackout the whole city came here at night.",
-                    "The rides still turn on emergency power... but the paths are a hedge maze now.",
-                    "The Generator sits beside the carousel in the middle of the park.",
-                    "Bugs hide between the hedges, and purple Sentinels guard the far corners.",
-                    "Find the 10 Nexus Cores and switch the park back on!"
+                    "The Nexus Fun Park... closed since the blackout. The kids never came back.",
+                    "Only emergency power is left - the lamps flicker and the rides stand frozen in the snow.",
+                    "The Generator is inside the old carousel in the middle. The glass tube on top leads on.",
+                    "Bugs hide between the overgrown hedges, and purple Sentinels guard the far corners.",
+                    "Find the 10 Nexus Cores, then get to the carousel and switch the park back on!"
                 };
                 default: return new[] { "A new region. Find the 10 Nexus Cores and restart the Generator!" };
             }

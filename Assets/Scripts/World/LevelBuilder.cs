@@ -16,7 +16,7 @@ namespace Nexus
     ///   =  train track east-west   |  train track north-south   _  station platform (safe)
     ///   T  parked abandoned train (a wall)   W  wrap tunnel at the edge of the map
     ///   X  Glitch spawn (for now only an orb; the teleporting Glitch comes later)
-    ///   Level 3 Amusement Park (9 Dec): K = carousel, F = fountain (both walls, built as 5x5 park features)
+    ///   Level 3 Amusement Park (9 Dec): K = carousel ring, F = fountain, Y = playground (walls, built as 5x5 park features)
     ///   (a layout without any power-up gets a default set: 4 Devour near the corners, 2 Speed, 2 Shield, 1 Magnet)
     /// Row 0 of the text is the far (top) side of the maze.
     /// </summary>
@@ -46,6 +46,8 @@ namespace Nexus
         [Header("Look")]
         [Tooltip("Realistic city (RealisticCity.cs): block-sized buildings, PBR textures, street lamps, night lighting. Off = the previous neon look (CityVisuals).")]
         public bool realisticLook = false;
+        [Tooltip("Level 3 Amusement Park: a little snow lying on hedges, trees, roofs and the ground (no falling snow). Paths stay clear.")]
+        public bool parkSnow = true;
 
         [Header("Optional prefabs (leave empty = placeholder shapes)")]
         public GameObject wallPrefab;
@@ -213,7 +215,7 @@ namespace Nexus
                     if (ch == '#') walls[x, y] = true;
                     else if (ch == 'T') { walls[x, y] = true; ParkedTrainCells.Add(cell); }
                     else if (ch == 'V') { walls[x, y] = true; ViewCells.Add(cell); }
-                    else if (ch == 'K' || ch == 'F') { walls[x, y] = true; FeatureCells[cell] = ch; }
+                    else if (ch == 'K' || ch == 'F' || ch == 'Y') { walls[x, y] = true; FeatureCells[cell] = ch; }
                     else walkableItems.Add((cell, ch));
                     // Level 3 sets must be known before the walls are built (they decorate the faces next to them)
                     if (ch == '=' || ch == '|') { TrackCells.Add(cell); TrackVertical[cell] = ch == '|'; }

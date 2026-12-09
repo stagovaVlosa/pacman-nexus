@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Nexus
 {
     /// <summary>Level 3 Amusement Park: moves the roller coaster cars along the closed track
-    /// (slow on the hill tops, fast at the bottom). Purely visual.</summary>
+    /// (slow on the hill tops, fast at the bottom). Parked at the station until the park has power again. Purely visual.</summary>
     public class ParkCoaster : MonoBehaviour
     {
         Vector3[] path;
@@ -11,7 +11,7 @@ namespace Nexus
         Transform[] cars;
         float total, s, topY, spacing;
 
-        public void Init(Vector3[] closedPath, Transform[] carObjects, float carSpacing)
+        public void Init(Vector3[] closedPath, Transform[] carObjects, float carSpacing, int startIndex = 0)
         {
             path = closedPath; cars = carObjects; spacing = carSpacing;
             cum = new float[path.Length + 1];
@@ -22,14 +22,15 @@ namespace Nexus
                 topY = Mathf.Max(topY, path[i].y);
             }
             total = cum[path.Length];
+            s = cum[Mathf.Clamp(startIndex, 0, path.Length - 1)] + spacing * (cars.Length - 1) * 0.5f;   // parked at the station
             Place();
         }
 
         void Update()
         {
-            if (path == null || total <= 0f) return;
+            if (path == null || total <= 0f || ParkPower.Ramp <= 0f) return;   // abandoned: stands still until the power is back
             float y = Sample(s, out _).y;
-            float v = 2f + 2.6f * Mathf.Sqrt(Mathf.Max(0f, topY - y));
+            float v = (2f + 2.6f * Mathf.Sqrt(Mathf.Max(0f, topY - y))) * ParkPower.Ramp;
             s = Mathf.Repeat(s + v * Time.deltaTime, total);
             Place();
         }
