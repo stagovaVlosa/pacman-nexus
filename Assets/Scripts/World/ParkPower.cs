@@ -60,12 +60,12 @@ namespace Nexus
             switch (m)
             {
                 case Mode.Steady:
-                    return 0.7f + 0.12f * Mathf.PerlinNoise(seed, t * 0.6f);
+                    return 0.88f + 0.1f * Mathf.PerlinNoise(seed, t * 0.6f);
                 case Mode.Flicker:
                     // on most of the time, then a burst of fast flicker
-                    if (Mathf.PerlinNoise(seed, t * 0.8f) < 0.42f)
-                        return Mathf.PerlinNoise(seed * 3.1f, t * 22f) > 0.5f ? 0.85f : 0.04f;
-                    return 0.85f;
+                    if (Mathf.PerlinNoise(seed, t * 0.8f) < 0.38f)
+                        return Mathf.PerlinNoise(seed * 3.1f, t * 22f) > 0.5f ? 0.95f : 0.05f;
+                    return 0.95f;
                 default:
                     // almost dead: dark, with short weak flashes
                     return Mathf.PerlinNoise(seed, t * 0.7f) > 0.66f && Mathf.PerlinNoise(seed + 7.3f, t * 17f) > 0.45f ? 0.5f : 0.02f;

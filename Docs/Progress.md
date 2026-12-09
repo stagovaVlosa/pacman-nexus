@@ -433,3 +433,10 @@ User decision: the three Level 1 sections sit AROUND the Nexus core (map: A sout
 - Tested: compiles; Autopilot Bugs ON PASS 88.1 s, 10/10, 2 lives, 4 blasts; finale checked by screenshot (cyan tube, Pac-Man inside it, park lit, REGION RESTORED). Screenshots `park2_card.png`, `park2_overview.png`, `park2_start.png`, `park2_finale.png`. Last small tweak (smaller snow on stalls/hedges) compiled but not re-screenshotted.
 - Not done: no sounds for the flicker / power-on; the user has not played it with the keyboard yet.
 - 10 Dec, 17:15: user did not like the snow patches -> snow switched OFF (`LevelBuilder.parkSnow` = false in the Level 3 scene and as the default). All snow code is still there; tick Park Snow in the Inspector to bring it back. Checked by screenshot `park3_nosnow.png`.
+- 10 Dec, 17:30 (user: more light, the first version's greener grass looked better, chipped paint on games/toys, squeaking swings):
+  - Greener and brighter again: first-version grass and hedge colours (no browning patches, fewer dead clumps), lighter paving with less grime, brighter ambient/moon, exposure 0.8, saturation +6 (was -12), less film grain; lamps brighter (range 3.1, intensity 1.9) and steady lamps at ~90% instead of ~75%.
+  - Chipped paint (`MakeChipped`): toys, ride cars, cups, cabins, horses, swing-ride seats and coaster rails have faded paint with flaked patches showing rust or grey primer.
+  - `World/ParkSwing.cs` (new): the swings by the gate sway in the wind (gusts) and squeak at the end of each swing; the squeak is synthesised in code, 3D sound from the swing set (heard near the playgrounds, max distance 19). The broken swing sways less and squeaks quieter.
+  - City Map district 03 text: AMUSEMENT PARK, "abandoned since the blackout", threats HUNTER · SENTINEL · BLOCKER, connection CAROUSEL TUBE · TO THE NEXUS.
+  - Screenshots `park4_card.png` (map), `park4_start.png`, `park4_playground.png`. The squeak was not heard by Claude (no audio here): the user should listen for it.
+  - Autopilot Bugs ON after these changes: PASS 99.6 s, 10/10, 2 lives, 4 blasts.

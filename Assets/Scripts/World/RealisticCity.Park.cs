@@ -19,6 +19,7 @@ namespace Nexus
     ///    (swings, slide, seesaw, roundabout, sandbox, spring riders), teacups, kiddie bumper cars, a stopped ferris wheel
     ///    with missing cabins, a parked roller coaster, a swing ride, lost teddy bears, pines and bare trees with snow;
     ///  - when the Generator restarts the power returns (ParkPower): lights steady, rides turn, Pac-Man rides up the tube.
+    /// 10 Dec (later): snow off by default, greener and brighter again, chipped paint on toys and rides, swings sway and squeak (ParkSwing).
     /// Everything is generated in code (no downloaded assets). Snow on/off: LevelBuilder.parkSnow.
     /// </summary>
     public static partial class RealisticCity
@@ -35,6 +36,7 @@ namespace Nexus
         static Material pkBulb, pkBulbFlickA, pkBulbFlickB, pkBulbDead, pkBulbPink, pkBulbBlue;
         static Material pkRoofRed, pkRoofWhite, pkRoofUnder, pkRoofSnow;
         static Material[] pkFlowers, pkCabins;
+        static readonly HashSet<Material> pkChipped = new HashSet<Material>();
 
         // ------------------------------------------------------------------ materials
 
@@ -97,9 +99,6 @@ namespace Nexus
             pkLeaf = Plain("ParkLeaf", Hex("#1E4A26"), 0f, 0.2f);
             pkIce = Plain("ParkIce", Hex("#8FAABF"), 0.1f, 0.92f, Hex("#3A7FD0") * 0.25f);
             pkSteel = Plain("ParkSteel", Hex("#9AA0A8"), 0.75f, 0.5f);
-            pkCoasterRail = Plain("ParkCoasterRail", Hex("#8E2028"), 0.5f, 0.5f);
-            pkHorse = Plain("ParkHorse", Hex("#D8D0C2"), 0f, 0.45f);
-            pkSeatBlue = Plain("ParkSeatBlue", Hex("#24508E"), 0.2f, 0.45f);
             pkSnow = Plain("ParkSnow", Hex("#A9B3C4"), 0f, 0.3f);
             pkLeafLitter = Plain("ParkLeafLitter", Hex("#5C3A1E"), 0f, 0.2f);
             pkLeafLitter2 = Plain("ParkLeafLitter2", Hex("#7A5226"), 0f, 0.2f);
@@ -111,6 +110,9 @@ namespace Nexus
             pkPaint = Plain("ParkPaint", Hex("#8E8A80"), 0f, 0.3f);
             pkRubber = Plain("ParkRubber", Hex("#202024"), 0f, 0.3f);
             pkArenaFloor = Plain("ParkArenaFloor", Hex("#2A2C34"), 0.3f, 0.6f);
+            pkHorse = Pbr("ParkHorseChipped", MakeChipped(91, Hex("#E2DACB")), Color.white);
+            pkSeatBlue = Pbr("ParkSeatChipped", MakeChipped(92, Hex("#2A5CA8")), Color.white);
+            pkCoasterRail = Pbr("ParkRailChipped", MakeChipped(93, Hex("#B0262E")), Color.white);
             pkFlowers = new[]
             {
                 Plain("ParkFlowerPink", Hex("#B85A80"), 0f, 0.3f),
@@ -118,14 +120,17 @@ namespace Nexus
                 Plain("ParkFlowerWhite", Hex("#C8C4BC"), 0f, 0.3f),
                 Plain("ParkFlowerViolet", Hex("#7E5AB8"), 0f, 0.3f),
             };
-            // faded plastic / paint: red, yellow, blue, green
+            // painted toys and rides with chipped paint (rust and grey primer showing through): red, yellow, blue, green
             pkCabins = new[]
             {
-                Plain("ParkPlasticRed", Hex("#A8343C"), 0.1f, 0.5f),
-                Plain("ParkPlasticYellow", Hex("#B8922E"), 0.1f, 0.5f),
-                Plain("ParkPlasticBlue", Hex("#2F5EA8"), 0.1f, 0.5f),
-                Plain("ParkPlasticGreen", Hex("#2F8A5A"), 0.1f, 0.5f),
+                Pbr("ParkPaintRed", MakeChipped(94, Hex("#C23A42")), Color.white),
+                Pbr("ParkPaintYellow", MakeChipped(95, Hex("#D9AE34")), Color.white),
+                Pbr("ParkPaintBlue", MakeChipped(96, Hex("#3470C8")), Color.white),
+                Pbr("ParkPaintGreen", MakeChipped(97, Hex("#34A066")), Color.white),
             };
+            pkChipped.Clear();
+            foreach (var m in pkCabins) pkChipped.Add(m);
+            pkChipped.Add(pkHorse); pkChipped.Add(pkSeatBlue); pkChipped.Add(pkCoasterRail);
         }
 
         static TexSet MakeHedge(int seed, bool dead)
@@ -133,7 +138,7 @@ namespace Nexus
             const int T = 256;
             var c = new PixelCanvas(T, T);
             var dark = dead ? Hex("#2A2214") : Hex("#0E2613");
-            var light = dead ? Hex("#6E5A36") : Hex("#3A7034");
+            var light = dead ? Hex("#6E5A36") : Hex("#3E7A36");
             for (int y = 0; y < T; y++)
                 for (int x = 0; x < T; x++)
                 {
@@ -142,11 +147,35 @@ namespace Nexus
                     float leaf = Hash(x / 3, y / 3, seed + 1);
                     float n = big * 0.6f + leaf * 0.4f;
                     var col = Color.Lerp(dark, light, n);
-                    if (!dead && Fbm(u, v, 4, 2, seed + 5) > 0.62f) col = Color.Lerp(col, Hex("#4A4024"), 0.55f);   // browning patches
                     if (Hash(x / 2, y / 2, seed + 2) > 0.94f) col = Color.Lerp(col, Hex("#1A1410"), 0.6f);           // gaps, twigs
                     c.Set(x, y, col, n, 0f, 0.2f + leaf * 0.1f);
                 }
             return c.Build(7f);
+        }
+
+        /// <summary>Old paint with chips: patches where the paint flaked off show rust or grey primer, with a darker rim.</summary>
+        static TexSet MakeChipped(int seed, Color paint)
+        {
+            const int T = 128;
+            var c = new PixelCanvas(T, T);
+            for (int y = 0; y < T; y++)
+                for (int x = 0; x < T; x++)
+                {
+                    float u = (float)x / T, v = (float)y / T;
+                    float chip = Fbm(u, v, 6, 4, seed);
+                    float fade = Fbm(u, v, 2, 2, seed + 3);
+                    var col = Color.Lerp(paint, paint * 0.72f + Hex("#3A3A3A") * 0.28f, fade * 0.6f);   // faded, uneven paint
+                    float h = 1f, met = 0f, sm = 0.45f;
+                    if (chip > 0.64f)
+                    {
+                        bool rust = Fbm(u, v, 3, 2, seed + 7) > 0.48f;
+                        col = rust ? Color.Lerp(Hex("#5A2E18"), Hex("#8A4A24"), Hash(x, y, seed)) : Color.Lerp(Hex("#6E6C66"), Hex("#8C8A84"), Hash(x, y, seed));
+                        h = 0.55f; met = rust ? 0.1f : 0.3f; sm = rust ? 0.15f : 0.3f;
+                    }
+                    else if (chip > 0.6f) { col *= 0.6f; h = 0.8f; }   // dark edge around each chip
+                    c.Set(x, y, col, h, met, sm);
+                }
+            return c.Build(3f);
         }
 
         static TexSet MakeGrass(int seed)
@@ -158,8 +187,7 @@ namespace Nexus
                 {
                     float u = (float)x / T, v = (float)y / T;
                     float n = Fbm(u, v, 6, 3, seed) * 0.6f + Hash(x, y / 3, seed) * 0.4f;
-                    var col = Color.Lerp(Hex("#14241A"), Hex("#3A4A28"), n);
-                    c.Set(x, y, col, n, 0f, 0.12f);
+                    c.Set(x, y, Color.Lerp(Hex("#12291A"), Hex("#2E5A2C"), n), n, 0f, 0.12f);   // first-version green
                 }
             return c.Build(3f);
         }
@@ -198,9 +226,9 @@ namespace Nexus
                     bool seam = y % RH < 2 || sx % BW < 2;
                     float tone = Hash(stone, row, seed);
                     float n = Fbm(u, v, 8, 3, seed) * 0.5f + Hash(x, y, seed) * 0.25f;
-                    var col = Color.Lerp(Hex("#5A4E42"), Hex("#8A7864"), tone * 0.6f + n * 0.4f);
+                    var col = Color.Lerp(Hex("#6A5A4A"), Hex("#A08A72"), tone * 0.6f + n * 0.4f);
                     float grime = Fbm(u, v, 3, 3, seed + 4);
-                    col = Color.Lerp(col, Hex("#2E2A24"), Mathf.SmoothStep(0.5f, 0.75f, grime) * 0.6f);
+                    col = Color.Lerp(col, Hex("#3A342C"), Mathf.SmoothStep(0.55f, 0.8f, grime) * 0.4f);
                     if (seam) c.Set(x, y, Color.Lerp(col * 0.45f, Hex("#2A3A1E"), Hash(x / 4, y / 4, seed + 3) > 0.7f ? 0.5f : 0f), 0.3f, 0f, 0.2f);   // moss in the seams
                     else c.Set(x, y, col, 0.8f + n * 0.2f, 0f, 0.3f + tone * 0.2f);
                 }
@@ -363,7 +391,11 @@ namespace Nexus
             readonly Dictionary<Material, PB> parts = new Dictionary<Material, PB>();
             public PB this[Material m]
             {
-                get { if (!parts.TryGetValue(m, out var pb)) parts[m] = pb = new PB(); return pb; }
+                get
+                {
+                    if (!parts.TryGetValue(m, out var pb)) parts[m] = pb = new PB { tile = pkChipped.Contains(m) ? 0.45f : 1f };
+                    return pb;
+                }
             }
             public void Finish(Transform parent, string name, bool shadows)
             {
@@ -453,7 +485,7 @@ namespace Nexus
                     if (!Hedge(c)) continue;
                     var rng = Rng(c, 501);
                     // dead brown patches come in clumps (noise), not single cells
-                    bool dead = Mathf.PerlinNoise(x * 0.23f + 3.1f, y * 0.23f + 7.7f) > 0.66f;
+                    bool dead = Mathf.PerlinNoise(x * 0.23f + 3.1f, y * 0.23f + 7.7f) > 0.77f;   // a few dead clumps only
                     var hedge = pp[dead ? pkHedgeDead : pkHedge];
                     var (x0, x1, z0, z1) = Ext(c);
                     float h = HedgeH;
@@ -827,7 +859,8 @@ namespace Nexus
             if (parkSnow) pp[pkSnow].Sphere(body + Vector3.up * 0.09f, 0.1f, 0, true, 0.4f);
         }
 
-        static void SwingSet(PP pp, Vector3 p, Quaternion r, bool broken)
+        /// <summary>Swing set: the frame goes into 'pp'; each seat is its own object that sways and squeaks (ParkSwing).</summary>
+        static void SwingSet(PP pp, Transform root, Vector3 p, Quaternion r, bool broken)
         {
             Vector3 L(float x, float y, float z) => p + r * new Vector3(x, y, z);
             foreach (float x in new[] { -0.9f, 0.9f })
@@ -836,14 +869,28 @@ namespace Nexus
                 pp[pkRust].Beam(L(x, 0, 0.35f), L(x, 1.1f, 0), 0.04f);
             }
             pp[pkRust].Beam(L(-0.95f, 1.1f, 0), L(0.95f, 1.1f, 0), 0.05f);
+            var set = new GameObject("SwingSet").transform;
+            set.SetParent(root, false);
+            set.SetPositionAndRotation(L(0, 1.1f, 0), r);
+            var seats = new Transform[2];
             for (int s = 0; s < 2; s++)
             {
                 float x = s == 0 ? -0.4f : 0.4f;
                 bool hanging = broken && s == 1;   // one swing hangs by a single chain
-                pp[pkIron].Beam(L(x - 0.12f, 1.1f, 0), L(x - 0.12f, hanging ? 0.2f : 0.35f, hanging ? 0.05f : 0), 0.015f);
-                if (!hanging) pp[pkIron].Beam(L(x + 0.12f, 1.1f, 0), L(x + 0.12f, 0.35f, 0), 0.015f);
-                pp[pkRubber].Box(hanging ? L(x - 0.05f, 0.15f, 0.05f) : L(x, 0.33f, 0), new Vector3(0.3f, 0.03f, 0.12f), r * Quaternion.Euler(0, 0, hanging ? 65f : 0f));
+                var seat = new GameObject("Swing").transform;
+                seat.SetParent(set, false);
+                seat.localPosition = new Vector3(x, 0, 0);
+                var sp = new PP();
+                sp[pkIron].Beam(new Vector3(-0.12f, 0, 0), new Vector3(-0.12f, hanging ? -0.9f : -0.75f, hanging ? 0.05f : 0), 0.015f);
+                if (!hanging) sp[pkIron].Beam(new Vector3(0.12f, 0, 0), new Vector3(0.12f, -0.75f, 0), 0.015f);
+                sp[pkRubber].Box(hanging ? new Vector3(-0.05f, -0.95f, 0.05f) : new Vector3(0, -0.77f, 0), new Vector3(0.3f, 0.03f, 0.12f), Quaternion.Euler(0, 0, hanging ? 65f : 0f));
+                sp.Finish(seat, "Swing", true);
+                seats[s] = seat;
             }
+            var swing = set.gameObject.AddComponent<ParkSwing>();
+            swing.seats = seats;
+            swing.amplitude = new[] { 13f, broken ? 6f : 10f };
+            swing.loudness = new[] { 1f, broken ? 0.6f : 0.85f };
             if (parkSnow) pp[pkSnow].Box(L(0, 1.135f, 0), new Vector3(1.8f, 0.02f, 0.06f), r);
         }
 
@@ -977,7 +1024,7 @@ namespace Nexus
                     var mode = PickMode(rng, out var bulb);
                     bool dead = mode == ParkPower.Mode.Dying;
                     LampPost(pp, bp, 0.78f, bulb, dead && rng.NextDouble() < 0.6 ? Range(rng, -0.25f, 0.25f) : 0f);
-                    if (!dead || rng.NextDouble() < 0.3) ParkLight(bp + Vector3.up * 0.95f, Hex("#FFC27A"), 2.6f, 1.5f, true, mode, x * 1.7f + y * 0.9f);
+                    if (!dead || rng.NextDouble() < 0.3) ParkLight(bp + Vector3.up * 0.95f, Hex("#FFC27A"), 3.1f, 1.9f, true, mode, x * 1.7f + y * 0.9f);
                 }
 
             // string lights over the entrance avenue, sagging, bulbs missing
@@ -1110,7 +1157,7 @@ namespace Nexus
             // ---- two playgrounds on both sides of the gate (camera side: everything low)
             var playA = PW(level, gate.x - 12f, level.Height + 2.6f);
             var playB = PW(level, gate.x + 12f, level.Height + 2.6f);
-            SwingSet(pp, playA + new Vector3(-2.2f, 0, 0), Quaternion.identity, true);
+            SwingSet(pp, root, playA + new Vector3(-2.2f, 0, 0), Quaternion.identity, true);
             Slide(pp, playA + new Vector3(0.6f, 0, 0.3f), Quaternion.Euler(0, 90f, 0), 0);
             Seesaw(pp, playA + new Vector3(2.6f, 0, -0.6f), Quaternion.Euler(0, 20f, 0), 1);
             Roundabout(pp, playA + new Vector3(-0.6f, 0, -1.4f), 2);
@@ -1118,7 +1165,7 @@ namespace Nexus
             Sandbox(pp, playB + new Vector3(-2.2f, 0, -0.3f), 1);
             SpringRider(pp, playB + new Vector3(-0.4f, 0, -1.2f), 0, 1);
             SpringRider(pp, playB + new Vector3(0.6f, 0, -1.3f), 1, 2);
-            SwingSet(pp, playB + new Vector3(2.2f, 0, 0.2f), Quaternion.Euler(0, -10f, 0), false);
+            SwingSet(pp, root, playB + new Vector3(2.2f, 0, 0.2f), Quaternion.Euler(0, -10f, 0), false);
             Slide(pp, playB + new Vector3(0.1f, 0, 0.6f), Quaternion.Euler(0, -90f, 0), 3);
             Teddy(pp, gl + new Vector3(-0.5f, 0, -0.6f), 120f);   // a lost teddy at the gate
             Bin(pp, playA + new Vector3(3.6f, 0, 0.8f), true, rng);
@@ -1525,12 +1572,12 @@ namespace Nexus
         {
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogColor = Hex("#0B0F1C");
-            RenderSettings.fogDensity = 0.013f;
+            RenderSettings.fogColor = Hex("#0D1124");
+            RenderSettings.fogDensity = 0.011f;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = Hex("#4E5A8C");
-            RenderSettings.ambientEquatorColor = Hex("#343A52");
-            RenderSettings.ambientGroundColor = Hex("#1A1E24");
+            RenderSettings.ambientSkyColor = Hex("#66709E");
+            RenderSettings.ambientEquatorColor = Hex("#454460");
+            RenderSettings.ambientGroundColor = Hex("#1E2A1C");
 
             Light moon = null;
             foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
@@ -1538,13 +1585,13 @@ namespace Nexus
             if (moon == null) moon = new GameObject("Moon").AddComponent<Light>();
             moon.type = LightType.Directional;
             moon.color = Hex("#A8BCEC");
-            moon.intensity = 0.95f;
+            moon.intensity = 1.25f;
             moon.shadows = LightShadows.Soft;
             moon.shadowStrength = 0.75f;
             moon.transform.rotation = Quaternion.Euler(55f, -30f, 0f);
             RenderSettings.sun = moon;
             var cam = Camera.main;
-            if (cam != null) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Hex("#0B0F1C"); }
+            if (cam != null) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Hex("#0D1124"); }
 
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
             var bloom = profile.Add<Bloom>(true);
@@ -1552,9 +1599,9 @@ namespace Nexus
             bloom.threshold.value = 1.0f;
             bloom.scatter.value = 0.65f;
             var color = profile.Add<ColorAdjustments>(true);
-            color.postExposure.value = 0.5f;
-            color.contrast.value = 14f;
-            color.saturation.value = -12f;   // washed out, abandoned
+            color.postExposure.value = 0.8f;
+            color.contrast.value = 12f;
+            color.saturation.value = 6f;   // 10 Dec: greener and brighter, like the first version
             var split = profile.Add<SplitToning>(true);
             split.shadows.value = Hex("#34406E");
             split.highlights.value = Hex("#FFC890");
@@ -1565,7 +1612,7 @@ namespace Nexus
             vignette.smoothness.value = 0.45f;
             var grain = profile.Add<FilmGrain>(true);
             grain.type.value = FilmGrainLookup.Thin1;
-            grain.intensity.value = 0.15f;
+            grain.intensity.value = 0.08f;
             profile.Add<Tonemapping>(true).mode.value = TonemappingMode.ACES;
             var volume = new GameObject("RealisticPostFX").AddComponent<Volume>();
             volume.isGlobal = true;
