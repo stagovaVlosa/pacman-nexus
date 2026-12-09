@@ -35,7 +35,7 @@ namespace Nexus
         /// <summary>True for cells on the ring (outside the maze). Needs a skyline band of at least 3 cells.</summary>
         public static bool OnRing(LevelBuilder l, Vector2Int c)
         {
-            if (l == null || l.skylineBand < Offset + 1 || l.theme == LevelTheme.UndergroundTransit) return false;   // Level 3 IS the Ring Line
+            if (l == null || l.skylineBand < Offset + 1 || l.theme == LevelTheme.UndergroundTransit || l.theme == LevelTheme.AmusementPark) return false;   // Level 3 IS the Ring Line
             int x0 = -Offset, y0 = -Offset, x1 = l.Width - 1 + Offset, y1 = l.Height - 1 + Offset;
             bool onX = (c.x == x0 || c.x == x1) && c.y >= y0 && c.y <= y1;
             bool onY = (c.y == y0 || c.y == y1) && c.x >= x0 && c.x <= x1;
@@ -44,7 +44,7 @@ namespace Nexus
 
         public static void Build(LevelBuilder l, Transform parent)
         {
-            if (l.skylineBand < Offset + 1 || l.theme == LevelTheme.UndergroundTransit) return;
+            if (l.skylineBand < Offset + 1 || l.theme == LevelTheme.UndergroundTransit || l.theme == LevelTheme.AmusementPark) return;   // the park has its own fence
             var go = new GameObject("RingLine");
             go.transform.SetParent(parent, false);
             var ring = go.AddComponent<RingLine>();

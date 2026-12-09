@@ -16,6 +16,7 @@ namespace Nexus
     ///   =  train track east-west   |  train track north-south   _  station platform (safe)
     ///   T  parked abandoned train (a wall)   W  wrap tunnel at the edge of the map
     ///   X  Glitch spawn (for now only an orb; the teleporting Glitch comes later)
+    ///   Level 3 Amusement Park (9 Dec): K = carousel, F = fountain (both walls, built as 5x5 park features)
     ///   (a layout without any power-up gets a default set: 4 Devour near the corners, 2 Speed, 2 Shield, 1 Magnet)
     /// Row 0 of the text is the far (top) side of the maze.
     /// </summary>
@@ -95,6 +96,8 @@ namespace Nexus
         public readonly HashSet<Vector2Int> WrapCells = new HashSet<Vector2Int>();
         /// <summary>Level 3 Ring Line: 'V' cells = the city in the middle of the ring (a wall, shown as the city).</summary>
         public readonly HashSet<Vector2Int> ViewCells = new HashSet<Vector2Int>();
+        /// <summary>Level 3 Amusement Park: wall cells that are park features (K carousel, F fountain).</summary>
+        public readonly Dictionary<Vector2Int, char> FeatureCells = new Dictionary<Vector2Int, char>();
         /// <summary>Track cell -> true when the track runs north-south ('|'), false for east-west ('=').</summary>
         public readonly Dictionary<Vector2Int, bool> TrackVertical = new Dictionary<Vector2Int, bool>();
 
@@ -210,6 +213,7 @@ namespace Nexus
                     if (ch == '#') walls[x, y] = true;
                     else if (ch == 'T') { walls[x, y] = true; ParkedTrainCells.Add(cell); }
                     else if (ch == 'V') { walls[x, y] = true; ViewCells.Add(cell); }
+                    else if (ch == 'K' || ch == 'F') { walls[x, y] = true; FeatureCells[cell] = ch; }
                     else walkableItems.Add((cell, ch));
                     // Level 3 sets must be known before the walls are built (they decorate the faces next to them)
                     if (ch == '=' || ch == '|') { TrackCells.Add(cell); TrackVertical[cell] = ch == '|'; }
@@ -232,7 +236,7 @@ namespace Nexus
 
             // Pass 2: build
             // SSAO off underground: ~20 ms per frame on a laptop GPU, and the dark tunnels barely show it
-            RealisticCity.SetSSAO(realisticLook && theme != LevelTheme.UndergroundTransit);
+            RealisticCity.SetSSAO(realisticLook && theme != LevelTheme.UndergroundTransit && theme != LevelTheme.AmusementPark);
             if (realisticLook && wallPrefab == null)
                 RealisticCity.BuildMazeBuildings(this, wallsRoot);
             else

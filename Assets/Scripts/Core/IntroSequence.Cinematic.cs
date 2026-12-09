@@ -75,9 +75,9 @@ namespace Nexus
                 p1 = "CORE WATCH", p1d = "Patrols in a ring around a Nexus Core", p2 = "AMBUSH", p2d = "Attacks within 3 blocks" },
         };
 
-        static readonly string[] DistrictNames = { "NEON DISTRICT", "SKYLINE ZONE", "UNDERGROUND", "", "" };
-        static readonly string[] DistrictDesc = { "Rain-soaked streets under a dead skyline.", "Sky bridges high above the clouds.", "A railway labyrinth beneath the city.", "", "" };
-        static readonly string[] DistrictThreats = { "HUNTER · PATROLLER · BLOCKER", "HUNTER · PATROLLER · SENTINEL", "HUNTER · SENTINEL · GLITCH · TRAINS", "", "" };
+        static readonly string[] DistrictNames = { "NEON DISTRICT", "SKYLINE ZONE", "AMUSEMENT PARK", "", "" };
+        static readonly string[] DistrictDesc = { "Rain-soaked streets under a dead skyline.", "Sky bridges high above the clouds.", "A hedge maze of rides and lights.", "", "" };
+        static readonly string[] DistrictThreats = { "HUNTER · PATROLLER · BLOCKER", "HUNTER · PATROLLER · SENTINEL", "HUNTER · SENTINEL · BLOCKER", "", "" };
 
         // ================================================================ flow
 
@@ -159,8 +159,9 @@ namespace Nexus
             if (skip) goto Menu;
 
             // 2. low dolly along a sky bridge
-            Caption(n == 3 ? "TRAIN LINES" : "SKY BRIDGES", L(1));
-            if (n == 3)
+            bool trainLevel = n == 3 && level.TrackCells.Count > 0;
+            Caption(trainLevel ? "TRAIN LINES" : n == 3 ? "HEDGE MAZE" : "SKY BRIDGES", L(1));
+            if (trainLevel)
             {
                 // low dolly along the longest clear stretch of east-west track (no parked train in the way)
                 LongestBridge(out float trow, out int tx0, out int tlen, true);

@@ -72,11 +72,11 @@ namespace Nexus
                 };
                 case 3: return new[]
                 {
-                    "The Ring Line! The railway that circles the whole city - every district is right there.",
-                    "Look: the Outskirts, the Skyline, the Data Core... and the dead Nexus in the middle.",
-                    "The trains still run on the main track. Cross it fast - a train costs you a life!",
-                    "Bugs patrol the walkways along the city. Use the crossings and the stations.",
-                    "Find the 10 Nexus Cores and restart the Generator at the central station!"
+                    "The Nexus Fun Park! Before the blackout the whole city came here at night.",
+                    "The rides still turn on emergency power... but the paths are a hedge maze now.",
+                    "The Generator sits beside the carousel in the middle of the park.",
+                    "Bugs hide between the hedges, and purple Sentinels guard the far corners.",
+                    "Find the 10 Nexus Cores and switch the park back on!"
                 };
                 default: return new[] { "A new region. Find the 10 Nexus Cores and restart the Generator!" };
             }

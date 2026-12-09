@@ -17,7 +17,7 @@ namespace Nexus.EditorTools
         const string Level1Scene = "Assets/Scenes/Level1_NeonDistrict.unity";
         const string Level2Layout = "Assets/Levels/Level2_SkylineZone.txt";
         const string Level2Scene = "Assets/Scenes/Level2_SkylineZone.unity";
-        const string Level3Layout = "Assets/Levels/Level3_UndergroundTransit.txt";
+        const string Level3Layout = "Assets/Levels/Level3_AmusementPark.txt";   // 9 Dec: Level 3 is the Amusement Park (scene name kept)
         const string Level3Scene = "Assets/Scenes/Level3_UndergroundTransit.unity";
         const string VolumePath = "Assets/Settings/NexusVolumeProfile.asset";
 
@@ -35,7 +35,7 @@ namespace Nexus.EditorTools
         [MenuItem("Nexus/Create Level 3 Scene")]
         public static void CreateLevel3()
         {
-            CreateLevel(Level3Layout, Level3Scene, "Underground Transit", 3, LevelTheme.UndergroundTransit, "");
+            CreateLevel(Level3Layout, Level3Scene, "Amusement Park", 3, LevelTheme.AmusementPark, "");
             var lb = Object.FindFirstObjectByType<LevelBuilder>();
             if (lb != null)
             {
