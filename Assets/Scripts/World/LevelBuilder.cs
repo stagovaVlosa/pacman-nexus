@@ -47,7 +47,7 @@ namespace Nexus
         [Tooltip("Realistic city (RealisticCity.cs): block-sized buildings, PBR textures, street lamps, night lighting. Off = the previous neon look (CityVisuals).")]
         public bool realisticLook = false;
         [Tooltip("Level 3 Amusement Park: a little snow lying on hedges, trees, roofs and the ground (no falling snow). Paths stay clear.")]
-        public bool parkSnow = true;
+        public bool parkSnow = false;   // 10 Dec: user removed the snow patches
 
         [Header("Optional prefabs (leave empty = placeholder shapes)")]
         public GameObject wallPrefab;

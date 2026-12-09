@@ -24,7 +24,7 @@ namespace Nexus
     public static partial class RealisticCity
     {
         static bool Park => CityVisuals.CurrentTheme == LevelTheme.AmusementPark;
-        static bool parkSnow = true;
+        static bool parkSnow = false;
 
         const float HedgeH = 0.6f, HedgeIn = 0.1f;
 

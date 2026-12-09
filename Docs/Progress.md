@@ -432,3 +432,4 @@ User decision: the three Level 1 sections sit AROUND the Nexus core (map: A sout
 - BYTE level-card lines rewritten for the abandoned park and the carousel ending.
 - Tested: compiles; Autopilot Bugs ON PASS 88.1 s, 10/10, 2 lives, 4 blasts; finale checked by screenshot (cyan tube, Pac-Man inside it, park lit, REGION RESTORED). Screenshots `park2_card.png`, `park2_overview.png`, `park2_start.png`, `park2_finale.png`. Last small tweak (smaller snow on stalls/hedges) compiled but not re-screenshotted.
 - Not done: no sounds for the flicker / power-on; the user has not played it with the keyboard yet.
+- 10 Dec, 17:15: user did not like the snow patches -> snow switched OFF (`LevelBuilder.parkSnow` = false in the Level 3 scene and as the default). All snow code is still there; tick Park Snow in the Inspector to bring it back. Checked by screenshot `park3_nosnow.png`.
