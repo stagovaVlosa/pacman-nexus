@@ -29,12 +29,13 @@ namespace Nexus
         public float Energy { get; private set; }
         public int CoresCollected { get; private set; }
         public int CoresRequired { get; private set; } = 10;
-        public bool AllCoresCollected => CoresCollected >= CoresRequired;
+        public bool AllCoresCollected => CoresCollected + coresCarried >= CoresRequired;
+        int coresCarried;   // Data Core hall: the cores already brought back from the sectors
         public bool LevelComplete { get; private set; }
         public int Lives { get; private set; }
         public bool GameOver { get; private set; }
         /// <summary>False after the level is complete, the game is over or the game is paused: movement and enemies stop.</summary>
-        public bool IsPlaying => !LevelComplete && !GameOver && !IntroSequence.Active && !PauseMenu.Paused && !TubeTransit.Busy;
+        public bool IsPlaying => !LevelComplete && !GameOver && !IntroSequence.Active && !PauseMenu.Paused && !TubeTransit.Busy && !DataCorePower.Busy;
 
         /// <summary>Sections (one-city redesign): cores of the earlier sections, and of the whole level, for the HUD.</summary>
         public int CoresBefore { get; private set; }
@@ -124,6 +125,17 @@ namespace Nexus
                 if (lb.CoreCount > 0) CoresRequired = lb.CoreCount;
                 CoresTotal = lb.IsSectioned ? lb.TotalCores : CoresRequired;
                 CoresBefore = lb.IsSectioned ? lb.CoresBeforeSection : 0;
+                if (lb.IsDataCoreRooms)
+                {
+                    // Data Core v2: every map has its own 3 lives; score and energy come with Pac-Man through the portals
+                    CoresTotal = DataCoreSession.CoresTotal;
+                    CoresBefore = DataCoreSession.CoresDone;
+                    if (lb.DcHall) { CoresRequired = CoresTotal; coresCarried = CoresBefore; }
+                    Score = DataCoreSession.Score;
+                    Energy = DataCoreSession.Energy;
+                    Lives = startLives;
+                    levelName = lb.DcHall ? $"{lb.levelName}  ·  REACTOR HALL" : $"{lb.levelName}  ·  SECTOR {lb.DcRoom + 1:00} {lb.DcRoomName(lb.DcRoom)}";
+                }
                 if (lb.IsSectioned)
                 {
                     levelName = lb.sectionNames != null && lb.sectionNames.Length > 0

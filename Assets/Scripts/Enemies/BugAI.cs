@@ -1,9 +1,14 @@
 using System.Collections.Generic;
+using Nexus.Chase;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Nexus
 {
     public enum BugType { Chaser, Patroller, Blocker, Sentinel }
+
+    /// <summary>PBT 10: how the Hunter picks its next cell while chasing.</summary>
+    public enum ChaseRule { GreedyEuclidean, GreedyManhattan, ShortestPath }
 
     /// <summary>
     /// A Bug (corrupted drone enemy). Moves cell to cell like Pac-Man, always slower than him (4.5).
@@ -55,6 +60,16 @@ namespace Nexus
         /// <summary>True during the last seconds of Devour Mode (the blue Bug blinks white).</summary>
         public bool VulnerableEnding => IsVulnerable && vulnerableLeft < vulnerableWarning;
         public static readonly Color FrightBlue = new Color(0.22f, 0.45f, 1f);
+
+        /// <summary>
+        /// PBT 10 (Fantazmat inteligjente): the Hunter's chase rule. Greedy = at every cell take the allowed
+        /// neighbour closest to Pac-Man (Euclidean or Manhattan distance, no U-turn unless dead end, ties U-L-D-R),
+        /// see Enemies/Chase/GreedyChase.cs. ShortestPath = the previous BFS chase. Press M in play to switch.
+        /// Detection (chaseRange) still uses the maze route length, so only the step choice changes.
+        /// </summary>
+        public static ChaseRule HunterRule = ChaseRule.GreedyEuclidean;
+        static int ruleToggleFrame = -1;
+        int chaseSteps;   // PBT 10 evidence: chase steps since the last spawn/reset
 
         /// <summary>All Bugs in the scene (PlayerLives checks them for collisions).</summary>
         public static readonly List<BugAI> All = new List<BugAI>();
@@ -189,6 +204,9 @@ namespace Nexus
         /// <summary>Puts the Bug on a cell, standing still and not frozen.</summary>
         public void PlaceAt(Vector2Int c)
         {
+            if (type == BugType.Chaser && chaseSteps > 0)
+                Debug.Log($"[PBT10] Hunter ({HunterRule}) back to spawn after {chaseSteps} chase steps");
+            chaseSteps = 0;
             cell = target = c;
             dir = Vector2Int.zero;
             IsChasing = false;
@@ -276,6 +294,7 @@ namespace Nexus
         {
             if (level == null) return;
             if (GameManager.Instance != null && !GameManager.Instance.IsPlaying) return;
+            CheckRuleToggle();
             // Nothing moves until the player presses a direction (start and after losing a life).
             // PBT9 BUG-03: an Energy Blast fired before that still pushes and freezes the Bug (slide + freeze timer run).
             if (PlayerMovement.Instance != null && !PlayerMovement.Instance.HasStarted)
@@ -438,11 +457,32 @@ namespace Nexus
             if (GridPath.TryFirstStep(level, cell, playerCell, maxDistance, out var step, out _))
             {
                 IsChasing = true;
+                if (type == BugType.Chaser) chaseSteps++;
+                if (type == BugType.Chaser && HunterRule != ChaseRule.ShortestPath)
+                {
+                    // PBT 10: greedy step by distance instead of the BFS route
+                    var metric = HunterRule == ChaseRule.GreedyManhattan ? DistanceMetric.Manhattan : DistanceMetric.Euclidean;
+                    var choice = GreedyChase.ChooseMove(level.IsWalkable, cell, playerCell, dir, metric);
+                    if (!choice.Caught && !choice.Blocked) step = cell + choice.Direction;
+                }
                 dir = step - cell;
                 target = step;
                 return true;
             }
             return false;
+        }
+
+        /// <summary>PBT 10 demo: M cycles the Hunter's chase rule (Euclidean -> Manhattan -> BFS).</summary>
+        static void CheckRuleToggle()
+        {
+            var kb = Keyboard.current;
+            if (kb == null || !kb.mKey.wasPressedThisFrame || ruleToggleFrame == Time.frameCount) return;
+            ruleToggleFrame = Time.frameCount;
+            HunterRule = (ChaseRule)(((int)HunterRule + 1) % 3);
+            string label = HunterRule == ChaseRule.GreedyEuclidean ? "EUCLIDEAN DISTANCE"
+                         : HunterRule == ChaseRule.GreedyManhattan ? "MANHATTAN DISTANCE" : "SHORTEST PATH (BFS)";
+            Debug.Log("[PBT10] Hunter chase rule: " + HunterRule);
+            if (GameHUD.Instance != null) GameHUD.Instance.ShowMessage("HUNTER AI: " + label, 2f);
         }
 
         bool StepToward(Vector2Int goal)

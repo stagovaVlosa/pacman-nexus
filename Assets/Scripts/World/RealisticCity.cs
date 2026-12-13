@@ -47,6 +47,7 @@ namespace Nexus
             lightsRoot = new GameObject("StreetLights").transform;
             lightsRoot.SetParent(level.transform, false);
             lightCount = 0; signLightCount = 0;
+            if (Dc) { BuildDataCoreWalls(level, wallsRoot); return; }   // Level 4: RealisticCity.DataCore.cs
             if (Park) { BuildParkWalls(level, wallsRoot); return; }   // Level 3: RealisticCity.Park.cs
             if (Under) { BuildUndergroundWalls(level, wallsRoot); return; }   // Level 3: RealisticCity.Underground.cs
             var used = new HashSet<Vector2Int>();
@@ -63,6 +64,7 @@ namespace Nexus
         /// <summary>Background city around the maze (merged into big meshes later by CityVisuals.Optimize).</summary>
         public static void BuildSkyline(LevelBuilder level, Transform city, int band)
         {
+            if (Dc) { BuildDataCoreBand(level, city, band); return; }
             if (Park) { BuildParkBand(level, city, band); return; }
             if (Under) { BuildUndergroundBand(level, city, band); BuildFarCity(level, city, band); return; }   // the rest of the city around the Ring Line
             EnsureMaterials();
@@ -127,6 +129,7 @@ namespace Nexus
         public static void BuildStreets(LevelBuilder level, Transform city, int band)
         {
             if (Sky) { BuildSkyBridges(level, city, band); return; }
+            if (Dc) { BuildDataCoreFloor(level, city, band); return; }
             if (Park) { BuildParkFloor(level, city, band); return; }
             if (Under) { BuildUndergroundFloor(level, city, band); return; }
             EnsureMaterials();
@@ -228,6 +231,7 @@ namespace Nexus
         public static void ApplyAtmosphere()
         {
             if (Sky) { ApplySkyAtmosphere(); return; }
+            if (Dc) { ApplyDataCoreAtmosphere(); return; }
             if (Park) { ApplyParkAtmosphere(); return; }
             if (Under) { ApplyUndergroundAtmosphere(); return; }
             RenderSettings.fog = true;

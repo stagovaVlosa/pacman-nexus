@@ -147,7 +147,7 @@ namespace Nexus
             if (target == null) return;
             // 21 Nov (user): BYTE following Pac-Man during play was confusing. Realistic look: BYTE is only a voice
             // in the dialogue box while playing (the model stays hidden).
-            bool hidden = RealisticCity.Active && !IntroSequence.Active;
+            bool hidden = RealisticCity.Active && !IntroSequence.Active && !DataCoreOutro.Active;   // the ending shows BYTE next to Pac-Man
             if (model.gameObject.activeSelf == hidden) model.gameObject.SetActive(!hidden);
             if (glow.enabled == hidden) glow.enabled = !hidden;
             if (hidden) return;
@@ -190,7 +190,7 @@ namespace Nexus
 
         void OnGUI()
         {
-            if (!Talking || IntroSequence.Active) return;
+            if (!Talking || IntroSequence.Active || DataCoreOutro.Active) return;
             if (nameStyle == null)
             {
                 nameStyle = new GUIStyle(GUI.skin.label) { fontSize = 15, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft };

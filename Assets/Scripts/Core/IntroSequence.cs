@@ -28,6 +28,9 @@ namespace Nexus
         public static bool SkipNextLevelCard;
         static bool shownThisSession;
 
+        /// <summary>The ending's "play again": the next Level 1 start shows the full intro again.</summary>
+        public static void AllowIntroAgain() { shownThisSession = false; SkipNextLevelCard = false; }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
@@ -77,6 +80,14 @@ namespace Nexus
                     "The Generator is inside the old carousel in the middle. The glass tube on top leads on.",
                     "Bugs hide between the overgrown hedges, and purple Sentinels guard the far corners.",
                     "Find the 10 Nexus Cores, then get to the carousel and switch the park back on!"
+                };
+                case 4: return new[]
+                {
+                    "This is it, Pac-Man - the Data Core. The reactor that powered all of Nexus City is right in the middle.",
+                    "The city AI sealed it in lockdown. The 10 Nexus Cores are spread over four sectors, each behind a portal.",
+                    "The reactor is cold. Start it, and the light comes back to every district at once.",
+                    "Every sector is its own world - and you get three fresh lives in each. Clear one and the next portal opens.",
+                    "Bring all 10 cores back to the reactor hall, then start the reactor. Let's finish this!"
                 };
                 default: return new[] { "A new region. Find the 10 Nexus Cores and restart the Generator!" };
             }

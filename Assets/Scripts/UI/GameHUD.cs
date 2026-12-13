@@ -55,7 +55,7 @@ namespace Nexus
         void OnGUI()
         {
             var gm = GameManager.Instance;
-            if (gm == null || IntroSequence.Active) return;
+            if (gm == null || IntroSequence.Active || DataCoreOutro.Active) return;
             if (label == null) CreateStyles();
             if (RealisticCity.Active) { DrawCleanHud(gm); return; }
 

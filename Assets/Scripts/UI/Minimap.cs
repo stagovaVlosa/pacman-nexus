@@ -38,6 +38,7 @@ namespace Nexus
         Texture2D mapTex, dotTex, diamondTex, discTex, ringTex, pacOpenTex, pacHalfTex, smallRingTex;
         Color32[] pixels;
         bool dirty;
+        int wallsSeen = -1;   // Level 4: a laser gate opened -> redraw
         Vector2Int lastPlayerCell = new Vector2Int(int.MinValue, int.MinValue);
 
         public bool IsDiscovered(Vector2Int c) =>
@@ -58,6 +59,7 @@ namespace Nexus
                 lastPlayerCell = player.CurrentCell;
                 Reveal(lastPlayerCell);
             }
+            if (level.WallsVersion != wallsSeen) { wallsSeen = level.WallsVersion; dirty = true; }
             if (dirty) Redraw();
         }
 
@@ -111,7 +113,10 @@ namespace Nexus
                     // Realistic look (21 Nov): muted grey streets on near-black blocks instead of cyan on blue
                     var street = RealisticCity.Active ? new Color32(0x9A, 0x9E, 0xA6, 255) : Street;
                     var block = RealisticCity.Active ? new Color32(0x12, 0x14, 0x19, 255) : Building;
-                    var col = level.ViewCells.Contains(c) ? new Color32(0x2A, 0x1E, 0x3A, 255)   // Ring Line: the city in the middle
+                    var col = level.IsDonePortal(c) ? new Color32(0x3D, 0xFF, 0x9A, 255)          // Level 4: a finished sector's portal
+                            : level.IsClosedGate(c) ? new Color32(0xFF, 0x30, 0x40, 255)          // Level 4: a locked portal
+                            : level.PitCells.Contains(c) ? new Color32(0x24, 0x0E, 0x08, 255)        // Level 4: the glowing pit
+                            : level.ViewCells.Contains(c) ? new Color32(0x2A, 0x1E, 0x3A, 255)   // Ring Line: the city in the middle
                             : !discovered[x, y] ? Hidden : level.IsWalkable(c) ? street : block;
                     // Texture row 0 is the bottom; grid row 0 is the top of the maze
                     int py0 = (level.Height - 1 - y) * PixelsPerCell, px0 = x * PixelsPerCell;
@@ -125,7 +130,7 @@ namespace Nexus
 
         void OnGUI()
         {
-            if (level == null || mapTex == null || IntroSequence.Active) return;
+            if (level == null || mapTex == null || IntroSequence.Active || DataCoreOutro.Active) return;
 
             // Realistic look (21 Nov, cinematic HUD): smaller map, thin white frame instead of a thick neon ring
             bool clean = RealisticCity.Active;

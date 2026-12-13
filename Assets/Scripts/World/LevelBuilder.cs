@@ -17,6 +17,8 @@ namespace Nexus
     ///   T  parked abandoned train (a wall)   W  wrap tunnel at the edge of the map
     ///   X  Glitch spawn (for now only an orb; the teleporting Glitch comes later)
     ///   Level 3 Amusement Park (9 Dec): K = carousel ring, F = fountain, Y = playground (walls, built as 5x5 park features)
+    ///   Level 4 Data Core (9 Dec): ~ = open pit under the catwalks (wall), R = the reactor (wall, 5x5 feature),
+    ///   a b c d = laser gates of server rooms 1-4 (walls until DataCorePower opens them, room by room)
     ///   (a layout without any power-up gets a default set: 4 Devour near the corners, 2 Speed, 2 Shield, 1 Magnet)
     /// Row 0 of the text is the far (top) side of the maze.
     /// </summary>
@@ -38,6 +40,9 @@ namespace Nexus
         public TextAsset[] sections;
         [Tooltip("Optional names for the sections (Level 2: UPPER ROAD, MIDDLE DECK, LOWER DECK). Empty = SECTION A, B, C.")]
         public string[] sectionNames;
+        [Tooltip("Level 4 Data Core v2: the 4 sector rooms, each its own map entered through a portal of the reactor hall ('layout' = the hall).")]
+        public TextAsset[] dataCoreRooms;
+        public string[] dataCoreRoomNames = { "SERVER HALL", "COOLING PLANT", "POWER GRID", "CORE VAULT" };
         public float cellSize = 1f;
         public float wallHeight = 1.2f;
         [Tooltip("How many rows of background buildings surround the maze")]
@@ -60,6 +65,13 @@ namespace Nexus
         public int Width { get; private set; }
         public int Height { get; private set; }
         public int CoreCount { get; private set; }
+
+        // ---- Level 4 Data Core v2: the reactor hall + 4 sector maps ----
+        public bool IsDataCoreRooms => theme == LevelTheme.DataCore && dataCoreRooms != null && dataCoreRooms.Length > 0;
+        /// <summary>-1 = the reactor hall (or not the Data Core), 0-3 = a sector room.</summary>
+        public int DcRoom => IsDataCoreRooms ? DataCoreSession.Room : -1;
+        public bool DcHall => IsDataCoreRooms && DataCoreSession.Room < 0;
+        public string DcRoomName(int r) => dataCoreRoomNames != null && r >= 0 && r < dataCoreRoomNames.Length ? dataCoreRoomNames[r] : $"SECTOR {r + 1:00}";
 
         // ---- sections (one-city redesign) ----
         public bool IsSectioned => sections != null && sections.Length > 0;
@@ -100,6 +112,42 @@ namespace Nexus
         public readonly HashSet<Vector2Int> ViewCells = new HashSet<Vector2Int>();
         /// <summary>Level 3 Amusement Park: wall cells that are park features (K carousel, F fountain).</summary>
         public readonly Dictionary<Vector2Int, char> FeatureCells = new Dictionary<Vector2Int, char>();
+        /// <summary>Level 4 Data Core: '~' pit cells under the catwalks (walls).</summary>
+        public readonly HashSet<Vector2Int> PitCells = new HashSet<Vector2Int>();
+        /// <summary>Level 4 Data Core: laser gate cells of each server room (index 0-3 = 'a'-'d').</summary>
+        public readonly List<List<Vector2Int>> RoomGates = new List<List<Vector2Int>>();
+        /// <summary>Level 4 Data Core: walkable cell -> its server room (cells of the hub are not in here).</summary>
+        public readonly Dictionary<Vector2Int, int> RoomOf = new Dictionary<Vector2Int, int>();
+        public int RoomCount => RoomGates.Count;
+        /// <summary>Changes whenever a wall opens (a laser gate) - the minimap redraws.</summary>
+        public int WallsVersion { get; private set; }
+        /// <summary>True while the gate cells of 'room' are still closed.</summary>
+        public bool RoomLocked(int room) => room >= 0 && room < RoomGates.Count && RoomGates[room].Count > 0 && walls[RoomGates[room][0].x, RoomGates[room][0].y];
+        /// <summary>Data Core hall: a portal of a sector that is already done (green on the minimap).</summary>
+        public bool IsDonePortal(Vector2Int c)
+        {
+            if (!DcHall) return false;
+            for (int r = 0; r < RoomGates.Count && r < DataCoreSession.Rooms; r++)
+                if (DataCoreSession.Done[r] && RoomGates[r].Contains(c)) return true;
+            return false;
+        }
+
+        /// <summary>True for a gate cell that is still closed.</summary>
+        public bool IsClosedGate(Vector2Int c)
+        {
+            if (!InBounds(c) || !walls[c.x, c.y]) return false;
+            foreach (var g in RoomGates) if (g.Contains(c)) return true;
+            return false;
+        }
+
+        /// <summary>Level 4: opens the laser gate of a server room (the cells become walkable for everyone).</summary>
+        public void OpenRoom(int room)
+        {
+            if (room < 0 || room >= RoomGates.Count) return;
+            foreach (var c in RoomGates[room]) walls[c.x, c.y] = false;
+            WallsVersion++;
+        }
+
         /// <summary>Track cell -> true when the track runs north-south ('|'), false for east-west ('=').</summary>
         public readonly Dictionary<Vector2Int, bool> TrackVertical = new Dictionary<Vector2Int, bool>();
 
@@ -114,6 +162,13 @@ namespace Nexus
             Instance = this;
             LevelSession.EnterScene(gameObject.scene.path);
             var source = layout;
+            if (IsDataCoreRooms)
+            {
+                DataCoreSession.Enter(gameObject.scene.path);
+                for (int i = 0; i < dataCoreRooms.Length && i < DataCoreSession.Rooms; i++)
+                    DataCoreSession.RoomCores[i] = dataCoreRooms[i] != null ? CountCores(dataCoreRooms[i].text) : 0;
+                if (DataCoreSession.Room >= 0 && DataCoreSession.Room < dataCoreRooms.Length) source = dataCoreRooms[DataCoreSession.Room];
+            }
             if (IsSectioned)
             {
                 SectionIndex = Mathf.Clamp(LevelSession.Section, 0, sections.Length - 1);
@@ -139,7 +194,8 @@ namespace Nexus
             Build(source.text);
             if (IsSectioned && SectionIndex > 0) TubeTransit.StartArrival();
             // Level 2+: title card with BYTE's story lines (Level 1 has the full intro cinematic); later sections arrive by tube
-            if (levelNumber > 1 && SectionIndex == 0) IntroSequence.StartLevelCard(this);
+            bool dcCard = !IsDataCoreRooms || (DcHall && !DataCoreSession.CardShown);
+            if (levelNumber > 1 && SectionIndex == 0 && dcCard) { IntroSequence.StartLevelCard(this); if (IsDataCoreRooms) DataCoreSession.CardShown = true; }
             else IntroSequence.SkipNextLevelCard = false;
         }
 
@@ -215,14 +271,25 @@ namespace Nexus
                     if (ch == '#') walls[x, y] = true;
                     else if (ch == 'T') { walls[x, y] = true; ParkedTrainCells.Add(cell); }
                     else if (ch == 'V') { walls[x, y] = true; ViewCells.Add(cell); }
-                    else if (ch == 'K' || ch == 'F' || ch == 'Y') { walls[x, y] = true; FeatureCells[cell] = ch; }
+                    else if (ch == 'K' || ch == 'F' || ch == 'Y' || ch == 'R') { walls[x, y] = true; FeatureCells[cell] = ch; }
+                    else if (ch == '~') { walls[x, y] = true; PitCells.Add(cell); }
+                    else if (ch >= 'a' && ch <= 'd')
+                    {
+                        walls[x, y] = true;   // laser gate: closed until its room opens
+                        int r = ch - 'a';
+                        while (RoomGates.Count <= r) RoomGates.Add(new List<Vector2Int>());
+                        RoomGates[r].Add(cell);
+                    }
                     else walkableItems.Add((cell, ch));
                     // Level 3 sets must be known before the walls are built (they decorate the faces next to them)
                     if (ch == '=' || ch == '|') { TrackCells.Add(cell); TrackVertical[cell] = ch == '|'; }
                     else if (ch == '_') PlatformCells.Add(cell);
                     else if (ch == 'W') WrapCells.Add(cell);
+                    if (ch == 'G') GeneratorCell = cell;   // known before the walls are built (Data Core: the room portal sits on it)
                 }
             }
+
+            if (RoomGates.Count > 0) FindRooms(walkableItems);
 
             // Items standing on a platform (a Core, a Bug...) still get the platform under them
             var platformFill = new List<Vector2Int>();
@@ -238,7 +305,7 @@ namespace Nexus
 
             // Pass 2: build
             // SSAO off underground: ~20 ms per frame on a laptop GPU, and the dark tunnels barely show it
-            RealisticCity.SetSSAO(realisticLook && theme != LevelTheme.UndergroundTransit && theme != LevelTheme.AmusementPark);
+            RealisticCity.SetSSAO(realisticLook && theme != LevelTheme.UndergroundTransit && theme != LevelTheme.AmusementPark && theme != LevelTheme.DataCore);
             if (realisticLook && wallPrefab == null)
                 RealisticCity.BuildMazeBuildings(this, wallsRoot);
             else
@@ -306,6 +373,12 @@ namespace Nexus
                         break;
                 }
             }
+            // Data Core hall: coming back from a sector, Pac-Man arrives in front of its portal
+            if (DcHall && DataCoreSession.ArriveFrom >= 0 && DataCoreSession.ArriveFrom < RoomGates.Count)
+                foreach (var g in RoomGates[DataCoreSession.ArriveFrom])
+                    foreach (var d in GridPath.Dirs)
+                        if (IsWalkable(g + d)) PlayerStart = g + d;
+
             foreach (var pair in routes)
             {
                 if (pair.Value.Count != 2)
@@ -332,8 +405,49 @@ namespace Nexus
             PlacePowerUps(walkableItems, itemsRoot);
             BuildPlayer();
             BuildBugs();
+            // Level 4: laser gates open room by room, the reactor, the ending (DataCorePower + DataCoreOutro)
+            if (theme == LevelTheme.DataCore) gameObject.AddComponent<DataCorePower>();
             // FPS: merge the skyline band, static-batch the maze buildings
             CityVisuals.Optimize(wallsRoot, city, cellSize);
+        }
+
+        /// <summary>
+        /// Level 4: every server room = the cells behind its laser gate. The hub is everything reachable from the start
+        /// with all gates closed; a room is what a gate leads to on its other side.
+        /// </summary>
+        void FindRooms(List<(Vector2Int cell, char ch)> items)
+        {
+            var open = new HashSet<Vector2Int>();
+            foreach (var (cell, _) in items) open.Add(cell);
+            var start = PlayerStart;
+            foreach (var (cell, ch) in items) if (ch == 'P') start = cell;
+            var hub = Flood(start, open);
+            for (int r = 0; r < RoomGates.Count; r++)
+                foreach (var g in RoomGates[r])
+                    foreach (var d in GridPath.Dirs)
+                    {
+                        var n = g + d;
+                        if (!open.Contains(n) || hub.Contains(n) || RoomOf.ContainsKey(n)) continue;
+                        foreach (var c in Flood(n, open)) RoomOf[c] = r;
+                    }
+            foreach (var gates in RoomGates) foreach (var g in gates) RoomOf[g] = RoomGates.IndexOf(gates);
+        }
+
+        static HashSet<Vector2Int> Flood(Vector2Int from, HashSet<Vector2Int> open)
+        {
+            var seen = new HashSet<Vector2Int> { from };
+            var q = new Queue<Vector2Int>();
+            q.Enqueue(from);
+            while (q.Count > 0)
+            {
+                var c = q.Dequeue();
+                foreach (var d in GridPath.Dirs)
+                {
+                    var n = c + d;
+                    if (open.Contains(n) && seen.Add(n)) q.Enqueue(n);
+                }
+            }
+            return seen;
         }
 
         void BuildWall(Vector2Int cell, Vector3 pos, Transform parent)
@@ -529,10 +643,24 @@ namespace Nexus
                 TubeStation.Build(this, GeneratorCell, false);
                 return;
             }
+            if (DcRoom >= 0) return;   // Data Core sector: 'G' is the portal back to the reactor hall (RealisticCity.DataCore + DataCorePower)
             GameObject go;
             if (generatorPrefab != null)
             {
                 go = Instantiate(generatorPrefab, CellToWorld(GeneratorCell), Quaternion.identity, transform);
+            }
+            else if (theme == LevelTheme.DataCore)
+            {
+                // Level 4: the reactor's control pedestal (the reactor itself is built by RealisticCity.DataCore)
+                go = new GameObject("Generator");
+                go.transform.SetParent(transform, false);
+                go.transform.position = CellToWorld(GeneratorCell);
+                Visuals.Shape(PrimitiveType.Cylinder, "Base", go.transform, new Vector3(0, 0.08f, 0),
+                    new Vector3(0.8f, 0.08f, 0.8f), Visuals.GetMaterial(Visuals.Hex("#1A1D24"), Color.black, 0f));
+                Visuals.Shape(PrimitiveType.Cylinder, "Core", go.transform, new Vector3(0, 0.2f, 0),
+                    new Vector3(0.55f, 0.03f, 0.55f), Visuals.GetMaterial(Visuals.CorruptedRed, Visuals.CorruptedRed, 2f));
+                Visuals.Shape(PrimitiveType.Cube, "Key", go.transform, new Vector3(0, 0.45f, 0),
+                    new Vector3(0.16f, 0.36f, 0.16f), Visuals.GetMaterial(Visuals.Hex("#2A2E38"), Color.black, 0f));
             }
             else
             {

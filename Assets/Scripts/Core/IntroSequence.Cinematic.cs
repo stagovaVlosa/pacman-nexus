@@ -75,9 +75,9 @@ namespace Nexus
                 p1 = "CORE WATCH", p1d = "Patrols in a ring around a Nexus Core", p2 = "AMBUSH", p2d = "Attacks within 3 blocks" },
         };
 
-        static readonly string[] DistrictNames = { "NEON DISTRICT", "SKYLINE ZONE", "AMUSEMENT PARK", "", "" };
-        static readonly string[] DistrictDesc = { "Rain-soaked streets under a dead skyline.", "Sky bridges high above the clouds.", "A hedge maze of rides and lights.", "", "" };
-        static readonly string[] DistrictThreats = { "HUNTER · PATROLLER · BLOCKER", "HUNTER · PATROLLER · SENTINEL", "HUNTER · SENTINEL · BLOCKER", "", "" };
+        static readonly string[] DistrictNames = { "NEON DISTRICT", "SKYLINE ZONE", "AMUSEMENT PARK", "DATA CORE", "" };
+        static readonly string[] DistrictDesc = { "Rain-soaked streets under a dead skyline.", "Sky bridges high above the clouds.", "A hedge maze of rides and lights.", "Catwalks over the city's reactor.", "" };
+        static readonly string[] DistrictThreats = { "HUNTER · PATROLLER · BLOCKER", "HUNTER · PATROLLER · SENTINEL", "HUNTER · SENTINEL · BLOCKER", "HUNTER · SENTINEL · LASER GATES", "" };
 
         // ================================================================ flow
 
@@ -160,7 +160,7 @@ namespace Nexus
 
             // 2. low dolly along a sky bridge
             bool trainLevel = n == 3 && level.TrackCells.Count > 0;
-            Caption(trainLevel ? "TRAIN LINES" : n == 3 ? "HEDGE MAZE" : "SKY BRIDGES", L(1));
+            Caption(trainLevel ? "TRAIN LINES" : n == 3 ? "HEDGE MAZE" : n == 4 ? "CATWALKS OVER THE PIT" : "SKY BRIDGES", L(1));
             if (trainLevel)
             {
                 // low dolly along the longest clear stretch of east-west track (no parked train in the way)
@@ -178,12 +178,25 @@ namespace Nexus
             if (skip) goto Menu;
 
             // 3. the offline Generator
-            Caption(level.HasNextSection ? "GLASS ELEVATOR  //  UP TO THE ELEVATED ROAD" : "CENTRAL GENERATOR  //  OFFLINE", L(2));
-            var gp = level.CellToWorld(level.GeneratorCell);
-            yield return Shot(4f, t => { float a = (120f + 50f * t) * Mathf.Deg2Rad; return Cm(gp + new Vector3(Mathf.Sin(a) * 6f, 3.4f, Mathf.Cos(a) * 6f), gp + Vector3.up * 0.6f, 40f); });
+            Caption(level.HasNextSection ? "GLASS ELEVATOR  //  UP TO THE ELEVATED ROAD" : n == 4 ? "NEXUS REACTOR  //  OFFLINE" : "CENTRAL GENERATOR  //  OFFLINE", L(2));
+            var gp = n == 4 ? DataCorePower.ReactorCenter + Vector3.up * 1.4f : level.CellToWorld(level.GeneratorCell);
+            float gr = n == 4 ? 8.5f : 6f;
+            yield return Shot(4f, t => { float a = (120f + 50f * t) * Mathf.Deg2Rad; return Cm(gp + new Vector3(Mathf.Sin(a) * gr, 3.4f, Mathf.Cos(a) * gr), gp + Vector3.up * 0.6f, 40f); });
             if (skip) goto Menu;
 
-            // 4. the new Bug
+            // 4. the new Bug (Level 4: the locked laser gates)
+            if (n == 4 && level.RoomCount > 1)
+            {
+                Caption("SECTOR PORTALS  ·  LOCKDOWN", L(3));
+                var gate = level.CellToWorld(level.RoomGates[1][0]);
+                yield return Shot(4f, t =>
+                {
+                    float a = (110f + 40f * t) * Mathf.Deg2Rad;
+                    return Cm(gate + new Vector3(Mathf.Sin(a) * 3.4f, 1.5f + 0.4f * t, Mathf.Cos(a) * 3.4f), gate + Vector3.up * 0.8f, 42f);
+                });
+                if (skip) goto Menu;
+                goto Slam;
+            }
             BugAI sentinel = null;
             foreach (var b in BugAI.All) if (b != null && b.type == BugType.Sentinel) { sentinel = b; break; }
             Caption("NEW THREAT  ·  SENTINEL", L(3));
@@ -199,6 +212,7 @@ namespace Nexus
             if (skip) goto Menu;
 
             // district name slam
+        Slam:
             capTag = capLine = null;
             titleMain = level.levelName.ToUpper();
             titleSecond = $"DISTRICT {n:00}";

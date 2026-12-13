@@ -27,14 +27,41 @@ namespace Nexus
 
         void Start()
         {
+            // keeps playing across scene reloads (Data Core: hall -> sector -> hall ...) and restarts after a Game Over
+            DontDestroyOnLoad(gameObject);
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
             startTime = Time.time;
             if (harmlessBugs)
                 foreach (var bug in BugAI.All.ToArray()) bug.gameObject.SetActive(false);
             Debug.Log("Autopilot: started" + (harmlessBugs ? " (Bugs off)" : " (Bugs ON)"));
         }
 
+        void OnDestroy() => UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
+
+        void OnSceneLoaded(UnityEngine.SceneManagement.Scene s, UnityEngine.SceneManagement.LoadSceneMode m)
+        {
+            if (done && GameManager.Instance != null && GameManager.Instance.LevelComplete) return;
+            done = false; lastCores = -1; lastLives = -1; restartAt = -1f; bestDist = int.MaxValue; bestAt = Time.time; braveUntil = -1f;
+            startTime = Time.time;
+            Debug.Log("Autopilot: new map loaded - " + (LevelBuilder.Instance != null ? LevelBuilder.Instance.levelName : s.name));
+        }
+
+        float restartAt = -1f;
+        // anti-dither (12 Dec): when Bugs guard the goal, careful play swings back and forth forever.
+        // No new closest distance to a goal for 5 s -> 'brave' for 6 s: straight there, Energy Blast on the way.
+        int bestDist = int.MaxValue;
+        float bestAt, braveUntil = -1f;
+
         void Update()
         {
+            // Game Over: try the same map again after a moment
+            var gmo = GameManager.Instance;
+            if (gmo != null && gmo.GameOver)
+            {
+                if (restartAt < 0f) { restartAt = Time.unscaledTime + 2.5f; Debug.Log("Autopilot: GAME OVER - retrying this map"); }
+                else if (Time.unscaledTime > restartAt) { restartAt = -1f; gmo.Restart(); }
+                return;
+            }
             if (done) return;
             var level = LevelBuilder.Instance;
             var player = PlayerMovement.Instance;
@@ -44,6 +71,7 @@ namespace Nexus
             if (gm.CoresCollected != lastCores)
             {
                 lastCores = gm.CoresCollected;
+                bestDist = int.MaxValue; bestAt = Time.time;
                 Debug.Log($"Autopilot: cores {gm.CoresCollected}/{gm.CoresRequired} at {Time.time - startTime:0.0}s, score {gm.Score}, energy {gm.Energy:0}, lives {gm.Lives}");
             }
             if (gm.Lives != lastLives)
@@ -52,7 +80,7 @@ namespace Nexus
                 lastLives = gm.Lives;
             }
             if (gm.LevelComplete) { Finish(true, "LEVEL COMPLETE"); return; }
-            if (gm.GameOver) { Finish(false, "GAME OVER"); return; }
+
             if (Time.time - startTime > timeLimit) { Finish(false, "time limit reached"); return; }
 
             var from = player.TargetCell;
@@ -79,13 +107,35 @@ namespace Nexus
 
             // Goals: remaining cores, or the Generator
             var goals = new HashSet<Vector2Int>();
-            if (!gm.AllCoresCollected) { foreach (var c in level.CoreCells) if (level.HasCore(c)) goals.Add(c); }
+            if (level.DcHall && DataCoreSession.NextRoom >= 0)
+            {
+                // Data Core hall: walk into the open portal of the next sector
+                int next = DataCoreSession.NextRoom;
+                if (next < level.RoomGates.Count) foreach (var g in level.RoomGates[next]) goals.Add(g);
+            }
+            else if (!gm.AllCoresCollected) { foreach (var c in level.CoreCells) if (level.HasCore(c)) goals.Add(c); }
             else goals.Add(level.GeneratorCell);
-            if (goals.Contains(from)) { player.SetQueuedDirection(Vector2Int.zero); return; }
+            if (goals.Contains(from) || DataCorePower.Busy) { player.SetQueuedDirection(Vector2Int.zero); return; }
+
+            int dist = int.MaxValue;
+            foreach (var g in goals) dist = Mathf.Min(dist, Mathf.Abs(g.x - from.x) + Mathf.Abs(g.y - from.y));
+            if (dist < bestDist) { bestDist = dist; bestAt = Time.time; }
+            if (Time.time - bestAt > 5f && Time.time > braveUntil)
+            {
+                braveUntil = Time.time + 6f;
+                bestDist = int.MaxValue; bestAt = Time.time;
+                Debug.Log($"Autopilot: no progress for 5 s - going straight for the goal");
+            }
+            bool brave = Time.time < braveUntil;
+            if (brave) danger.Clear();
 
             // 1) safe route around danger, 2) any route; flee if the next step walks into a Bug
             if (!Route(level, from, goals, danger, out var step) && !Route(level, from, goals, null, out step))
             {
+                // Level 4 Data Core: cores behind a locked laser gate - wait, the gate opens when the previous room is cleared
+                bool lockedRoom = false;
+                for (int r = 0; r < level.RoomCount; r++) if (level.RoomLocked(r)) lockedRoom = true;
+                if (lockedRoom && Time.time - startTime < 600f) { player.SetQueuedDirection(Vector2Int.zero); return; }
                 Finish(false, "a goal cannot be reached");
                 return;
             }

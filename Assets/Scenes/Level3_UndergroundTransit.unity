@@ -297,7 +297,7 @@ MonoBehaviour:
   levelName: Amusement Park
   levelNumber: 3
   theme: 3
-  nextScenePath: 
+  nextScenePath: Assets/Scenes/Level4_DataCore.unity
   layout: {fileID: 4900000, guid: 21e813ab2c145444283b6042a472eff6, type: 3}
   sections: []
   sectionNames: []

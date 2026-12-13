@@ -53,18 +53,18 @@ namespace Nexus
             "Three rain-soaked neighbourhoods around the dead Nexus core, linked by the glass tube ring.",
             "Sky bridges above the clouds, with two hidden floors under the elevated road.",
             "The city's old fun park, abandoned since the blackout. Its lights still flicker.",
-            "Power plants and server halls that once fed the whole city.",
+            "The city's reactor hall: four server sectors in lockdown around the Nexus reactor.",
             "The heart of the city. Restart the Nexus and bring the light back."
         };
         static readonly string[] MapThreats =
         {
             "HUNTER · PATROLLER · BLOCKER", "HUNTER · PATROLLER · SENTINEL", "HUNTER · SENTINEL · BLOCKER",
-            "INTERCEPTOR · POWER GATES", "ERASER"
+            "HUNTER · SENTINEL · LASER GATES", "ERASER"
         };
         static readonly string[] MapLinks =
         {
             "GLASS TUBE RING  ·  A → B → C", "TUBE RING  ·  METRO BELOW", "CAROUSEL TUBE  ·  TO THE NEXUS",
-            "FREIGHT LINE  ·  TUBE TO THE NEXUS", "EVERY TUBE AND LINE MEETS HERE"
+            "REACTOR BEAM  ·  POWERS THE WHOLE CITY", "EVERY TUBE AND LINE MEETS HERE"
         };
         static readonly Color[] MapAccent =
         {

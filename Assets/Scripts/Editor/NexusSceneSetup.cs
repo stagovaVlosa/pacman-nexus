@@ -19,6 +19,8 @@ namespace Nexus.EditorTools
         const string Level2Scene = "Assets/Scenes/Level2_SkylineZone.unity";
         const string Level3Layout = "Assets/Levels/Level3_AmusementPark.txt";   // 9 Dec: Level 3 is the Amusement Park (scene name kept)
         const string Level3Scene = "Assets/Scenes/Level3_UndergroundTransit.unity";
+        const string Level4Layout = "Assets/Levels/Level4_DataCore.txt";       // 9 Dec: the final level
+        const string Level4Scene = "Assets/Scenes/Level4_DataCore.unity";
         const string VolumePath = "Assets/Settings/NexusVolumeProfile.asset";
 
         [MenuItem("Nexus/Create Level 1 Scene")]
@@ -44,6 +46,55 @@ namespace Nexus.EditorTools
                 EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
             }
             LinkLevel2ToLevel3();
+        }
+
+        /// <summary>Watch the game play itself (Play mode): the Autopilot takes over Pac-Man until the end of the level.</summary>
+        [MenuItem("Nexus/Start Autopilot (watch gameplay)")]
+        public static void StartAutopilot()
+        {
+            if (!Application.isPlaying) { Debug.LogWarning("Nexus: press Play first, then start the Autopilot."); return; }
+            if (Object.FindFirstObjectByType<Autopilot>() == null) new GameObject("Autopilot").AddComponent<Autopilot>();
+        }
+
+        [MenuItem("Nexus/Create Level 4 Scene (Data Core, final)")]
+        public static void CreateLevel4()
+        {
+            CreateLevel(Level4Layout, Level4Scene, "Data Core", 4, LevelTheme.DataCore, "");
+            var lb = Object.FindFirstObjectByType<LevelBuilder>();
+            if (lb != null)
+            {
+                lb.realisticLook = true;
+                // v2 (11 Dec): the reactor hall + 4 sector maps
+                lb.layout = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Levels/Level4_Hub.txt");
+                lb.dataCoreRooms = new[]
+                {
+                    AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Levels/Level4_Room1.txt"),
+                    AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Levels/Level4_Room2.txt"),
+                    AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Levels/Level4_Room3.txt"),
+                    AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Levels/Level4_Room4.txt"),
+                };
+                EditorUtility.SetDirty(lb);
+                EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
+            }
+            LinkLevel3ToLevel4();
+        }
+
+        /// <summary>Sets Level 3's next scene to Level 4 (without rebuilding Level 3) and updates the Build Settings.</summary>
+        [MenuItem("Nexus/Link Level 3 -> Level 4")]
+        public static void LinkLevel3ToLevel4()
+        {
+            var current = EditorSceneManager.GetActiveScene().path;
+            var scene = EditorSceneManager.OpenScene(Level3Scene, OpenSceneMode.Single);
+            var lb = Object.FindFirstObjectByType<LevelBuilder>();
+            if (lb != null)
+            {
+                lb.nextScenePath = Level4Scene;
+                EditorUtility.SetDirty(lb);
+                EditorSceneManager.SaveScene(scene);
+            }
+            UpdateBuildSettings();
+            if (!string.IsNullOrEmpty(current) && current != Level3Scene) EditorSceneManager.OpenScene(current, OpenSceneMode.Single);
+            Debug.Log("Nexus: Level 3 now continues to Level 4 (Data Core). Build Settings updated.");
         }
 
         /// <summary>Sets Level 2's next scene to Level 3 (without rebuilding Level 2) and updates the Build Settings.</summary>
@@ -72,6 +123,7 @@ namespace Nexus.EditorTools
                 new EditorBuildSettingsScene(Level2Scene, true)
             };
             if (System.IO.File.Exists(Level3Scene)) list.Add(new EditorBuildSettingsScene(Level3Scene, true));
+            if (System.IO.File.Exists(Level4Scene)) list.Add(new EditorBuildSettingsScene(Level4Scene, true));
             EditorBuildSettings.scenes = list.ToArray();
         }
 
