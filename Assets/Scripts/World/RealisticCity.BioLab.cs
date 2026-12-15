@@ -15,7 +15,7 @@ namespace Nexus
     public static partial class RealisticCity
     {
         static Material bioMoss, bioOoze, bioVatGlass, bioLiquid, bioLeaf, bioLeafDark, bioLeafLight, bioStem,
-            bioSpore, bioRust, bioPane, bioFrame, bioScreen, bioFloor;
+            bioSpore, bioRust, bioPane, bioFrame, bioScreen, bioFloor, bioPuddle;
 
         static readonly Color BioGreen = Hex("#7DFF4A");
 
@@ -38,6 +38,7 @@ namespace Nexus
             bioPane = Visuals.Glass(Hex("#7ACC6A"), 0.3f, Hex("#0A2A0E"));
             bioFrame = Plain("BioFrame", Hex("#2C3430"), 0.7f, 0.45f);
             bioScreen = Plain("BioScreen", Hex("#0A2A12"), 0f, 0.9f, Hex("#5AFF6A") * 1.4f);
+            bioPuddle = Plain("BioPuddle", Hex("#2E5A1E"), 0f, 0.95f, Hex("#3A9A22") * 0.55f);   // small leak puddles on the floor
         }
 
         /// <summary>Overgrown moss/hedge: dark and light greens, a few glowing spore dots (emission).</summary>
@@ -47,7 +48,7 @@ namespace Nexus
             var c = new PixelCanvas(T, T);
             c.hasEmission = true;
             var dark = Hex("#0F2A12");
-            var light = Hex("#4E8C34");
+            var light = Hex("#5E9A3E");
             for (int y = 0; y < T; y++)
                 for (int x = 0; x < T; x++)
                 {
@@ -79,13 +80,43 @@ namespace Nexus
                     float u = (float)x / T, v = (float)y / T;
                     float f = Fbm(u, v, 4, 4, seed);
                     float vein = Mathf.Clamp01(1f - Mathf.Abs(f - 0.5f) * 60f);   // thin lines only
-                    float pool = Smooth01(0.66f, 0.76f, Fbm(u, v, 2, 3, seed + 3));   // few, separate puddles
+                    float pool = Smooth01(0.72f, 0.8f, Fbm(u, v, 6, 3, seed + 3)) * 0.7f;   // small, separate puddles (big ones looked like triangles)
                     float glow = Mathf.Clamp01(Mathf.Max(vein * 0.35f, pool));
-                    var grime = Color.Lerp(Hex("#050706"), Hex("#121812"), Hash(x, y, seed) * 0.4f + f * 0.6f);
+                    var grime = Color.Lerp(Hex("#1A2219"), Hex("#36422F"), Hash(x, y, seed) * 0.4f + f * 0.6f);   // 16 Dec: mossy grime, not black
                     c.Set(x, y, Color.Lerp(grime, Hex("#2A7A1A"), glow * 0.45f), 1f - glow, 0.2f, 0.35f + glow * 0.55f);
                     c.emi[y * T + x] = Color.Lerp(Color.black, Color.Lerp(Hex("#2AA81A"), Hex("#9AFF5A"), glow * glow), glow);
                 }
-            return c.Build(2f, 0.9f);   // dim: the deck must stay readable above it
+            return c.Build(2f, 0.7f);   // dim: the deck must stay readable above it
+        }
+
+        // ------------------------------------------------------------------ floor details (16 Dec, user: "weeds or leaks on the floors")
+
+        /// <summary>
+        /// Moss creeping out from the walls onto the floor (a few weeds in it) and small glowing leak puddles.
+        /// blocked(q) = there is a wall/edge on that side; half = half the walkable width of the cell.
+        /// </summary>
+        static void BioFloorDecor(PP pp, Vector3 p, Vector2Int c, System.Func<Vector2Int, bool> blocked, float half,
+                                  System.Random rng, float mossP, float puddleP)
+        {
+            foreach (var d in Dirs)
+            {
+                if (!blocked(c + d) || rng.NextDouble() > mossP) continue;
+                var w = new Vector3(d.x, 0, -d.y);
+                var along = new Vector3(Mathf.Abs(w.z), 0, Mathf.Abs(w.x));
+                float len = Range(rng, 0.3f, 2f * half);
+                float off = Range(rng, -half + len * 0.5f, half - len * 0.5f);
+                float depth = Range(rng, 0.07f, 0.17f);
+                pp[bioMoss].Box(p + w * (half - depth * 0.5f) + along * off + Vector3.up * 0.006f, along * len + Abs(w) * depth + Vector3.up * 0.012f);
+                if (rng.NextDouble() < 0.5)
+                    BioWeed(pp, p + w * (half - 0.06f) + along * (off + Range(rng, -len * 0.4f, len * 0.4f)), rng, Range(rng, 0.45f, 0.85f));
+            }
+            if (rng.NextDouble() < puddleP)
+            {
+                var q = p + new Vector3(Range(rng, -half * 0.4f, half * 0.4f), 0.004f, Range(rng, -half * 0.4f, half * 0.4f));
+                int n = 2 + rng.Next(2);
+                for (int i = 0; i < n; i++)
+                    pp[bioPuddle].Cyl(q + new Vector3(Range(rng, -0.14f, 0.14f), i * 0.0015f, Range(rng, -0.14f, 0.14f)), Range(rng, 0.08f, 0.22f), 0.004f, 14);
+            }
         }
 
         // ------------------------------------------------------------------ props

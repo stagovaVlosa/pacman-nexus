@@ -43,7 +43,7 @@ namespace Nexus
             dcRackTex = MakeDcRack(405);
             dcHallRack = Pbr("DcHallRack", dcRackTex, Color.white);
             dcRackTop = Plain("DcRackTop", Hex("#17191E"), 0.5f, 0.35f);
-            dcEdge = Plain("DcEdgeGlow", Hex("#8CFF5A"), 0f, 0.5f, Hex("#5AFF2A") * 2.2f);
+            dcEdge = Plain("DcEdgeGlow", Hex("#A6E070"), 0f, 0.5f, Hex("#6ACC3A") * 1.6f);
             dcRail = Plain("DcRail", Hex("#B8952A"), 0.55f, 0.5f);
             dcSteel = Plain("DcSteel", Hex("#2A2E36"), 0.75f, 0.45f);
             dcSteelLight = Plain("DcSteelLight", Hex("#565C66"), 0.7f, 0.5f);
@@ -68,7 +68,7 @@ namespace Nexus
                     float u = (float)x / T, v = (float)y / T;
                     bool bar = x % P < B || y % P < B;
                     float n = Fbm(u, v, 4, 3, seed) * 0.5f + Hash(x, y, seed) * 0.2f;
-                    if (bar) c.Set(x, y, Color.Lerp(Hex("#3E4249"), Hex("#6A6E75"), n), 1f, 0.75f, 0.45f + n * 0.2f);
+                    if (bar) c.Set(x, y, Color.Lerp(Hex("#323832"), Hex("#4A524A"), n), 1f, 0.6f, 0.3f + n * 0.15f);
                     else c.Set(x, y, Color.Lerp(Hex("#060A07"), Hex("#10200E"), Fbm(u, v, 2, 2, seed + 5)), 0f, 0f, 0.1f);
                 }
             return c.Build(5f);
@@ -277,17 +277,17 @@ namespace Nexus
             // 15 Dec: all four sectors are one BIO-LAB (user: same concept everywhere): grey metal floor, overgrown
             // moss walls, toxic-green guide lines, bio-vats. Only small differences in light from room to room.
             // 1 GREENHOUSE
-            new DcTheme { accent = Hex("#7DFF4A"), floor = Hex("#7A7C70"), light = Hex("#FFF2DC"), fog = Hex("#07100A"),
-                          sky = Hex("#9AA890"), eq = Hex("#5A6A4E"), ground = Hex("#2A3A1E"), exposure = 0.4f },
+            new DcTheme { accent = Hex("#8CD860"), floor = Hex("#4C544A"), light = Hex("#F6F4DC"), fog = Hex("#0C160F"),
+                          sky = Hex("#94AC8C"), eq = Hex("#58704E"), ground = Hex("#2C4024"), exposure = 0.3f },
             // 2 BIO-VAT LAB
-            new DcTheme { accent = Hex("#7DFF4A"), floor = Hex("#76786E"), light = Hex("#FFF0D8"), fog = Hex("#06100A"),
-                          sky = Hex("#96A68E"), eq = Hex("#56664C"), ground = Hex("#26381E"), exposure = 0.38f },
+            new DcTheme { accent = Hex("#8CD860"), floor = Hex("#4A5249"), light = Hex("#F4F2DA"), fog = Hex("#0C160F"),
+                          sky = Hex("#92AA8A"), eq = Hex("#566E4C"), ground = Hex("#2A3E22"), exposure = 0.28f },
             // 3 FILTER STATION (pools of leaked sludge)
-            new DcTheme { accent = Hex("#9AFF3A"), floor = Hex("#7C7A6C"), light = Hex("#FFEED0"), fog = Hex("#0A1007"),
-                          sky = Hex("#A0A88A"), eq = Hex("#5E664A"), ground = Hex("#2E361A"), exposure = 0.38f },
+            new DcTheme { accent = Hex("#9AD860"), floor = Hex("#4E5448"), light = Hex("#F6F0D4"), fog = Hex("#0D150E"),
+                          sky = Hex("#98AA88"), eq = Hex("#5A6C4A"), ground = Hex("#2E3C20"), exposure = 0.28f },
             // 4 CONTAINMENT (the source of the leak)
-            new DcTheme { accent = Hex("#B8FF3A"), floor = Hex("#727468"), light = Hex("#F6F0D0"), fog = Hex("#080E06"),
-                          sky = Hex("#90A084"), eq = Hex("#4E5E40"), ground = Hex("#24361A"), exposure = 0.3f },
+            new DcTheme { accent = Hex("#A8D860"), floor = Hex("#484E44"), light = Hex("#F2EED2"), fog = Hex("#0B130C"),
+                          sky = Hex("#8CA284"), eq = Hex("#526848"), ground = Hex("#283A1E"), exposure = 0.24f },
         };
 
         static int dcRoomNow = -1;
@@ -305,8 +305,8 @@ namespace Nexus
                     bool seam = x < 2 || y < 2;
                     float n = Fbm(u, v, 4, 3, seed) * 0.12f + Hash(x, y, seed) * 0.05f;
                     var col = Color.Lerp(Hex("#D4D8DE"), Hex("#AEB3BA"), n * 3f);
-                    if (seam) c.Set(x, y, col * 0.45f, 0f, 0.2f, 0.3f);
-                    else c.Set(x, y, col, 0.6f, 0.15f, 0.62f - n);
+                    if (seam) c.Set(x, y, col * 0.8f, 0f, 0.2f, 0.25f);          // 16 Dec: faint seams, matte (less eye-catching)
+                    else c.Set(x, y, col, 0.6f, 0.15f, 0.32f - n * 0.5f);
                 }
             return c.Build(2f);
         }
@@ -827,6 +827,7 @@ namespace Nexus
                         }
                         pp[dcHazard].Box(p - Vector3.up * (DcPitDepth - 0.4f), new Vector3(0.18f, 0.5f, 0.18f));
                     }
+                    BioFloorDecor(pp, p, c, q => !Deck(q), CW * 0.5f, rng, 0.22f, 0.12f);
                     // a lamp at some crossings
                     int open = 0; foreach (var d in Dirs) if (Deck(c + d)) open++;
                     if (open >= 3 || rng.NextDouble() < 0.08) hubLights.Add(c);
@@ -854,6 +855,14 @@ namespace Nexus
                     var a = PW(level, gx, level.Height + band + 4, yy); var b = PW(level, gx, -band - 4, yy);
                     pp[mat].Cyl(a, r, b.z - a.z, 10, false, Quaternion.Euler(90f, 0, 0));
                 }
+            }
+            // leak puddles on the bottom of the pit (round, irregular: a few overlapping discs each)
+            for (int i = 0; i < 34; i++)
+            {
+                var q = PW(level, Range(prng, -2f, level.Width + 1f), Range(prng, -2f, level.Height + 1f), -DcPitDepth + 0.01f);
+                int n = 2 + prng.Next(3);
+                for (int k = 0; k < n; k++)
+                    pp[bioPuddle].Cyl(q + new Vector3(Range(prng, -0.5f, 0.5f), k * 0.002f, Range(prng, -0.5f, 0.5f)), Range(prng, 0.25f, 0.8f), 0.005f, 18);
             }
             // machinery blocks in the pit
             for (int i = 0; i < 14; i++)
@@ -892,10 +901,10 @@ namespace Nexus
             pp.Finish(city, "DataCoreFloor", false);
 
             // light: toxic glow from the leak in the pit, a few work lamps over the catwalks
-            for (int i = 0; i < 9; i++)
+            for (int i = 0; i < 15; i++)
             {
-                var p = i < 5 ? PW(level, 4f + i * 9f, 20f, -2.6f) : PW(level, 22f, 3f + (i - 5) * 11f, -2.6f);
-                AddLight(p, Hex("#4ACC2A"), 6f, 0.6f, true);
+                var p = i < 5 ? PW(level, 4f + i * 9f, 20f, -2.6f) : i < 9 ? PW(level, 22f, 3f + (i - 5) * 11f, -2.6f) : PW(level, 6f + (i - 9) * 6f, 6f + (i % 2) * 18f, -2.6f);
+                AddLight(p, Hex("#8ACC5A"), 10f, 2.2f, true);
             }
             int lamps = 0;
             foreach (var c in hubLights)
@@ -904,7 +913,7 @@ namespace Nexus
                 AddLight(level.CellToWorld(c) + Vector3.up * 2.2f, Hex("#FFD9A0"), 5f, 2.2f, true);   // warm work lamps against the green
                 lamps++;
             }
-            DcSteam(level, city);
+            // DcSteam(level, city);   // 16 Dec: the particles showed as green triangles - off
         }
 
         /// <summary>Steam rising out of the pit in a few places (cheap particle systems).</summary>
@@ -1030,26 +1039,26 @@ namespace Nexus
             if (dcRoomNow >= 0) { ApplyDcRoomAtmosphere(DcThemes[Mathf.Clamp(dcRoomNow, 0, DcThemes.Length - 1)]); return; }
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogColor = Hex("#050C07");
-            RenderSettings.fogDensity = 0.014f;
+            RenderSettings.fogColor = Hex("#0E1A11");
+            RenderSettings.fogDensity = 0.012f;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = Hex("#7A8A80");
-            RenderSettings.ambientEquatorColor = Hex("#3E5A44");
-            RenderSettings.ambientGroundColor = Hex("#1E3E18");   // the glow of the leak from below
+            RenderSettings.ambientSkyColor = Hex("#A2B696");
+            RenderSettings.ambientEquatorColor = Hex("#5A7652");
+            RenderSettings.ambientGroundColor = Hex("#34522A");   // the glow of the leak from below
 
             Light key = null;
             foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
                 if (l.type == LightType.Directional) { key = l; break; }
             if (key == null) key = new GameObject("Moon").AddComponent<Light>();
             key.type = LightType.Directional;
-            key.color = Hex("#FFF2DA");
-            key.intensity = 1.25f;
+            key.color = Hex("#F2F4DC");
+            key.intensity = 1.55f;
             key.shadows = LightShadows.Soft;
             key.shadowStrength = 0.7f;
             key.transform.rotation = Quaternion.Euler(58f, -28f, 0f);
             RenderSettings.sun = key;
             var cam = Camera.main;
-            if (cam != null) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Hex("#050C07"); }
+            if (cam != null) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Hex("#0E1A11"); }
 
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
             var bloom = profile.Add<Bloom>(true);
@@ -1057,12 +1066,12 @@ namespace Nexus
             bloom.threshold.value = 1.0f;
             bloom.scatter.value = 0.7f;
             var color = profile.Add<ColorAdjustments>(true);
-            color.postExposure.value = 0.8f;
-            color.contrast.value = 14f;
-            color.saturation.value = 10f;
+            color.postExposure.value = 1.05f;
+            color.contrast.value = 10f;
+            color.saturation.value = -4f;   // mossy, not neon
             var split = profile.Add<SplitToning>(true);
-            split.shadows.value = Hex("#123A2A");
-            split.highlights.value = Hex("#C8FF7A");
+            split.shadows.value = Hex("#1A3A2C");
+            split.highlights.value = Hex("#D6EBA0");
             split.balance.value = -8f;
             var vignette = profile.Add<Vignette>(true);
             vignette.color.value = Color.black;
@@ -1084,7 +1093,7 @@ namespace Nexus
             var floor = Pbr("DcEpoxy" + room, dcEpoxyTex, th.floor);
             var outer = Pbr("DcEpoxyOuter" + room, dcEpoxyTex, th.floor * 0.35f);
             floor.SetColor("_BaseColor", th.floor * Hex("#FFF4E0"));   // warmer metal
-            var accent = Plain("DcLine" + room, th.accent, 0f, 0.5f, th.accent * 1.4f);
+            var accent = Plain("DcLine" + room, th.accent, 0f, 0.5f, th.accent * 0.7f);   // 16 Dec: quieter guide lines
             var pp = new PP();
             pp[floor].tile = 1f;
             pp[outer].tile = 1f;
@@ -1104,8 +1113,9 @@ namespace Nexus
                         if (level.InBounds(nb) && level.IsWalkable(nb)) continue;
                         var w = new Vector3(d.x, 0, -d.y);
                         var along = new Vector3(Mathf.Abs(w.z), 0, Mathf.Abs(w.x));
-                        pp[accent].Box(p + w * 0.4f + Vector3.up * 0.006f, along + Abs(w) * 0.03f + Vector3.up * 0.004f);
+                        pp[accent].Box(p + w * 0.4f + Vector3.up * 0.006f, along + Abs(w) * 0.02f + Vector3.up * 0.004f);
                     }
+                    BioFloorDecor(pp, p, c, q => !level.InBounds(q) || !level.IsWalkable(q), 0.5f, Rng(c, 671 + room), 0.3f, 0.1f);
                 }
             // floor around the room (outside the walls)
             float pad = band + 12;
@@ -1192,8 +1202,12 @@ namespace Nexus
             bloom.scatter.value = 0.65f;
             var color = profile.Add<ColorAdjustments>(true);
             color.postExposure.value = th.exposure;
-            color.contrast.value = 12f;
-            color.saturation.value = 6f;
+            color.contrast.value = 10f;
+            color.saturation.value = -4f;
+            var split = profile.Add<SplitToning>(true);   // the moss-green look of the reference
+            split.shadows.value = Hex("#1A3A2C");
+            split.highlights.value = Hex("#D6EBA0");
+            split.balance.value = -10f;
             var vignette = profile.Add<Vignette>(true);
             vignette.color.value = Color.black;
             vignette.intensity.value = 0.28f;
