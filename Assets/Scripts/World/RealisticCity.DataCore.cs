@@ -33,16 +33,17 @@ namespace Nexus
         static void EnsureDataCoreMaterials()
         {
             EnsureMaterials();
+            EnsureBioMaterials();
             if (dcGrate != null) return;
             dcGrate = Pbr("DcGrate", MakeDcGrate(401), Color.white);
             dcPlate = Pbr("DcPlate", MakeDcPlate(402), Color.white);
             dcBulk = Pbr("DcBulkhead", MakeDcBulkhead(403), Color.white);
             dcHazard = Pbr("DcHazard", MakeDcHazard(), Color.white);
-            dcPit = Pbr("DcHeatPit", MakeDcPit(404), Color.white);
+            dcPit = Pbr("DcToxicPit", MakeBioOoze(404), Color.white);   // 15 Dec Bio-Lab: the leak, no more lava
             dcRackTex = MakeDcRack(405);
             dcHallRack = Pbr("DcHallRack", dcRackTex, Color.white);
             dcRackTop = Plain("DcRackTop", Hex("#17191E"), 0.5f, 0.35f);
-            dcEdge = Plain("DcEdgeGlow", Hex("#FF7A2A"), 0f, 0.5f, Hex("#FF6A1A") * 2.6f);
+            dcEdge = Plain("DcEdgeGlow", Hex("#8CFF5A"), 0f, 0.5f, Hex("#5AFF2A") * 2.2f);
             dcRail = Plain("DcRail", Hex("#B8952A"), 0.55f, 0.5f);
             dcSteel = Plain("DcSteel", Hex("#2A2E36"), 0.75f, 0.45f);
             dcSteelLight = Plain("DcSteelLight", Hex("#565C66"), 0.7f, 0.5f);
@@ -68,7 +69,7 @@ namespace Nexus
                     bool bar = x % P < B || y % P < B;
                     float n = Fbm(u, v, 4, 3, seed) * 0.5f + Hash(x, y, seed) * 0.2f;
                     if (bar) c.Set(x, y, Color.Lerp(Hex("#3E4249"), Hex("#6A6E75"), n), 1f, 0.75f, 0.45f + n * 0.2f);
-                    else c.Set(x, y, Color.Lerp(Hex("#0C0806"), Hex("#2A1206"), Fbm(u, v, 2, 2, seed + 5)), 0f, 0f, 0.1f);
+                    else c.Set(x, y, Color.Lerp(Hex("#060A07"), Hex("#10200E"), Fbm(u, v, 2, 2, seed + 5)), 0f, 0f, 0.1f);
                 }
             return c.Build(5f);
         }
@@ -273,18 +274,20 @@ namespace Nexus
 
         static readonly DcTheme[] DcThemes =
         {
-            // 1 SERVER HALL: cool white light, light-grey floor, cyan aisle lines, racks with bright LEDs
-            new DcTheme { accent = Hex("#3AD8FF"), floor = Hex("#B4BCC8"), light = Hex("#E2EEFF"), fog = Hex("#101824"),
-                          sky = Hex("#A4B4D4"), eq = Hex("#606C84"), ground = Hex("#2C323E"), exposure = 0.65f },
-            // 2 COOLING PLANT: icy blue-white, white coolant tanks
-            new DcTheme { accent = Hex("#7FF0FF"), floor = Hex("#A8C4D0"), light = Hex("#DCF6FF"), fog = Hex("#0C1C26"),
-                          sky = Hex("#A0CCE0"), eq = Hex("#5C8090"), ground = Hex("#284050"), exposure = 0.4f },
-            // 3 POWER GRID: warm light, concrete, amber lines, transformers, lava pits
-            new DcTheme { accent = Hex("#FFB43A"), floor = Hex("#A49C90"), light = Hex("#FFE6C4"), fog = Hex("#1C140E"),
-                          sky = Hex("#B8A898"), eq = Hex("#70604E"), ground = Hex("#5A2C14"), exposure = 0.6f },
-            // 4 CORE VAULT: violet, dark glossy floor with bright violet lines, crystal pillars
-            new DcTheme { accent = Hex("#C07BFF"), floor = Hex("#5A546C"), light = Hex("#EADFFF"), fog = Hex("#150F24"),
-                          sky = Hex("#ACA0D0"), eq = Hex("#605680"), ground = Hex("#2C2440"), exposure = 0.35f },
+            // 15 Dec: all four sectors are one BIO-LAB (user: same concept everywhere): grey metal floor, overgrown
+            // moss walls, toxic-green guide lines, bio-vats. Only small differences in light from room to room.
+            // 1 GREENHOUSE
+            new DcTheme { accent = Hex("#7DFF4A"), floor = Hex("#7A7C70"), light = Hex("#FFF2DC"), fog = Hex("#07100A"),
+                          sky = Hex("#9AA890"), eq = Hex("#5A6A4E"), ground = Hex("#2A3A1E"), exposure = 0.4f },
+            // 2 BIO-VAT LAB
+            new DcTheme { accent = Hex("#7DFF4A"), floor = Hex("#76786E"), light = Hex("#FFF0D8"), fog = Hex("#06100A"),
+                          sky = Hex("#96A68E"), eq = Hex("#56664C"), ground = Hex("#26381E"), exposure = 0.38f },
+            // 3 FILTER STATION (pools of leaked sludge)
+            new DcTheme { accent = Hex("#9AFF3A"), floor = Hex("#7C7A6C"), light = Hex("#FFEED0"), fog = Hex("#0A1007"),
+                          sky = Hex("#A0A88A"), eq = Hex("#5E664A"), ground = Hex("#2E361A"), exposure = 0.38f },
+            // 4 CONTAINMENT (the source of the leak)
+            new DcTheme { accent = Hex("#B8FF3A"), floor = Hex("#727468"), light = Hex("#F6F0D0"), fog = Hex("#080E06"),
+                          sky = Hex("#90A084"), eq = Hex("#4E5E40"), ground = Hex("#24361A"), exposure = 0.3f },
         };
 
         static int dcRoomNow = -1;
@@ -363,8 +366,12 @@ namespace Nexus
                         var along = new Vector3(Mathf.Abs(w.z), 0, Mathf.Abs(w.x));
                         pp[dcEdge].Box(p + w * 0.49f + Vector3.up * (PH - 0.02f), along + Abs(w) * 0.03f + Vector3.up * 0.03f);
                         pp[dcHazard].Box(p + w * 0.501f + Vector3.up * (PH - 0.12f), along + Abs(w) * 0.005f + Vector3.up * 0.14f);
+                        if (level.PitCells.Contains(c + d) && rng.NextDouble() < 0.3)
+                            BioVine(pp, p + w * 0.52f + along * Range(rng, -0.35f, 0.35f) + Vector3.up * PH, Range(rng, 0.8f, 3f), rng);
                     }
-                    if (inner == 4 || (inner == 3 && rng.NextDouble() < 0.6))
+                    if (inner == 4 && rng.NextDouble() < 0.45)
+                        BioVat(pp, p + Vector3.up * PH, 0.36f, 0.95f, rng);
+                    else if (inner == 4 || (inner == 3 && rng.NextDouble() < 0.6))
                     {
                         float h = Range(rng, 1.0f, 1.25f);
                         pp[dcHallRack].Box(p + Vector3.up * (PH + h * 0.5f), new Vector3(0.88f, h, 0.88f));
@@ -376,6 +383,7 @@ namespace Nexus
                         pp[dcTank].Box(p + Vector3.up * (PH + 0.2f), new Vector3(0.6f, 0.4f, 0.5f));   // crates and boxes
                         pp[dcEdge].Box(p + Vector3.up * (PH + 0.41f), new Vector3(0.4f, 0.02f, 0.06f));
                     }
+                    else if (rng.NextDouble() < 0.5) BioWeed(pp, p + new Vector3(Range(rng, -0.3f, 0.3f), PH, Range(rng, -0.3f, 0.3f)), rng, 1.3f);
                 }
             pp.Finish(root, "HallPlatforms", true);
 
@@ -395,8 +403,8 @@ namespace Nexus
             rack.SetColor("_EmissionColor", Color.white * 2.4f);
             var tank = Plain("DcTankSteel", Hex("#7E8C98"), 0.7f, 0.55f);
             var frost = Plain("DcFrost", Hex("#B8D4E4"), 0f, 0.4f);
-            var lava = Pbr("DcLavaRoom", MakeDcPit(408), Color.white);
-            lava.SetColor("_EmissionColor", Color.white * 1.7f);
+            var lava = Pbr("BioPoolRoom", MakeBioOoze(408), Color.white);   // pools of leaked sludge (was lava)
+            lava.SetColor("_EmissionColor", Color.white * 1.3f);
             pp[lava].tile = 4f;   // big cracks, readable from the game camera
             var trafo = Plain("DcTrafo", Hex("#4A5248"), 0.5f, 0.4f);
             var insul = Plain("DcInsulator", Hex("#6A4A36"), 0f, 0.7f);
@@ -444,12 +452,39 @@ namespace Nexus
                     }
                     if (Border(c))
                     {
-                        float h = y == H - 1 ? 0.45f : 1.4f;    // the camera-side wall stays low
-                        pp[dcBulk].Box(p + Vector3.up * h * 0.5f, new Vector3(1f, h, 1f));
-                        pp[dcRackTop].Box(p + Vector3.up * (h + 0.01f), new Vector3(1.001f, 0.02f, 1.001f));
-                        pp[accent].Box(p + Vector3.up * (h + 0.025f), x == 0 || x == W - 1 ? new Vector3(0.1f, 0.02f, 1f) : new Vector3(1f, 0.02f, 0.1f));
+                        BioWallCell(pp, level, c, rng, y == H - 1 ? 0.45f : 1.15f);    // the camera-side wall stays low
                         continue;
                     }
+                    // 15 Dec BIO-LAB: every sector = overgrown moss walls; the middle of a block holds a bio-vat,
+                    // a big plant or rusty tanks (the mix changes per sector, the look stays the same)
+                    {
+                        bool centre = Interior(c);
+                        double roll = rng.NextDouble();
+                        if (centre)
+                        {
+                            float vatP = room == 0 ? 0.35f : room == 1 ? 0.85f : room == 2 ? 0.3f : 0.65f;
+                            float tankP = room == 2 ? 0.45f : 0.1f;
+                            if (roll < vatP)
+                            {
+                                pp[dcSteel].Box(p + Vector3.up * 0.06f, new Vector3(1f, 0.12f, 1f));
+                                BioVat(pp, p + Vector3.up * 0.12f, 0.38f, Range(rng, 0.95f, 1.2f), rng, room == 3 && rng.NextDouble() < 0.35);
+                                continue;
+                            }
+                            if (roll < vatP + tankP)
+                            {
+                                pp[dcSteel].Box(p + Vector3.up * 0.06f, new Vector3(1f, 0.12f, 1f));
+                                BioTanks(pp, p + Vector3.up * 0.12f, rng);
+                                continue;
+                            }
+                            BioWallCell(pp, level, c, rng, 0.85f);
+                            for (int i = 0; i < 4; i++)   // a big bushy plant growing out of the planter
+                                pp[i % 2 == 0 ? bioLeaf : bioLeafLight].Sphere(p + new Vector3(Range(rng, -0.25f, 0.25f), 0.95f + i * 0.12f, Range(rng, -0.25f, 0.25f)), Range(rng, 0.22f, 0.34f), 0, false, 0.7f);
+                            continue;
+                        }
+                        BioWallCell(pp, level, c, rng, 0.85f);
+                        continue;
+                    }
+#pragma warning disable CS0162
                     switch (room)
                     {
                         case 0:   // server racks with bright LED fronts, a glowing line along the top on the aisle side
@@ -531,6 +566,7 @@ namespace Nexus
                         }
                     }
                 }
+#pragma warning restore CS0162
             pp.Finish(root, "RoomWalls", true);
 
             // the portal back to the hall, on 'G'
@@ -656,6 +692,21 @@ namespace Nexus
                 st[dcPipe].Cyl(d * 1.7f + Vector3.up * -DcPitDepth, 0.16f, DcPitDepth + 0.22f, 10);              // coolant pipes from below
                 st[dcCopper].Cyl(d * 1.7f + Vector3.up * 0.22f, 0.13f, 0.18f, 10);
             }
+            var vr = new System.Random(633);
+            for (int i = 0; i < 14; i++)
+            {
+                float a = i * Mathf.PI * 2f / 14f + Range(vr, -0.1f, 0.1f);
+                var d = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
+                if (i % 2 == 0) BioVine(st, d * (R - 0.02f) + Vector3.up * 0.2f, Range(vr, 1f, 3.5f), vr);
+                else BioWeed(st, d * (R - 0.25f) + Vector3.up * 0.38f, vr, 1.1f);
+            }
+            for (int i = 0; i < 3; i++)   // big leaking coolant pipes from the reactor down into the pit (reference image)
+            {
+                float a = 0.6f + i * 2.1f;
+                var d = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
+                st[dcPipe].Beam(d * (R * 0.6f) + Vector3.up * -0.3f, d * (R + 2.2f) + Vector3.up * (-DcPitDepth + 0.3f), 0.32f);
+                st[bioLiquid].Beam(d * (R * 0.6f + 0.6f) + Vector3.up * -0.95f, d * (R * 0.6f + 0.62f) + Vector3.up * (-DcPitDepth + 0.1f), 0.05f);
+            }
             st[dcSteel].Cyl(Vector3.up * 3.5f, 0.75f, 0.35f, 24);                                 // top cap
             st[dcSteelLight].Cyl(Vector3.up * 3.85f, 0.38f, 1.0f, 16);                            // conduit stub (short: the camera passes above)
             st.Finish(root, "ReactorBody", true);
@@ -663,22 +714,22 @@ namespace Nexus
             var strip = new PB();
             strip.Cyl(Vector3.up * 0.23f, R * 0.81f, 0.03f, 48, false);
             strip.Cyl(Vector3.up * 0.86f, 1.06f, 0.03f, 32, false);
-            var stripMat = Plain("DcReactorStrip", Hex("#FF4030"), 0f, 0.5f, Hex("#FF2A20") * 2.2f);
+            var stripMat = Plain("DcReactorStrip", Hex("#8CFF4A"), 0f, 0.5f, Hex("#5AFF2A") * 2.2f);
             DcObject("ReactorStrip", root, strip, stripMat);
 
             // glass sphere with the glowing core
             var glassMat = Visuals.Glass(Hex("#9FD8FF"), 0.16f, Hex("#103040"));
             var glass = Visuals.Shape(PrimitiveType.Sphere, "Glass", root, Vector3.up * 2.2f, Vector3.one * 2.6f, glassMat);
             glass.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
-            var coreMat = Visuals.Glow(Hex("#FF3A2A"), 1.6f, 0f);
+            var coreMat = Visuals.Glow(Hex("#7DFF3A"), 1.6f, 0f);
             var core = Visuals.Shape(PrimitiveType.Sphere, "Core", root, Vector3.up * 2.2f, Vector3.one * 1.0f, coreMat);
-            var haloMat = Visuals.Glow(Hex("#FF3A2A"), 1.2f, 2f);
+            var haloMat = Visuals.Glow(Hex("#7DFF3A"), 1.2f, 2f);
             Visuals.Shape(PrimitiveType.Sphere, "Halo", core.transform, Vector3.zero, Vector3.one * 2.1f, haloMat);
             foreach (var rr in core.GetComponentsInChildren<Renderer>()) rr.shadowCastingMode = ShadowCastingMode.Off;
 
             // three cage rings that turn (fast once the reactor is started)
             var rings = new Transform[3];
-            var ringGlow = Visuals.Glow(Hex("#FF3A2A"), 2f, 0f, null, true);
+            var ringGlow = Visuals.Glow(Hex("#7DFF3A"), 2f, 0f, null, true);
             for (int i = 0; i < 3; i++)
             {
                 var t = new GameObject("CageRing" + i).transform;
@@ -703,7 +754,7 @@ namespace Nexus
             var light = new GameObject("ReactorLight").AddComponent<Light>();
             light.transform.SetParent(root, false);
             light.transform.localPosition = Vector3.up * 2.4f;
-            light.type = LightType.Point; light.range = 7f; light.intensity = 1.6f; light.color = Hex("#FF3A2A"); light.shadows = LightShadows.None;
+            light.type = LightType.Point; light.range = 7f; light.intensity = 1.6f; light.color = Hex("#7DFF3A"); light.shadows = LightShadows.None;
 
             DataCorePower.SetReactor(center, coreMat, haloMat, ringGlow, stripMat, beamMat, beam.transform, rings, light);
         }
@@ -718,7 +769,7 @@ namespace Nexus
             var pp = new PP();
             pp[dcGrate].tile = 1f;
             pp[dcPlate].tile = 1.2f;
-            pp[dcPit].tile = 7f;
+            pp[dcPit].tile = 5f;
 
             // pit bottom
             float pad = band + 14;
@@ -761,13 +812,24 @@ namespace Nexus
                         pp[dcRail].Box(railP + Vector3.up * 0.18f, along * (CW + 0.02f) + Abs(w) * 0.02f + Vector3.up * 0.02f);
                         foreach (float s in new[] { -0.5f, 0.5f })
                             pp[dcRail].Box(railP + along * (CW * s) + Vector3.up * 0.17f, new Vector3(0.03f, 0.34f, 0.03f));
+                        if (rng.NextDouble() < 0.28) BioVine(pp, edgeP + w * 0.03f + along * Range(rng, -0.3f, 0.3f) - Vector3.up * 0.05f, Range(rng, 0.6f, 2.6f), rng);
+                        if (rng.NextDouble() < 0.16) BioWeed(pp, railP - w * 0.06f + along * Range(rng, -0.3f, 0.3f), rng, 0.8f);
                     }
-                    // support columns down into the pit
-                    if ((x + y * 3) % 9 == 0)
-                        pp[dcSteel].Box(p - Vector3.up * (DcPitDepth * 0.5f + 0.1f), new Vector3(0.11f, DcPitDepth, 0.11f));
+                    // support pylons down into the pit, with diagonal braces under the deck (reference image)
+                    if (x % 3 == 0 && y % 3 == 0)
+                    {
+                        pp[dcSteel].Box(p - Vector3.up * (DcPitDepth * 0.5f + 0.1f), new Vector3(0.16f, DcPitDepth, 0.16f));
+                        foreach (var d in Dirs)
+                        {
+                            if (!Deck(c + d)) continue;
+                            var w = new Vector3(d.x, 0, -d.y);
+                            pp[dcSteel].Beam(p - Vector3.up * 1.1f, p + w * 0.48f - Vector3.up * (DT + 0.16f), 0.06f);
+                        }
+                        pp[dcHazard].Box(p - Vector3.up * (DcPitDepth - 0.4f), new Vector3(0.18f, 0.5f, 0.18f));
+                    }
                     // a lamp at some crossings
                     int open = 0; foreach (var d in Dirs) if (Deck(c + d)) open++;
-                    if (open >= 3 && rng.NextDouble() < 0.5) hubLights.Add(c);
+                    if (open >= 3 || rng.NextDouble() < 0.08) hubLights.Add(c);
                 }
 
             // gate cells and the stubs inside the rooms get a plate floor already (room boxes); gate threshold built with the gate
@@ -802,19 +864,44 @@ namespace Nexus
                 pp[dcTank].Box(p + Vector3.up * s.y * 0.5f, s);
                 pp[dcEdge].Box(p + Vector3.up * (s.y + 0.02f), new Vector3(s.x * 0.8f, 0.03f, 0.06f));
             }
+            // thick power cables hanging between the catwalks (sagging, like the reference image)
+            var hubCells = new List<Vector2Int>();
+            for (int y = 0; y < level.Height; y++)
+                for (int x = 0; x < level.Width; x++)
+                    if (Hub(new Vector2Int(x, y))) hubCells.Add(new Vector2Int(x, y));
+            var crng = new System.Random(613);
+            for (int i = 0, made = 0; i < 300 && made < 26 && hubCells.Count > 1; i++)
+            {
+                var a = hubCells[crng.Next(hubCells.Count)];
+                var b = hubCells[crng.Next(hubCells.Count)];
+                float dist = Vector2Int.Distance(a, b);
+                if (dist < 3f || dist > 8f) continue;
+                var pa = level.CellToWorld(a) - Vector3.up * 0.3f;
+                var pb = level.CellToWorld(b) - Vector3.up * 0.3f;
+                float sag = dist * Range(crng, 0.15f, 0.3f);
+                var prev = pa;
+                for (int k = 1; k <= 10; k++)
+                {
+                    float t = k / 10f;
+                    var q = Vector3.Lerp(pa, pb, t) - Vector3.up * sag * 4f * t * (1f - t);
+                    pp[dcCable].Beam(prev, q, 0.05f);
+                    prev = q;
+                }
+                made++;
+            }
             pp.Finish(city, "DataCoreFloor", false);
 
-            // light: hot glow from the pit, a few work lamps over the catwalks
+            // light: toxic glow from the leak in the pit, a few work lamps over the catwalks
             for (int i = 0; i < 9; i++)
             {
                 var p = i < 5 ? PW(level, 4f + i * 9f, 20f, -2.6f) : PW(level, 22f, 3f + (i - 5) * 11f, -2.6f);
-                AddLight(p, Hex("#FF6A1A"), 9f, 4.5f, true);
+                AddLight(p, Hex("#4ACC2A"), 6f, 0.6f, true);
             }
             int lamps = 0;
             foreach (var c in hubLights)
             {
-                if (lamps >= 8) break;
-                AddLight(level.CellToWorld(c) + Vector3.up * 2.2f, Hex("#FFE2C0"), 4.5f, 1.4f, true);
+                if (lamps >= 18) break;
+                AddLight(level.CellToWorld(c) + Vector3.up * 2.2f, Hex("#FFD9A0"), 5f, 2.2f, true);   // warm work lamps against the green
                 lamps++;
             }
             DcSteam(level, city);
@@ -829,7 +916,7 @@ namespace Nexus
             mat.SetTexture("_BaseMap", Visuals.GradientTexture(true));
             mat.mainTexture = Visuals.GradientTexture(true);
             mat.SetFloat("_Surface", 1f);
-            mat.SetColor("_BaseColor", new Color(1f, 0.85f, 0.75f, 0.16f));
+            mat.SetColor("_BaseColor", new Color(0.6f, 1f, 0.55f, 0.14f));
             Visuals.MakeTransparent(mat);
             var spots = new[] { new Vector2(6f, 18f), new Vector2(38f, 22f), new Vector2(20f, 5f), new Vector2(25f, 35f), new Vector2(12f, 26f), new Vector2(33f, 14f) };
             foreach (var s in spots)
@@ -842,7 +929,7 @@ namespace Nexus
                 var main = ps.main;
                 main.startLifetime = 3.2f; main.startSpeed = 1.1f; main.startSize = new ParticleSystem.MinMaxCurve(0.8f, 1.8f);
                 main.maxParticles = 40; main.simulationSpace = ParticleSystemSimulationSpace.World;
-                main.startColor = new Color(1f, 0.82f, 0.7f, 0.18f);
+                main.startColor = new Color(0.6f, 1f, 0.5f, 0.16f);
                 var em = ps.emission; em.rateOverTime = 9f;
                 var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 12f; sh.radius = 0.3f;
                 var col = ps.colorOverLifetime; col.enabled = true;
@@ -881,6 +968,8 @@ namespace Nexus
                         float h = 9f + Hash(x / 4, y / 4, 5) * 3f;
                         pp[dcBulk].Box(p + Vector3.up * (h - DcPitDepth) * 0.5f, new Vector3(1f, h + DcPitDepth, 1f));
                         if ((x + y) % 7 == 0) pp[dcWarn].Box(p + Vector3.up * 4.5f, new Vector3(0.9f, 0.08f, 0.9f));
+                        if (dist == WALL && y < level.Height && rng.NextDouble() < 0.3)
+                            BioVine(pp, p + Vector3.up * h * 0.7f + (level.CellToWorld(new Vector2Int(level.Width / 2, level.Height / 2)) - p).normalized * 0.52f, Range(rng, 2f, 5f), rng);
                         continue;
                     }
                     if (dist >= L1) continue;
@@ -903,6 +992,8 @@ namespace Nexus
                         pp[dcSteelLight].Cyl(p + Vector3.up * h, 0.6f, 0.15f, 20);
                         pp[dcEdge].Cyl(p + Vector3.up * (h * 0.7f), 0.76f, 0.04f, 20, false);
                     }
+                    else if (dist >= L0 + 1 && n > 0.55f && n < 0.7f) BioVat(pp, p, 0.4f, Range(rng, 1.1f, 1.5f), rng);
+                    else if (rng.NextDouble() < 0.18) BioWeed(pp, p + new Vector3(Range(rng, -0.3f, 0.3f), 0, Range(rng, -0.3f, 0.3f)), rng, 1.4f);
                 }
             // big cooling fans on the hall walls (north side, seen behind the level)
             for (int i = 0; i < 4; i++)
@@ -922,14 +1013,14 @@ namespace Nexus
             var rot = Quaternion.Euler(20f, 0, 0);
             var signs = new GameObject("HallSigns").transform;
             signs.SetParent(city, false);
-            ParkLabel(signs, "SECTOR 04 // DATA CORE", PW(level, 12f, -WALL + 0.45f, 6.5f), rot, Hex("#FF4050"), 0.12f);
-            ParkLabel(signs, "SYSTEM LOCKDOWN", PW(level, 12f, -WALL + 0.45f, 5.6f), rot, Hex("#FF4050"), 0.09f);
-            ParkLabel(signs, "SECTOR 04 // DATA CORE", PW(level, 33f, -WALL + 0.45f, 6.5f), rot, Hex("#FF4050"), 0.12f);
-            ParkLabel(signs, "SYSTEM LOCKDOWN", PW(level, 33f, -WALL + 0.45f, 5.6f), rot, Hex("#FF4050"), 0.09f);
+            ParkLabel(signs, "BIO-LAB // DATA CORE", PW(level, 12f, -WALL + 0.45f, 6.5f), rot, Hex("#C8FF3A"), 0.12f);
+            ParkLabel(signs, "CONTAINMENT BREACH", PW(level, 12f, -WALL + 0.45f, 5.6f), rot, Hex("#C8FF3A"), 0.09f);
+            ParkLabel(signs, "BIO-LAB // DATA CORE", PW(level, 33f, -WALL + 0.45f, 6.5f), rot, Hex("#C8FF3A"), 0.12f);
+            ParkLabel(signs, "CONTAINMENT BREACH", PW(level, 33f, -WALL + 0.45f, 5.6f), rot, Hex("#C8FF3A"), 0.09f);
             foreach (var tm in signs.GetComponentsInChildren<TextMesh>()) DataCorePower.AddHallSign(tm);
 
             for (int i = 0; i < 6; i++)
-                AddLight(PW(level, 2f + i * 8f, -6f, 3f), Hex("#9FC8FF"), 8f, 1.2f, true);
+                AddLight(PW(level, 2f + i * 8f, -6f, 3f), Hex("#C8FFC0"), 8f, 1.2f, true);
         }
 
         // ------------------------------------------------------------------ atmosphere
@@ -939,26 +1030,26 @@ namespace Nexus
             if (dcRoomNow >= 0) { ApplyDcRoomAtmosphere(DcThemes[Mathf.Clamp(dcRoomNow, 0, DcThemes.Length - 1)]); return; }
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogColor = Hex("#170A07");
+            RenderSettings.fogColor = Hex("#050C07");
             RenderSettings.fogDensity = 0.014f;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = Hex("#4A4C5E");
-            RenderSettings.ambientEquatorColor = Hex("#4A2C22");
-            RenderSettings.ambientGroundColor = Hex("#A0401A");   // the glow of the pit from below
+            RenderSettings.ambientSkyColor = Hex("#7A8A80");
+            RenderSettings.ambientEquatorColor = Hex("#3E5A44");
+            RenderSettings.ambientGroundColor = Hex("#1E3E18");   // the glow of the leak from below
 
             Light key = null;
             foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
                 if (l.type == LightType.Directional) { key = l; break; }
             if (key == null) key = new GameObject("Moon").AddComponent<Light>();
             key.type = LightType.Directional;
-            key.color = Hex("#A8C4FF");
-            key.intensity = 0.7f;
+            key.color = Hex("#FFF2DA");
+            key.intensity = 1.25f;
             key.shadows = LightShadows.Soft;
             key.shadowStrength = 0.7f;
             key.transform.rotation = Quaternion.Euler(58f, -28f, 0f);
             RenderSettings.sun = key;
             var cam = Camera.main;
-            if (cam != null) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Hex("#170A07"); }
+            if (cam != null) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Hex("#050C07"); }
 
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
             var bloom = profile.Add<Bloom>(true);
@@ -966,12 +1057,12 @@ namespace Nexus
             bloom.threshold.value = 1.0f;
             bloom.scatter.value = 0.7f;
             var color = profile.Add<ColorAdjustments>(true);
-            color.postExposure.value = 0.55f;
+            color.postExposure.value = 0.8f;
             color.contrast.value = 14f;
             color.saturation.value = 10f;
             var split = profile.Add<SplitToning>(true);
-            split.shadows.value = Hex("#1E3A4A");
-            split.highlights.value = Hex("#FFA050");
+            split.shadows.value = Hex("#123A2A");
+            split.highlights.value = Hex("#C8FF7A");
             split.balance.value = -8f;
             var vignette = profile.Add<Vignette>(true);
             vignette.color.value = Color.black;
@@ -992,7 +1083,8 @@ namespace Nexus
             if (dcEpoxyTex == null) dcEpoxyTex = MakeDcEpoxy(651);
             var floor = Pbr("DcEpoxy" + room, dcEpoxyTex, th.floor);
             var outer = Pbr("DcEpoxyOuter" + room, dcEpoxyTex, th.floor * 0.35f);
-            var accent = Plain("DcLine" + room, th.accent, 0f, 0.5f, th.accent * 2.2f);
+            floor.SetColor("_BaseColor", th.floor * Hex("#FFF4E0"));   // warmer metal
+            var accent = Plain("DcLine" + room, th.accent, 0f, 0.5f, th.accent * 1.4f);
             var pp = new PP();
             pp[floor].tile = 1f;
             pp[outer].tile = 1f;
@@ -1012,7 +1104,7 @@ namespace Nexus
                         if (level.InBounds(nb) && level.IsWalkable(nb)) continue;
                         var w = new Vector3(d.x, 0, -d.y);
                         var along = new Vector3(Mathf.Abs(w.z), 0, Mathf.Abs(w.x));
-                        pp[accent].Box(p + w * 0.4f + Vector3.up * 0.006f, along + Abs(w) * 0.04f + Vector3.up * 0.004f);
+                        pp[accent].Box(p + w * 0.4f + Vector3.up * 0.006f, along + Abs(w) * 0.03f + Vector3.up * 0.004f);
                     }
                 }
             // floor around the room (outside the walls)
@@ -1044,8 +1136,27 @@ namespace Nexus
                     int dist = Mathf.Max(Mathf.Max(-x, x - level.Width + 1), Mathf.Max(-y, y - level.Height + 1));
                     var p = level.CellToWorld(c);
                     if (y >= level.Height) { if (dist == 1) pp[dcBulk].Box(p + Vector3.up * 0.2f, new Vector3(1f, 0.4f, 1f)); continue; }
-                    if (dist == 1) { float hh = 1.3f + Hash(x, y, 3) * 0.3f; pp[dcHallRack].Box(p + Vector3.up * hh * 0.5f, new Vector3(0.92f, hh, 0.92f)); }
-                    else if (dist == 3) pp[dcBulk].Box(p + Vector3.up * 2.5f, new Vector3(1f, 5f, 1f));
+                    var rng = Rng(c, 661 + room);
+                    if (dist == 1)
+                    {
+                        double roll = rng.NextDouble();
+                        var toRoom = level.CellToWorld(new Vector2Int(level.Width / 2, level.Height / 2)) - p; toRoom.y = 0;
+                        var face = Mathf.Abs(toRoom.x) > Mathf.Abs(toRoom.z) ? new Vector3(Mathf.Sign(toRoom.x), 0, 0) : new Vector3(0, 0, Mathf.Sign(toRoom.z));
+                        if (roll < 0.4) BioVat(pp, p, 0.38f, Range(rng, 1.2f, 1.6f), rng);
+                        else if (roll < 0.6) BioTanks(pp, p, rng);
+                        else if (roll < 0.72) BioConsole(pp, p, face);
+                        else { pp[bioMoss].Box(p + Vector3.up * 0.5f, new Vector3(0.95f, 1f, 0.95f)); BioWeed(pp, p + Vector3.up, rng, 1.6f); }
+                    }
+                    else if (dist == 3)
+                    {
+                        // greenhouse wall: low steel base, glass panes in a steel frame, vines hanging down
+                        bool ns = y < 0 || y >= level.Height;
+                        pp[bioMoss].Box(p + Vector3.up * 0.3f, new Vector3(1f, 0.6f, 1f));
+                        pp[bioPane].Box(p + Vector3.up * 2.3f, ns ? new Vector3(1f, 3.4f, 0.05f) : new Vector3(0.05f, 3.4f, 1f));
+                        pp[bioFrame].Box(p + Vector3.up * 4.05f, ns ? new Vector3(1f, 0.1f, 0.12f) : new Vector3(0.12f, 0.1f, 1f));
+                        if ((x + y) % 2 == 0) pp[bioFrame].Box(p + Vector3.up * 2.3f, new Vector3(0.1f, 3.5f, 0.1f));
+                        if (rng.NextDouble() < 0.35) BioVine(pp, p + Vector3.up * 4f, Range(rng, 1f, 3.2f), rng);
+                    }
                 }
             pp.Finish(city, "RoomSurroundings", false);
         }
@@ -1060,6 +1171,7 @@ namespace Nexus
             RenderSettings.ambientSkyColor = th.sky;
             RenderSettings.ambientEquatorColor = th.eq;
             RenderSettings.ambientGroundColor = th.ground;
+            RenderSettings.reflectionIntensity = 0f;   // 15 Dec: the default sky reflected blue in the glossy floor
             Light key = null;
             foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
                 if (l.type == LightType.Directional) { key = l; break; }

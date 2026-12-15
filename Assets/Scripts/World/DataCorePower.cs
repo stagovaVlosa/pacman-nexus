@@ -147,18 +147,18 @@ namespace Nexus
                         if (DataCoreSession.ArriveFrom < 0)
                         {
                             Message($"REACTOR HALL  -  {Sector(next)} PORTAL OPEN", 3.5f);
-                            Say($"Four sectors hold the 10 Nexus Cores. The portal to {Sector(next)}, the {level.DcRoomName(next)}, is open - go in!", 7f);
+                            Say($"The 10 Nexus Cores are spread over four lab sectors. The portal to {Sector(next)}, the {level.DcRoomName(next)}, is open - go in!", 7f);
                         }
                         else
                         {
                             Message($"{Sector(DataCoreSession.ArriveFrom)} RESTORED  -  {Sector(next)} PORTAL OPEN", 3.5f);
-                            Say($"{Sector(DataCoreSession.ArriveFrom)} is back online! Next: {Sector(next)}, the {level.DcRoomName(next)} - {n} cores in there.", 7f);
+                            Say(LeakLine(DataCoreSession.ArriveFrom) + $" Next: {Sector(next)}, the {level.DcRoomName(next)} - {n} cores in there.", 8f);
                         }
                     }
                     else
                     {
-                        Message("ALL SECTORS ONLINE  -  START THE REACTOR IN THE MIDDLE", 4.5f);
-                        Say("All four sectors are back online! Go to the reactor in the middle and start it up!", 7f);
+                        Message("LEAK SEALED  -  START THE REACTOR IN THE MIDDLE", 4.5f);
+                        Say("Now we know! A cracked containment vat leaked into the reactor's coolant lines - THAT is why the whole city went dark. The leak is sealed. Start the reactor!", 10f);
                     }
                 }
                 else
@@ -215,10 +215,21 @@ namespace Nexus
         {
             switch (r)
             {
-                case 0: return $"The Server Hall. Rows and rows of racks - the {n} Nexus Cores are somewhere between them. Watch the Hunter!";
-                case 1: return $"The Cooling Plant keeps the reactor from melting. {n} cores, and a Sentinel guarding one of them.";
-                case 2: return $"The Power Grid. Don't fall into the lava pits! {n} cores here, and the Bugs are getting nervous.";
-                default: return $"The Core Vault - the last sector. {n} cores, heavily guarded. Let's finish this!";
+                case 0: return $"The Greenhouse. Everything is overgrown - the {n} Nexus Cores are hidden between the hedges. Watch the Hunter!";
+                case 1: return $"The Bio-Vat Lab. Don't touch the green stuff! {n} cores, and a Sentinel guarding one of them.";
+                case 2: return $"The Filter Station. Keep away from the sludge pools! {n} cores here, and the Bugs are getting nervous.";
+                default: return $"Containment - the last sector. Whatever leaked out started here. {n} cores, heavily guarded. Let's finish this!";
+            }
+        }
+
+        /// <summary>15 Dec Bio-Lab story: what BYTE has worked out after each sector (the leak is found step by step).</summary>
+        static string LeakLine(int done)
+        {
+            switch (done)
+            {
+                case 0: return "Those plants weren't planted, Pac-Man - they grew out of some green sludge.";
+                case 1: return "The bio-vats are cracked... the sludge leaked out of them.";
+                default: return "The filters are clogged with that sludge - and it's flowing towards the reactor!";
             }
         }
 
@@ -372,14 +383,14 @@ namespace Nexus
                 foreach (var s in hallSigns)
                 {
                     if (s == null) continue;
-                    if (s.text.Contains("LOCKDOWN")) s.text = "ALL SYSTEMS ONLINE";
+                    if (s.text.Contains("LOCKDOWN") || s.text.Contains("BREACH")) s.text = "ALL SYSTEMS ONLINE";
                     s.color = OpenBlue;
                 }
             }
             if (coreMat == null) return;
             float ready = readyAt >= 0f ? Mathf.Clamp01((t - readyAt) / 1.2f) : 0f;
             float ign = Mathf.Clamp01(Ignition);
-            var idle = Visuals.Hex("#FF3A2A");
+            var idle = Visuals.Hex("#7DFF3A");   // 15 Dec: the reactor is poisoned by the bio-lab leak (sick green)
             var cyan = Visuals.Hex("#5FE6FF");
             var white = Visuals.Hex("#DFFBFF");
             var col = Color.Lerp(Color.Lerp(idle, cyan, ready), white, ign * 0.6f);

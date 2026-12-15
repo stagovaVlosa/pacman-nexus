@@ -76,7 +76,7 @@ namespace Nexus
         };
 
         static readonly string[] DistrictNames = { "NEON DISTRICT", "SKYLINE ZONE", "AMUSEMENT PARK", "DATA CORE", "" };
-        static readonly string[] DistrictDesc = { "Rain-soaked streets under a dead skyline.", "Sky bridges high above the clouds.", "A hedge maze of rides and lights.", "Catwalks over the city's reactor.", "" };
+        static readonly string[] DistrictDesc = { "Rain-soaked streets under a dead skyline.", "Sky bridges high above the clouds.", "A hedge maze of rides and lights.", "An overgrown bio-lab around the poisoned reactor.", "" };
         static readonly string[] DistrictThreats = { "HUNTER · PATROLLER · BLOCKER", "HUNTER · PATROLLER · SENTINEL", "HUNTER · SENTINEL · BLOCKER", "HUNTER · SENTINEL · LASER GATES", "" };
 
         // ================================================================ flow
@@ -178,7 +178,7 @@ namespace Nexus
             if (skip) goto Menu;
 
             // 3. the offline Generator
-            Caption(level.HasNextSection ? "GLASS ELEVATOR  //  UP TO THE ELEVATED ROAD" : n == 4 ? "NEXUS REACTOR  //  OFFLINE" : "CENTRAL GENERATOR  //  OFFLINE", L(2));
+            Caption(level.HasNextSection ? "GLASS ELEVATOR  //  UP TO THE ELEVATED ROAD" : n == 4 ? "NEXUS REACTOR  //  POISONED" : "CENTRAL GENERATOR  //  OFFLINE", L(2));
             var gp = n == 4 ? DataCorePower.ReactorCenter + Vector3.up * 1.4f : level.CellToWorld(level.GeneratorCell);
             float gr = n == 4 ? 8.5f : 6f;
             yield return Shot(4f, t => { float a = (120f + 50f * t) * Mathf.Deg2Rad; return Cm(gp + new Vector3(Mathf.Sin(a) * gr, 3.4f, Mathf.Cos(a) * gr), gp + Vector3.up * 0.6f, 40f); });

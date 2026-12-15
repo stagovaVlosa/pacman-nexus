@@ -53,7 +53,7 @@ namespace Nexus
             "Three rain-soaked neighbourhoods around the dead Nexus core, linked by the glass tube ring.",
             "Sky bridges above the clouds, with two hidden floors under the elevated road.",
             "The city's old fun park, abandoned since the blackout. Its lights still flicker.",
-            "The city's reactor hall: four server sectors in lockdown around the Nexus reactor.",
+            "The city's old Bio-Lab: four overgrown sectors around the Nexus reactor - and something is leaking.",
             "The heart of the city. Restart the Nexus and bring the light back."
         };
         static readonly string[] MapThreats =

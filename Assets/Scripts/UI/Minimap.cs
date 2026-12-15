@@ -115,7 +115,7 @@ namespace Nexus
                     var block = RealisticCity.Active ? new Color32(0x12, 0x14, 0x19, 255) : Building;
                     var col = level.IsDonePortal(c) ? new Color32(0x3D, 0xFF, 0x9A, 255)          // Level 4: a finished sector's portal
                             : level.IsClosedGate(c) ? new Color32(0xFF, 0x30, 0x40, 255)          // Level 4: a locked portal
-                            : level.PitCells.Contains(c) ? new Color32(0x24, 0x0E, 0x08, 255)        // Level 4: the glowing pit
+                            : level.PitCells.Contains(c) ? new Color32(0x0A, 0x1C, 0x0C, 255)        // Level 4: the toxic pit (Bio-Lab)
                             : level.ViewCells.Contains(c) ? new Color32(0x2A, 0x1E, 0x3A, 255)   // Ring Line: the city in the middle
                             : !discovered[x, y] ? Hidden : level.IsWalkable(c) ? street : block;
                     // Texture row 0 is the bottom; grid row 0 is the top of the maze

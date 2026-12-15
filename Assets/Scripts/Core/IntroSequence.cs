@@ -84,10 +84,10 @@ namespace Nexus
                 case 4: return new[]
                 {
                     "This is it, Pac-Man - the Data Core. The reactor that powered all of Nexus City is right in the middle.",
-                    "The city AI sealed it in lockdown. The 10 Nexus Cores are spread over four sectors, each behind a portal.",
-                    "The reactor is cold. Start it, and the light comes back to every district at once.",
+                    "Wait... the reactor glows green. Something is poisoning it - and look, plants are growing out of everything.",
+                    "The Data Core was built into the city's old Bio-Lab. Four lab sectors, 10 Nexus Cores, each behind a portal.",
                     "Every sector is its own world - and you get three fresh lives in each. Clear one and the next portal opens.",
-                    "Bring all 10 cores back to the reactor hall, then start the reactor. Let's finish this!"
+                    "Find the cores, find out what happened here - then start the reactor. Let's finish this!"
                 };
                 default: return new[] { "A new region. Find the 10 Nexus Cores and restart the Generator!" };
             }

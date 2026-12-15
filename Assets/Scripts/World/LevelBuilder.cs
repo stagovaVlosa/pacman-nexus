@@ -42,7 +42,7 @@ namespace Nexus
         public string[] sectionNames;
         [Tooltip("Level 4 Data Core v2: the 4 sector rooms, each its own map entered through a portal of the reactor hall ('layout' = the hall).")]
         public TextAsset[] dataCoreRooms;
-        public string[] dataCoreRoomNames = { "SERVER HALL", "COOLING PLANT", "POWER GRID", "CORE VAULT" };
+        public string[] dataCoreRoomNames = { "GREENHOUSE", "BIO-VAT LAB", "FILTER STATION", "CONTAINMENT" };
         public float cellSize = 1f;
         public float wallHeight = 1.2f;
         [Tooltip("How many rows of background buildings surround the maze")]
