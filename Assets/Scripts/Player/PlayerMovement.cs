@@ -213,6 +213,7 @@ namespace Nexus
         bool ShouldTakeTurn()
         {
             if (queuedNoExpiry) return true;                                    // Autopilot: exact control
+            if (IsGoalCell(cell + queued)) return true;                         // 15 Dec: portals are 1-cell nooks - always let him in
             if (dir == Vector2Int.zero || queued == dir || queued == -dir) return true;
             if (!level.IsWalkable(cell + dir)) return true;                     // wall ahead: take any opening
             return level.IsWalkable(cell + queued * 2) || IsLaneChange();
@@ -223,6 +224,9 @@ namespace Nexus
         /// the street does not continue further sideways, but that lane continues in his current direction.
         /// (A 1-cell nook beside the road does not continue forward, so it is still ignored.)
         /// </summary>
+        /// <summary>A portal / generator cell: the smart-turn rule must not skip it (user could not enter the Data Core room portal).</summary>
+        bool IsGoalCell(Vector2Int c) => c == level.GeneratorCell || level.RoomGates.Exists(g => g.Contains(c));
+
         bool IsLaneChange()
         {
             // 16 Nov this was switched off because the hop made Pac-Man forget the turn. Since 17 Nov the turn stays
