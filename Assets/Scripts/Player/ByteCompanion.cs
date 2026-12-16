@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 namespace Nexus
 {
     /// <summary>
-    /// BYTE: small floating cyan hologram robot that follows Pac-Man from slightly behind and above.
+    /// BYTE: small floating cyan hologram robot that follows PC Man from slightly behind and above.
     /// Built from simple primitives with emissive cyan materials (flickers like a hologram).
     /// Says one short line at the start, when all Nexus Cores are collected and at Level Complete
     /// (shown in a dialogue panel above the energy bar).
@@ -15,11 +15,11 @@ namespace Nexus
         void Awake() => useGUILayout = false;
 
         public Transform target;
-        [Tooltip("Distance behind Pac-Man (opposite his facing direction)")]
+        [Tooltip("Distance behind PC Man (opposite his facing direction)")]
         public float behind = 0.7f;
-        [Tooltip("Sideways offset so BYTE does not hide Pac-Man")]
+        [Tooltip("Sideways offset so BYTE does not hide PC Man")]
         public float side = 0.5f;
-        [Tooltip("Height above Pac-Man")]
+        [Tooltip("Height above PC Man")]
         public float above = 0.75f;
         public float smoothTime = 0.3f;
         public float lineTime = 4f;
@@ -131,7 +131,7 @@ namespace Nexus
 
         bool Talking => line != null && Time.time < lineUntil;
 
-        /// <summary>Behind Pac-Man (opposite the way he faces), a bit to the side and above.</summary>
+        /// <summary>Behind PC Man (opposite the way he faces), a bit to the side and above.</summary>
         Vector3 FollowPoint()
         {
             var fwd = target.forward;
@@ -145,9 +145,9 @@ namespace Nexus
         void LateUpdate()
         {
             if (target == null) return;
-            // 21 Nov (user): BYTE following Pac-Man during play was confusing. Realistic look: BYTE is only a voice
+            // 21 Nov (user): BYTE following PC Man during play was confusing. Realistic look: BYTE is only a voice
             // in the dialogue box while playing (the model stays hidden).
-            bool hidden = RealisticCity.Active && !IntroSequence.Active && !DataCoreOutro.Active;   // the ending shows BYTE next to Pac-Man
+            bool hidden = RealisticCity.Active && !IntroSequence.Active && !DataCoreOutro.Active;   // the ending shows BYTE next to PC Man
             if (model.gameObject.activeSelf == hidden) model.gameObject.SetActive(!hidden);
             if (glow.enabled == hidden) glow.enabled = !hidden;
             if (hidden) return;
@@ -155,7 +155,7 @@ namespace Nexus
             t += dt;
 
             var goal = FollowPoint();
-            // Far away (Pac-Man respawned): jump there instead of flying across the city
+            // Far away (PC Man respawned): jump there instead of flying across the city
             if ((transform.position - goal).sqrMagnitude > 16f)
             {
                 transform.position = goal;
@@ -163,7 +163,7 @@ namespace Nexus
             }
             transform.position = Vector3.SmoothDamp(transform.position, goal, ref velocity, smoothTime);
 
-            // Gentle bob, face the same way as Pac-Man, spin the ring
+            // Gentle bob, face the same way as PC Man, spin the ring
             model.localPosition = new Vector3(0f, Mathf.Sin(t * 2.2f) * 0.05f, 0f);
             // Face the camera so the player always sees BYTE's eye
             var cam = Camera.main;

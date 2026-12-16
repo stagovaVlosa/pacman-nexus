@@ -10,10 +10,10 @@ namespace Nexus
     ///  - REACTOR HALL (the hub map): catwalks over the pit, the reactor in the middle, 4 ring portals. The portal of the
     ///    next sector is open (blue), finished sectors are green (RESTORED), the others red with laser bars.
     ///    Walking into the open portal = the sector's own map is loaded (DataCoreSession.Room).
-    ///  - SECTOR ROOM: Pac-Man arrives at the room's portal ('G', behind the start). Collect the room's cores, the portal
+    ///  - SECTOR ROOM: PC Man arrives at the room's portal ('G', behind the start). Collect the room's cores, the portal
     ///    turns blue, walk back into it = back to the hall, the next portal opens.
     ///  - all 4 sectors done: the reactor turns cyan; the Generator on its ring starts it -> DataCoreOutro.
-    /// Portal ride: Pac-Man is pulled into the ring, a blue flash with the sector name, the map is reloaded, and on the
+    /// Portal ride: PC Man is pulled into the ring, a blue flash with the sector name, the map is reloaded, and on the
     /// other side he comes out of the portal (Busy stops play meanwhile).
     /// The rooms, portals and reactor are built by RealisticCity.DataCore and registered here.
     /// </summary>
@@ -227,7 +227,7 @@ namespace Nexus
         {
             switch (done)
             {
-                case 0: return "Those plants weren't planted, Pac-Man - they grew out of some green sludge.";
+                case 0: return "Those plants weren't planted, PC Man - they grew out of some green sludge.";
                 case 1: return "The bio-vats are cracked... the sludge leaked out of them.";
                 default: return "The filters are clogged with that sludge - and it's flowing towards the reactor!";
             }

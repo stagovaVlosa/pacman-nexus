@@ -48,7 +48,7 @@ namespace Nexus.EditorTools
             LinkLevel2ToLevel3();
         }
 
-        /// <summary>Watch the game play itself (Play mode): the Autopilot takes over Pac-Man until the end of the level.</summary>
+        /// <summary>Watch the game play itself (Play mode): the Autopilot takes over PC Man until the end of the level.</summary>
         [MenuItem("Nexus/Start Autopilot (watch gameplay)")]
         public static void StartAutopilot()
         {

@@ -3,9 +3,9 @@ using UnityEngine;
 namespace Nexus
 {
     /// <summary>
-    /// Enemy contact and respawn (GDD 6). When a Bug touches Pac-Man:
-    /// one life is lost, Pac-Man goes back to 'P', every Bug goes back to its spawn cell,
-    /// and Pac-Man blinks and cannot be hit for a short time. Collected Nexus Cores stay collected.
+    /// Enemy contact and respawn (GDD 6). When a Bug touches PC Man:
+    /// one life is lost, PC Man goes back to 'P', every Bug goes back to its spawn cell,
+    /// and PC Man blinks and cannot be hit for a short time. Collected Nexus Cores stay collected.
     /// Power-ups (PlayerPowers): a blue Bug (Devour Mode) is eaten instead; the Energy Shield absorbs one hit
     /// (the Bug is pushed away and stunned).
     /// Contact is a simple distance check (no physics).

@@ -5,9 +5,9 @@ namespace Nexus
     /// <summary>
     /// Energy Orb or Nexus Core. Collected by LevelBuilder when the player enters its cell.
     /// Both bob gently; a Nexus Core also spins and pulses (core glow, aura and light).
-    /// FPS (12 Nov): Energy Orbs only bob while they are near Pac-Man (~500 orbs moving every frame was
+    /// FPS (12 Nov): Energy Orbs only bob while they are near PC Man (~500 orbs moving every frame was
     /// a needless cost; far away the bob is not visible anyway).
-    /// Magnet power-up: FlyTo() pulls the orb to Pac-Man and collects it on arrival.
+    /// Magnet power-up: FlyTo() pulls the orb to PC Man and collects it on arrival.
     /// </summary>
     public class Collectible : MonoBehaviour
     {
@@ -17,7 +17,7 @@ namespace Nexus
         [Header("Nexus Core pulse")]
         public float pulseSpeed = 4f;
 
-        const float OrbAnimateRange = 11f;   // world units around Pac-Man
+        const float OrbAnimateRange = 11f;   // world units around PC Man
 
         Transform visual, halo;
         Material coreMat, haloMat;
@@ -41,7 +41,7 @@ namespace Nexus
             if (g != null) glow = g.GetComponent<Light>();
         }
 
-        /// <summary>Magnet: flies to the target (Pac-Man) in a short arc, then counts as collected.</summary>
+        /// <summary>Magnet: flies to the target (PC Man) in a short arc, then counts as collected.</summary>
         public void FlyTo(Transform target)
         {
             flyTarget = target;

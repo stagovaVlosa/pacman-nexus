@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 namespace Nexus
 {
     /// <summary>
-    /// Bug: a corrupted drone, in the same tech style as the Pac-Man robot (no face). The main color
+    /// Bug: a corrupted drone, in the same tech style as the PC Man robot (no face). The main color
     /// depends on the Bug type (Chaser red, Patroller purple, Blocker magenta).
     /// Broken dark armor plates over a glass sphere with a flickering core, a spinning belt
     /// with spikes, a blinking antenna, a hover engine underneath and orbiting glitch shards.

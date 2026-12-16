@@ -186,7 +186,7 @@ namespace Nexus
                 return;
             }
             RealisticCity.Active = realisticLook;
-            // Realistic look: one warm accent (Pac-Man yellow) instead of the neon cyan, so the UI matches the city
+            // Realistic look: one warm accent (PC Man yellow) instead of the neon cyan, so the UI matches the city
             GameHUD.Accent = realisticLook ? Visuals.Hex("#FFC93C") : CityVisuals.AccentFor(theme);
             // Skyline floors: the lower the floor, the deeper among the same towers (RealisticCity / CityVisuals)
             // (Level 2 is played bottom-up: lower deck first, the upper road last)
@@ -373,7 +373,7 @@ namespace Nexus
                         break;
                 }
             }
-            // Data Core hall: coming back from a sector, Pac-Man arrives in front of its portal
+            // Data Core hall: coming back from a sector, PC Man arrives in front of its portal
             if (DcHall && DataCoreSession.ArriveFrom >= 0 && DataCoreSession.ArriveFrom < RoomGates.Count)
                 foreach (var g in RoomGates[DataCoreSession.ArriveFrom])
                     foreach (var d in GridPath.Dirs)
@@ -393,7 +393,7 @@ namespace Nexus
             foreach (var s in sentinels)
                 BugSpawns.Add(new BugSpawn { type = BugType.Sentinel, cell = s });
 
-            // Buildings between the camera and Pac-Man / the Bugs turn semi-transparent
+            // Buildings between the camera and PC Man / the Bugs turn semi-transparent
             wallsRoot.gameObject.AddComponent<BuildingFader>();
 
             var city = BuildFloor();
@@ -510,7 +510,7 @@ namespace Nexus
                 {
                     // Shared material (one for all orbs), bright enough for bloom to make it glow.
                     // FPS: shared low-poly sphere (80 triangles instead of Unity's 768; ~300 orbs per level)
-                    // Realistic look: smaller warm pellets (classic Pac-Man pellet tone) with less glow,
+                    // Realistic look: smaller warm pellets (classic PC Man pellet tone) with less glow,
                     // so they mark the path without flooding the screen with cyan
                     var orbMat = realisticLook
                         ? Visuals.GetMaterial(Visuals.Hex("#FFE2B0"), Visuals.Hex("#FFD79A"), 1.5f)
@@ -700,7 +700,7 @@ namespace Nexus
                 light.range = 3.5f;
                 light.intensity = 2.5f;
             }
-            // Yellow ring on the street so Pac-Man is always easy to find
+            // Yellow ring on the street so PC Man is always easy to find
             GroundRing.Create(go.transform, Visuals.NeonYellow, 0.6f, 0.35f);
             if (!go.TryGetComponent(out PlayerMovement mover)) mover = go.AddComponent<PlayerMovement>();
             mover.Init(this, PlayerStart);

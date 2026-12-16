@@ -127,7 +127,7 @@ namespace Nexus
                 CoresBefore = lb.IsSectioned ? lb.CoresBeforeSection : 0;
                 if (lb.IsDataCoreRooms)
                 {
-                    // Data Core v2: every map has its own 3 lives; score and energy come with Pac-Man through the portals
+                    // Data Core v2: every map has its own 3 lives; score and energy come with PC Man through the portals
                     CoresTotal = DataCoreSession.CoresTotal;
                     CoresBefore = DataCoreSession.CoresDone;
                     if (lb.DcHall) { CoresRequired = CoresTotal; coresCarried = CoresBefore; }

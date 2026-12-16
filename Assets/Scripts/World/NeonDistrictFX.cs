@@ -4,7 +4,7 @@ namespace Nexus
 {
     /// <summary>
     /// Level 1 "rainy night market" signature effects (see the project plan doc):
-    ///  - rain around Pac-Man (stretched streaks, follows him, hidden during the intro cinematic),
+    ///  - rain around PC Man (stretched streaks, follows him, hidden during the intro cinematic),
     ///  - puddles on some street cells (black mirror-like discs that pick up the neon from the reflection probe),
     ///  - steam rising from a few street grates.
     /// Added 12 Nov (user: "make Level 1 more interesting"):
@@ -170,7 +170,7 @@ namespace Nexus
         void LateUpdate()
         {
             if (rain == null) return;
-            // No rain inside the intro lab; around Pac-Man (a bit ahead, towards the camera view) otherwise
+            // No rain inside the intro lab; around PC Man (a bit ahead, towards the camera view) otherwise
             bool show = !IntroSequence.Active;
             if (rainRenderer.enabled != show) rainRenderer.enabled = show;
             var player = PlayerMovement.Instance;

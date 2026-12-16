@@ -5,8 +5,8 @@ using UnityEngine.Rendering;
 namespace Nexus
 {
     /// <summary>
-    /// Pac-Man as a flying spherical robot (Docs/PacManRobot_Design.md), built from code.
-    /// No face: the Pac-Man silhouette comes from two glass shell halves (left/right) that swing open
+    /// PC Man as a flying spherical robot (Docs/PacManRobot_Design.md), built from code.
+    /// No face: the PC Man silhouette comes from two glass shell halves (left/right) that swing open
     /// around the vertical (Y) axis, so a wedge opens at the front (+Z), visible from the top-down camera.
     /// The hubs (top plate, hover engine) and the interior (core, gyros, cables) do not rotate with the shell.
     /// All sizes are in units of the radius (R = 1), the "Robot" child is scaled to the real radius.

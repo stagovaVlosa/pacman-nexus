@@ -6,7 +6,7 @@ namespace Nexus
 {
     /// <summary>
     /// Collects vertices and triangles from simple shapes into one mesh.
-    /// Used to build the procedural robots (Pac-Man, enemy drones) from code.
+    /// Used to build the procedural robots (PC Man, enemy drones) from code.
     /// </summary>
     public class MeshBuilder
     {

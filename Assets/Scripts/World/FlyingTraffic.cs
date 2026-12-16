@@ -6,7 +6,7 @@ namespace Nexus
     /// <summary>
     /// Skyline Zone: small hover cars flying in straight lanes over the district (GDD: "moving lights",
     /// "elevated transportation"). Purely visual: no collisions, they wrap around when they leave the area.
-    /// Lanes run only over the skyline band around the maze, so they never hide Pac-Man.
+    /// Lanes run only over the skyline band around the maze, so they never hide PC Man.
     /// Night mode (Neon District): dark cars with pink/cyan underglow and light trails.
     /// </summary>
     public class FlyingTraffic : MonoBehaviour
@@ -43,7 +43,7 @@ namespace Nexus
                 if (night) glow = Visuals.GetMaterial(nightGlow[i % 3], nightGlow[i % 3], 2.6f);
                 bool alongX = i % 2 == 0;
                 float sign = rng.NextDouble() < 0.5 ? 1f : -1f;
-                // Lanes run over the skyline band around the maze only (a car over the maze can hide Pac-Man)
+                // Lanes run over the skyline band around the maze only (a car over the maze can hide PC Man)
                 float laneCoord;
                 bool outside = true;
                 float span = (alongX ? level.Height : level.Width) * cs;

@@ -13,12 +13,12 @@ namespace Nexus
     ///    so orbs and cores stay readable);
     ///  - lamps: some steady, some flickering, some dead and leaning (ParkPower);
     ///  - 'K' = the carousel in the middle: its floor is walkable, the Generator stands in the centre, a glass tube rises
-    ///    from it through a hole in the torn roof and runs off towards the Nexus; the roof fades while Pac-Man is under it;
+    ///    from it through a hole in the torn roof and runs off towards the Nexus; the roof fades while PC Man is under it;
     ///  - 'F' = a frozen fountain, 'Y' = a children's playground (sandbox, slide, spring riders);
     ///  - around: rusty fence with gaps, the gate with a CLOSED sign, boarded-up stalls, two playgrounds by the gate
     ///    (swings, slide, seesaw, roundabout, sandbox, spring riders), teacups, kiddie bumper cars, a stopped ferris wheel
     ///    with missing cabins, a parked roller coaster, a swing ride, lost teddy bears, pines and bare trees with snow;
-    ///  - when the Generator restarts the power returns (ParkPower): lights steady, rides turn, Pac-Man rides up the tube.
+    ///  - when the Generator restarts the power returns (ParkPower): lights steady, rides turn, PC Man rides up the tube.
     /// 10 Dec (later): snow off by default, greener and brighter again, chipped paint on toys and rides, swings sway and squeak (ParkSwing).
     /// Everything is generated in code (no downloaded assets). Snow on/off: LevelBuilder.parkSnow.
     /// </summary>
@@ -71,7 +71,7 @@ namespace Nexus
             ParkPower.AddMaterial(pkNeonViolet, ParkPower.Mode.Dying, 21.5f);
             ParkPower.AddMaterial(pkNeonBlue, ParkPower.Mode.Dying, 25.2f);
             ParkPower.AddMaterial(pkSign, ParkPower.Mode.Flicker, 29.8f);
-            // roof: own see-through materials (ParkPower fades them while Pac-Man is under the carousel)
+            // roof: own see-through materials (ParkPower fades them while PC Man is under the carousel)
             pkRoofRed = Plain("ParkRoofRed", Hex("#9A1C26"), 0.05f, 0.45f);
             pkRoofWhite = Plain("ParkRoofWhite", Hex("#CFC6B6"), 0f, 0.45f);
             pkRoofUnder = Plain("ParkRoofUnder", Hex("#3A0E12"), 0f, 0.4f);
@@ -614,7 +614,7 @@ namespace Nexus
             root.position = center;
             var rng = new System.Random(808);
 
-            // static: worn wooden floor (Pac-Man floats over it), a low stone rim with broken gold trim, snow drifts
+            // static: worn wooden floor (PC Man floats over it), a low stone rim with broken gold trim, snow drifts
             var st = new PP();
             st[pkWoodOld].Cyl(Vector3.zero, R, 0.04f, 32);
             st[pkStoneWhite].Cyl(Vector3.zero, R + 0.05f, 0.03f, 32, false);

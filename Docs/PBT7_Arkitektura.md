@@ -1,4 +1,4 @@
-# PBT 7 – Arkitektura e lojës: PAC-MAN: NEXUS
+# PBT 7 – Arkitektura e lojës: PC MAN – NEXUS
 
 Ekipi: Vjola Gallapeni, Vlosa Stagova, Enita Halimi · Java 8 · Architecture v1.0 · 15.11.2026
 

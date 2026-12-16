@@ -98,7 +98,7 @@ namespace Nexus
                         if (Mathf.Abs(dx) + Mathf.Abs(dy) <= dangerRadius) danger.Add(bc + new Vector2Int(dx, dy));
             }
 
-            // Energy Blast when a Bug is about to touch Pac-Man
+            // Energy Blast when a Bug is about to touch PC Man
             if (nearest < blastDistance && player.TryGetComponent(out EnergyBlast blast) && blast.CanUse && blast.TryBlast())
             {
                 blasts++;

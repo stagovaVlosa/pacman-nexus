@@ -75,7 +75,7 @@ namespace Nexus
 
         Texture2D mapGround, mapBuildings, mapNetwork;
 
-        /// <summary>Level 1 section Pac-Man is in (0 = A, 1 = B, 2 = C).</summary>
+        /// <summary>Level 1 section PC Man is in (0 = A, 1 = B, 2 = C).</summary>
         static int CurSection => LevelBuilder.Instance != null ? Mathf.Clamp(LevelBuilder.Instance.SectionIndex, 0, 2) : 0;
         float mapZoom, mapFade;
         GUIStyle mName, mText, mLabel, mLabelSmall;
@@ -114,7 +114,7 @@ namespace Nexus
         {
             var full = new Rect(0f, 0f, MW, MH);
             if (mapZoom <= 0f) return full;
-            var b = selected == 0 ? OutBox(CurSection) : MapBox[selected];   // Level 1 zooms into the section Pac-Man is in
+            var b = selected == 0 ? OutBox(CurSection) : MapBox[selected];   // Level 1 zooms into the section PC Man is in
             float w = Mathf.Max(b.width * 1.25f, b.height * 1.25f * MW / MH), h = w * MH / MW;
             var target = new Rect(b.center.x - w / 2f, b.center.y - h / 2f, w, h);
             float t = mapZoom;
@@ -450,7 +450,7 @@ namespace Nexus
             // header
             float hx = 80f, hy = VH * 0.11f;
             GUI.color = new Color(1f, 1f, 1f, ui);
-            GUI.Label(new Rect(hx, hy, 600f, 20f), Sp("PAC-MAN NEXUS  ·  NEXUS CITY"), bSmall);
+            GUI.Label(new Rect(hx, hy, 600f, 20f), Sp("PC MAN – NEXUS  ·  NEXUS CITY"), bSmall);
             GUI.Label(new Rect(hx - 2f, hy + 18f, 900f, 60f), "SELECT DISTRICT", bHeaderBig);
             int online = 0; for (int i = 0; i < 5; i++) if (DistrictState(i) == 3) online++;
             GUI.Label(new Rect(VW - 480f, hy + 30f, 400f, 24f), $"<color=#{HexOf(Visuals.NeonYellow)}>{online}</color> / 5   GENERATORS ONLINE   ·   CITY POWER {online * 20}%", bSmallR);
@@ -580,7 +580,7 @@ namespace Nexus
                 Box(new Rect(p.x - r, p.y - r, r * 2f, r * 2f), new Color(y.r, y.g, y.b, 0.25f * (1f - (Time.time * 1.2f) % 1f) * a));
                 Box(new Rect(p.x - 5f, p.y - 5f, 10f, 10f), new Color(y.r, y.g, y.b, a));
                 GUI.color = new Color(1f, 1f, 1f, ui);
-                GUI.Label(new Rect(p.x + 10f, p.y - 8f, 160f, 16f), $"<color=#{HexOf(y)}>PAC-MAN</color>", mLabelSmall);
+                GUI.Label(new Rect(p.x + 10f, p.y - 8f, 160f, 16f), $"<color=#{HexOf(y)}>PC MAN</color>", mLabelSmall);
             }
             GUI.EndGroup();
             GUI.color = Color.white;

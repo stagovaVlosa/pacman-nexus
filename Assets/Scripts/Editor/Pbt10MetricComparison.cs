@@ -2,7 +2,7 @@
 // Menu: Nexus > PBT10 > Compare Distance Metrics
 // Runs the greedy chase with Euclidean and Manhattan on the real Level 1 sections
 // (A, B, C), from every Bug start (H, B, S, 1-9) and from every free cell, toward
-// Pac-Man's start (P). Writes Docs/PBT10_Comparison.csv and prints a summary.
+// PC Man's start (P). Writes Docs/PBT10_Comparison.csv and prints a summary.
 using System.IO;
 using System.Text;
 using Nexus.Chase;

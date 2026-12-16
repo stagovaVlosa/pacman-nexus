@@ -7,16 +7,16 @@ namespace Nexus
     /// <summary>
     /// Opening cinematic (GDD 2.2 + 2.3), plays once when the game starts:
     ///  1. Black screen, story lines.
-    ///  2. Abandoned lab under the Neon District: lights flicker on, terminal reboots Pac-Man in his pod.
-    ///  3. The pod opens, Pac-Man wakes up and floats out.
+    ///  2. Abandoned lab under the Neon District: lights flicker on, terminal reboots PC Man in his pod.
+    ///  3. The pod opens, PC Man wakes up and floats out.
     ///  4. BYTE appears and explains the mission (dialogue box).
-    ///  5. Title screen over the city (camera orbits): PAC-MAN: NEXUS - THE LOST CITY, press ENTER.
-    ///  6. Camera swoops down to Pac-Man and the level starts.
+    ///  5. Title screen over the city (camera orbits): PC MAN – NEXUS - THE LOST CITY, press ENTER.
+    ///  6. Camera swoops down to PC Man and the level starts.
     /// ENTER / click = next line, ESC = skip to the title. While Active, GameManager.IsPlaying is false,
     /// so nothing moves, and the HUD, minimap and BYTE's normal dialogue are hidden.
     /// Restarting the level (game over) does not play it again.
     /// Level 2+ (StartLevelCard): no lab, only the title card over the orbiting city with BYTE's story lines
-    /// for that level (GDD story events), then the same swoop down to Pac-Man.
+    /// for that level (GDD story events), then the same swoop down to PC Man.
     /// </summary>
     public partial class IntroSequence : MonoBehaviour
     {
@@ -83,7 +83,7 @@ namespace Nexus
                 };
                 case 4: return new[]
                 {
-                    "This is it, Pac-Man - the Data Core. The reactor that powered all of Nexus City is right in the middle.",
+                    "This is it, PC Man - the Data Core. The reactor that powered all of Nexus City is right in the middle.",
                     "Wait... the reactor glows green. Something is poisoning it - and look, plants are growing out of everything.",
                     "The Data Core was built into the city's old Bio-Lab. Four lab sectors, 10 Nexus Cores, each behind a portal.",
                     "Every sector is its own world - and you get three fresh lives in each. Clear one and the next portal opens.",
@@ -111,7 +111,7 @@ namespace Nexus
             "> EMERGENCY POWER ............ OK",
             "> ENERGY UNIT P-4C ........... REBOOTING",
             "> MEMORY ..................... CORRUPTED",
-            "> PAC-MAN .................... ONLINE"
+            "> PC MAN .................... ONLINE"
         };
 
         static readonly string[] ByteLines =
@@ -120,7 +120,7 @@ namespace Nexus
             "The city AI shut everything down. Five regions, five Generators, all offline.",
             "The Neon District is right above us. Collect the 10 Nexus Cores and bring them to the Generator.",
             "And watch out for the Bugs. They used to fix the city... now they hunt anything that moves.",
-            "Come on, Pac-Man. Let's bring the light back!"
+            "Come on, PC Man. Let's bring the light back!"
         };
 
         Camera cam;
@@ -250,7 +250,7 @@ namespace Nexus
             terminalCount = TerminalLines.Length;
             if (skip) yield break;
 
-            // Wake up: flash, the glass lifts, Pac-Man grows to full size and floats out of the pod
+            // Wake up: flash, the glass lifts, PC Man grows to full size and floats out of the pod
             flash = 1f;
             if (podLight != null) { podLight.color = Visuals.NeonYellow; podLight.intensity = 6f; }
             t0 = Time.time;
@@ -273,7 +273,7 @@ namespace Nexus
 
         IEnumerator MeetByte()
         {
-            // BYTE materialises next to Pac-Man (ByteCompanion places itself beside him)
+            // BYTE materialises next to PC Man (ByteCompanion places itself beside him)
             if (byteGo != null) byteGo.SetActive(true);
             flash = 0.8f;
             SetCamera(Lab(1.7f, 1.7f, -4.6f), Lab(-0.2f, 0.85f, -0.9f), 40f);
@@ -302,7 +302,7 @@ namespace Nexus
                 }
             }
             dialog = null;
-            // Pac-Man shoots up through the lab ceiling
+            // PC Man shoots up through the lab ceiling
             flash = 1f;
             yield return Fade(1f, 0.5f);
         }
@@ -310,7 +310,7 @@ namespace Nexus
         IEnumerator Title()
         {
             dialog = null; story = null; terminalCount = 0;
-            // Pac-Man back on his start street; BYTE jumps along (it follows him)
+            // PC Man back on his start street; BYTE jumps along (it follows him)
             player.position = startPos; player.rotation = startRot; player.localScale = startScale;
             if (byteGo != null && !byteGo.activeSelf) byteGo.SetActive(true);
             if (lab != null) lab.gameObject.SetActive(false);
@@ -652,7 +652,7 @@ namespace Nexus
                 if (cardMode && cardLevel != null)
                 {
                     GUI.color = new Color(1f, 1f, 1f, titleAlpha);
-                    GUI.Label(new Rect(0, H * 0.12f, W, H * 0.06f), "PAC-MAN: NEXUS", promptStyle);
+                    GUI.Label(new Rect(0, H * 0.12f, W, H * 0.06f), "PC MAN – NEXUS", promptStyle);
                     var accent = GameHUD.Accent;
                     var keep = titleNexus.normal.textColor;
                     titleNexus.normal.textColor = accent;
@@ -663,7 +663,7 @@ namespace Nexus
                 }
                 else
                 {
-                    GlowLabel(new Rect(0, H * 0.14f, W, H * 0.2f), "PAC-MAN", titleBig, Visuals.NeonYellow, titleAlpha);
+                    GlowLabel(new Rect(0, H * 0.14f, W, H * 0.2f), "PC MAN", titleBig, Visuals.NeonYellow, titleAlpha);
                     GlowLabel(new Rect(0, H * 0.31f, W, H * 0.16f), "NEXUS", titleNexus, Visuals.Cyan, titleAlpha);
                     GUI.color = new Color(1f, 1f, 1f, titleAlpha);
                     GUI.Label(new Rect(0, H * 0.47f, W, H * 0.06f), "T H E   L O S T   C I T Y", titleSub);

@@ -1,9 +1,9 @@
-# PAC-MAN: NEXUS — THE LOST CITY (Unity)
+# PC MAN – NEXUS — THE LOST CITY (Unity)
 
 > **Vlerësimi gjysmësemestral (PBT 1–7):**
-> [PBT 7 – Arkitektura (PDF)](Docs/PBT7_Arkitektura_PAC-MAN_NEXUS.pdf) · [PBT 7 në Markdown](Docs/PBT7_Arkitektura.md) · [Game Design Document](Docs/GDD.md) · [Development log](Docs/Progress.md)
+> [PBT 7 – Arkitektura (PDF)](Docs/PBT7_Arkitektura_PC MAN_NEXUS.pdf) · [PBT 7 në Markdown](Docs/PBT7_Arkitektura.md) · [Game Design Document](Docs/GDD.md) · [Development log](Docs/Progress.md)
 
-A modern 3D cyberpunk reimagining of Pac-Man. Pac-Man, a forgotten energy-collection robot, wakes up in Nexus City after its central AI shut everything down, and has to restart the generators of five districts, one maze at a time. His companion BYTE, a small hologram robot, guides him.
+A modern 3D cyberpunk reimagining of PC Man. PC Man, a forgotten energy-collection robot, wakes up in Nexus City after its central AI shut everything down, and has to restart the generators of five districts, one maze at a time. His companion BYTE, a small hologram robot, guides him.
 
 Team: Vjola Gallapeni, Vlosa Stagova, Enita Halimi
 Course: Zhvillimi i Lojërave (Game Development), project-based teaching (PBT)
@@ -31,11 +31,11 @@ Course: Zhvillimi i Lojërave (Game Development), project-based teaching (PBT)
 You have 3 Life Cores. A Bug's touch costs one; collected Nexus Cores stay collected.
 
 ## Current state (vertical slice)
-- Intro cinematic (story text, abandoned lab, Pac-Man wakes up, BYTE appears) and title screen
+- Intro cinematic (story text, abandoned lab, PC Man wakes up, BYTE appears) and title screen
 - **Level 1 – Neon District**: rainy neon night city (Kenney City Kit + neon by code), Hunter, Patrollers, Blockers
 - **Level 2 – Skyline Zone**: sky bridges above a sunset cloud sea, new enemy: Sentinel
 - HUD (Life Cores, Nexus Cores x/10, score, energy, Energy Blast), round minimap, BYTE dialogue, pause menu
-- Buildings in front of Pac-Man fade; Pac-Man and Bugs show as outlines behind walls
+- Buildings in front of PC Man fade; PC Man and Bugs show as outlines behind walls
 - Automatic play test (Autopilot) that completes a level by itself with the Bugs on
 
 Planned: Level 3 Underground Transit Maze (Glitch), Level 4 Data Core (Interceptor), Level 5 The Nexus Core (Eraser boss and ending), main menu, music and sound, saved progress and high score.
@@ -52,7 +52,7 @@ Planned: Level 3 Underground Transit Maze (Glitch), Level 4 Data Core (Intercept
 
 Levels are text files in `Assets/Levels/` (`#` wall, `.` orb, `C` Nexus Core, `P` start, `G` generator, `H`/`B`/`S`/digits = Bugs, `*` `>` `+` `%` = power-ups).
 
-Documentation: `Docs/GDD.md` (design), `Docs/Progress.md` (development log), `Docs/PBT7_Arkitektura.md` and `Docs/PBT7_Arkitektura_PAC-MAN_NEXUS.pdf` (architecture, interfaces, code review).
+Documentation: `Docs/GDD.md` (design), `Docs/Progress.md` (development log), `Docs/PBT7_Arkitektura.md` and `Docs/PBT7_Arkitektura_PC MAN_NEXUS.pdf` (architecture, interfaces, code review).
 
 ## Credits
 - City buildings: [Kenney City Kit (Commercial)](https://kenney.nl), CC0

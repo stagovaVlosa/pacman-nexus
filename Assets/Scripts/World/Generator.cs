@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Nexus
 {
     /// <summary>
-    /// Exit generator on the 'G' cell. Red and inactive until Pac-Man reaches it with all Nexus Cores.
+    /// Exit generator on the 'G' cell. Red and inactive until PC Man reaches it with all Nexus Cores.
     /// - Reached with all cores: turns cyan, spins fast and the level is complete.
     /// - Reached with fewer cores: only a short on-screen message, nothing else happens.
     /// </summary>
@@ -53,7 +53,7 @@ namespace Nexus
             var gm = GameManager.Instance;
             if (gm == null || !gm.IsPlaying) return;
 
-            // React once each time Pac-Man arrives on the cell (not every frame while standing on it)
+            // React once each time PC Man arrives on the cell (not every frame while standing on it)
             bool here = PlayerIsHere;
             if (here && !playerWasHere)
             {

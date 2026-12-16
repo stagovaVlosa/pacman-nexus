@@ -13,7 +13,7 @@ namespace Nexus.EditorTools
     ///             [-shotDir Docs/Screenshots]
     /// (no -quit: the test exits Unity itself, exit code 0 = all checks passed).
     /// Energy Blast: costs 30 energy, pushes a Bug up to 2 cells away and freezes it, has a cooldown.
-    /// Then puts the Bug on top of Pac-Man and checks: life lost, respawn at 'P', Bug back at 'H',
+    /// Then puts the Bug on top of PC Man and checks: life lost, respawn at 'P', Bug back at 'H',
     /// 2 s invulnerability, cores kept, game over at 0 lives, restart gives 3 lives again.
     /// It also saves a game camera screenshot (play.png) after one second of play.
     /// </summary>
@@ -113,7 +113,7 @@ namespace Nexus.EditorTools
             Check(bug.transform.position == frozenAt && bug.IsFrozen, "Bug stays frozen");
             yield return 0.8f;
             Check(!bug.IsFrozen, "Bug unfreezes after 2 seconds");
-            bug.ResetToSpawn(); // far from Pac-Man again before the lives checks
+            bug.ResetToSpawn(); // far from PC Man again before the lives checks
             yield return 0.9f;
             Check(blast.CooldownLeft <= 0f, "cooldown over after 3 seconds");
             bug.ResetToSpawn();
@@ -125,9 +125,9 @@ namespace Nexus.EditorTools
             bug.transform.position = player.transform.position;
             yield return 0.05f;
             Check(gm.Lives == 2, $"hit removes one life (has {gm.Lives})");
-            Check(player.CurrentCell == level.PlayerStart, $"Pac-Man back at P {level.PlayerStart} (is {player.CurrentCell})");
+            Check(player.CurrentCell == level.PlayerStart, $"PC Man back at P {level.PlayerStart} (is {player.CurrentCell})");
             Check(bug.CurrentCell == bug.SpawnCell, $"Bug back at spawn {bug.SpawnCell} (is {bug.CurrentCell})");
-            Check(lives.IsInvulnerable, "Pac-Man is invulnerable after the hit");
+            Check(lives.IsInvulnerable, "PC Man is invulnerable after the hit");
             Check(gm.CoresCollected == cores, $"collected cores stay ({gm.CoresCollected}/{cores})");
 
             // Blinking and invulnerability
@@ -139,7 +139,7 @@ namespace Nexus.EditorTools
             Check(!lives.IsInvulnerable, $"invulnerability ends after {lives.invulnerableTime} seconds");
             bool allVisible = true;
             foreach (var r in player.GetComponentsInChildren<Renderer>()) allVisible &= r.enabled;
-            Check(allVisible, "Pac-Man visible again after blinking");
+            Check(allVisible, "PC Man visible again after blinking");
 
             // Two more hits -> game over
             bug.transform.position = player.transform.position;

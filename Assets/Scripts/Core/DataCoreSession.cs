@@ -5,8 +5,8 @@ namespace Nexus
     /// <summary>
     /// Level 4 Data Core v2 (11 Dec): the reactor hall and the 4 sector rooms are separate maps in the same scene
     /// (the scene is reloaded with another layout, like the Level 1 sections). This keeps what must survive the reload:
-    /// which map is loaded, which sectors are done, the score and energy, and where Pac-Man comes back to.
-    /// Every map gives Pac-Man his own 3 lives (user: "each room its own 3 lives").
+    /// which map is loaded, which sectors are done, the score and energy, and where PC Man comes back to.
+    /// Every map gives PC Man his own 3 lives (user: "each room its own 3 lives").
     /// </summary>
     public static class DataCoreSession
     {
@@ -18,7 +18,7 @@ namespace Nexus
         /// <summary>What the player had when this map was entered (a retry after Game Over starts from here).</summary>
         public static int Score;
         public static float Energy;
-        /// <summary>Hall: the sector Pac-Man just came back from (he arrives at its portal), -1 = the start.</summary>
+        /// <summary>Hall: the sector PC Man just came back from (he arrives at its portal), -1 = the start.</summary>
         public static int ArriveFrom = -1;
         /// <summary>True while the next load is a portal arrival (DataCorePower plays the arrival).</summary>
         public static bool Transit;

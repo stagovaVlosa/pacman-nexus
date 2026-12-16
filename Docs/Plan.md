@@ -1,15 +1,15 @@
-# PAC-MAN: NEXUS — 8-week plan
+# PC MAN – NEXUS — 8-week plan
 
-Design: `Docs/GDD.md` + `Docs/ConceptArt.png`. Pac-Man = robot (`Docs/PacManRobot_Design.md`).
+Design: `Docs/GDD.md` + `Docs/ConceptArt.png`. PC Man = robot (`Docs/PacManRobot_Design.md`).
 Progress and decisions: `Docs/Progress.md`. Every new chat reads these three files first.
 
 ## How we work
 - One Claude edits the project at a time: Claude in the Claude app, linked to this computer. It edits the scripts, runs Unity, plays and checks screenshots. Claude Code in VS Code only if the app is unavailable, never both at the same time.
 - Every step ends with a test in Play mode. "Done" means tested; anything untested is called untested.
 - Visibility rules checked in every level:
-  1. Pac-Man and every Bug are always visible: silhouette through buildings, buildings in front of them fade.
+  1. PC Man and every Bug are always visible: silhouette through buildings, buildings in front of them fade.
   2. Nothing moves through walls: movement stays on the grid (already true).
-  3. Camera always shows at least 5 cells around Pac-Man.
+  3. Camera always shows at least 5 cells around PC Man.
   4. Minimap matches the real maze.
 
 ## To install (the user installs; Claude chooses and sets up)
@@ -20,8 +20,8 @@ Progress and decisions: `Docs/Progress.md`. Every new chat reads these three fil
 
 ## Weeks
 1. Foundation: fix Unity MCP, lock Level 1 gameplay, add the visibility rules (silhouettes, fading, camera), automatic play test (`NexusPlayTests`).
-2. Level 1 look: city kit, neon, lighting, fog, particles. Pac-Man robot polish, BYTE as in GDD 3.2, Hunter Bug model.
-3. Intro (lab awakening, BYTE meets Pac-Man), main menu, pause, game over, level complete, proper HUD and minimap, music and sound.
+2. Level 1 look: city kit, neon, lighting, fog, particles. PC Man robot polish, BYTE as in GDD 3.2, Hunter Bug model.
+3. Intro (lab awakening, BYTE meets PC Man), main menu, pause, game over, level complete, proper HUD and minimap, music and sound.
 4. Level 2 Skyline Zone (+ Sentinel).
 5. Level 3 Underground Transit Maze (+ Glitch).
 6. Level 4 Data Core (+ Interceptor).

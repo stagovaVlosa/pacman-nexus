@@ -11,9 +11,9 @@ namespace Nexus
     /// letterbox, glitch transitions, synthesised sound (IntroAudio).
     ///  1. Cold open: shots of the real Neon District (aerial, street dolly, crane), the city blacks out,
     ///     a Hunter in the dark, SYSTEM FAILURE.
-    ///  2. Lab: macro shots of Pac-Man in his pod while the terminal reboots him, ONLINE hit, pod opens,
-    ///     low hero shot, BYTE's three lines, Pac-Man launches up.
-    ///  3. Title slam: the city's lights switch on in a wave from Pac-Man, PAC-MAN / NEXUS logo hit.
+    ///  2. Lab: macro shots of PC Man in his pod while the terminal reboots him, ONLINE hit, pod opens,
+    ///     low hero shot, BYTE's three lines, PC Man launches up.
+    ///  3. Title slam: the city's lights switch on in a wave from PC Man, PC MAN / NEXUS logo hit.
     ///  4. Know your enemy: "rival" cards, one Bug at a time (live 3D model, class, powers, stats, weakness),
     ///     then the classified Bugs of later districts.
     ///  5. Select district: five city cards (playable / locked / signal lost). ENTER starts, camera swoops down.
@@ -27,7 +27,7 @@ namespace Nexus
         string capTag, capLine; float capStart = -10f;
         string centerText; float centerStart; Color centerColor = Color.white;
         float titleStart = -1f, titleFade = 1f;
-        string titleMain = "PAC-MAN", titleSecond = "NEXUS", titleThird = "T H E     L O S T     C I T Y";
+        string titleMain = "PC MAN", titleSecond = "NEXUS", titleThird = "T H E     L O S T     C I T Y";
         int rosterIndex = -1; float rosterStart;
         float menuAlpha, menuStart, shakeAt = -10f, selectAt = -10f;
         int selected;

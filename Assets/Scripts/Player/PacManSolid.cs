@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Nexus
 {
     /// <summary>
-    /// Clear, solid 3D Pac-Man: a glossy yellow sphere whose two halves (left/right) open and close
+    /// Clear, solid 3D PC Man: a glossy yellow sphere whose two halves (left/right) open and close
     /// around the vertical axis, so the mouth is visible from the top-down camera.
     /// A dark sphere inside shows as the mouth. Faces +Z (PlayerMovement turns the whole object).
     /// </summary>

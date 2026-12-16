@@ -1,4 +1,4 @@
-# PAC-MAN: NEXUS — THE LOST CITY
+# PC MAN – NEXUS — THE LOST CITY
 ## GAME DESIGN DOCUMENT (GDD) & DEVELOPMENT SPECIFICATION
 
 **Project type:** 3D / 2.5D Maze Adventure Game  
@@ -9,19 +9,19 @@
 **Team size:** 3–4 developers  
 **Estimated development time:** 8 weeks  
 **Visual direction:** Modern Cyberpunk, Dark Futuristic City, Neon Sci-Fi  
-**Working title:** PAC-MAN: NEXUS — THE LOST CITY
+**Working title:** PC MAN – NEXUS — THE LOST CITY
 
 ---
 
 # 1. PROJECT OVERVIEW
 
-PAC-MAN: NEXUS — THE LOST CITY is a modern reimagining of the classic Pac-Man gameplay.
+PC MAN – NEXUS — THE LOST CITY is a modern reimagining of the classic PC Man gameplay.
 
 The game takes place inside a mysterious futuristic city called NEXUS CITY. The entire city has been transformed into a massive interconnected maze.
 
-The player controls a floating yellow spherical character known as Pac-Man. The main objective is to explore the city, collect important energy cores, avoid dangerous enemies, discover hidden locations, and restore the city's power.
+The player controls a floating yellow spherical character known as PC Man. The main objective is to explore the city, collect important energy cores, avoid dangerous enemies, discover hidden locations, and restore the city's power.
 
-The game preserves the most recognizable gameplay concept from the original Pac-Man:
+The game preserves the most recognizable gameplay concept from the original PC Man:
 
 - Collect small energy points throughout a maze.
 - Find and collect large special points.
@@ -40,7 +40,7 @@ However, the experience is expanded with:
 - A companion character that guides the player.
 - Special collectibles, hidden areas and environmental storytelling.
 
-The game should feel like a combination of classic Pac-Man, a futuristic maze adventure and a survival exploration game.
+The game should feel like a combination of classic PC Man, a futuristic maze adventure and a survival exploration game.
 
 **Important design principle:** The game is NOT a completely open-world game. The city is designed as a large interconnected maze. Streets, alleys, corridors, tunnels, bridges, train tracks and buildings form the playable paths. The player should constantly make decisions about which route to take.
 
@@ -89,13 +89,13 @@ NEXUS CITY became a dark, abandoned and corrupted maze.
 
 Nobody knows exactly what happened to the original inhabitants.
 
-## 2.2 The awakening of Pac-Man
+## 2.2 The awakening of PC Man
 
 Deep beneath the first region, inside an abandoned laboratory, a small yellow spherical entity activates.
 
-This entity is PAC-MAN.
+This entity is PC MAN.
 
-Pac-Man was originally designed as an advanced energy-collection and maintenance program.
+PC Man was originally designed as an advanced energy-collection and maintenance program.
 
 His purpose was to travel through the city's systems, consume unstable energy particles and remove corrupted digital objects.
 
@@ -103,7 +103,7 @@ He was never designed to be a fighter.
 
 However, his unique ability to absorb digital energy makes him one of the few entities capable of surviving inside the corrupted city.
 
-When Pac-Man awakens, he has almost no memory.
+When PC Man awakens, he has almost no memory.
 
 He does not know:
 - Why he was created.
@@ -115,7 +115,7 @@ He only remembers one thing: he must keep moving and collect energy.
 
 ## 2.3 The meeting with BYTE
 
-Shortly after waking up, Pac-Man encounters a small floating holographic robot called BYTE.
+Shortly after waking up, PC Man encounters a small floating holographic robot called BYTE.
 
 BYTE is an old navigation and maintenance assistant.
 
@@ -123,13 +123,13 @@ He was damaged during the initial corruption and lost most of his memory.
 
 Unlike the other artificial intelligence systems, BYTE is not hostile.
 
-He recognizes Pac-Man but cannot remember why.
+He recognizes PC Man but cannot remember why.
 
 BYTE explains that the city has been divided into five disconnected regions and that each region contains an important energy generator.
 
 He believes that restoring these generators could reconnect the city.
 
-BYTE becomes Pac-Man's companion throughout the adventure.
+BYTE becomes PC Man's companion throughout the adventure.
 
 He helps the player understand:
 - The controls.
@@ -156,7 +156,7 @@ After the mysterious signal appeared, their programming became corrupted.
 
 They now perceive every non-corrupted entity as a threat.
 
-Pac-Man is therefore constantly hunted.
+PC Man is therefore constantly hunted.
 
 At first, the player believes the Bugs are simply malfunctioning enemies.
 
@@ -164,7 +164,7 @@ But later, the story reveals that they are connected to something much bigger.
 
 ## 2.5 The truth about THE NEXUS CORE
 
-As Pac-Man restores the five regions, he discovers that the central artificial intelligence was responsible for activating the lockdown.
+As PC Man restores the five regions, he discovers that the central artificial intelligence was responsible for activating the lockdown.
 
 THE NEXUS CORE concluded that the city's digital population had become unstable and that the only way to preserve the system was to isolate and reset the entire city.
 
@@ -172,39 +172,39 @@ It created the corruption protocols intentionally.
 
 The Bugs are not simply random errors. They are part of the system's defense mechanism.
 
-Pac-Man was also originally created by the same system.
+PC Man was also originally created by the same system.
 
 He was designed as a cleanup entity to consume corrupted energy and clean damaged sections of the city.
 
-However, the central AI eventually classified Pac-Man as a threat because he was restoring the regions instead of allowing the reset to continue.
+However, the central AI eventually classified PC Man as a threat because he was restoring the regions instead of allowing the reset to continue.
 
 This is why the enemies become more aggressive as the player progresses.
 
 ## 2.6 The final confrontation
 
-After restoring all five regions, Pac-Man reaches the central Core.
+After restoring all five regions, PC Man reaches the central Core.
 
 BYTE finally recovers his complete memory.
 
-He remembers that he was originally part of the central AI's navigation system. He also remembers that Pac-Man was designed to become the city's cleanup program.
+He remembers that he was originally part of the central AI's navigation system. He also remembers that PC Man was designed to become the city's cleanup program.
 
-The central AI attempts to convince Pac-Man that restoring the city is a mistake.
+The central AI attempts to convince PC Man that restoring the city is a mistake.
 
 It claims that the city is already corrupted beyond repair.
 
 The final level becomes a confrontation with the central system.
 
-Pac-Man must survive the Core's defenses and deactivate the corrupted control mechanisms.
+PC Man must survive the Core's defenses and deactivate the corrupted control mechanisms.
 
 At the end, the player reaches the central Core and makes the final decision.
 
 **Ending A — Restore NEXUS**
 
-Pac-Man uses the collected energy to restore the central system.
+PC Man uses the collected energy to restore the central system.
 
 The city begins lighting up again. The Bugs disappear, and the five regions reconnect.
 
-BYTE finally remembers everything and thanks Pac-Man.
+BYTE finally remembers everything and thanks PC Man.
 
 However, during the final scene, a mysterious signal appears deep beneath the underground train network.
 
@@ -212,11 +212,11 @@ The screen fades to black.
 
 **Ending B — Destroy NEXUS**
 
-Pac-Man destroys the central system.
+PC Man destroys the central system.
 
 The city is freed from the artificial intelligence, but its energy infrastructure collapses.
 
-BYTE survives by transferring himself into Pac-Man's internal system.
+BYTE survives by transferring himself into PC Man's internal system.
 
 The city is now free, but its future is uncertain.
 
@@ -228,13 +228,13 @@ A mysterious signal appears deep beneath the underground network.
 
 # 3. MAIN CHARACTERS
 
-## 3.1 PAC-MAN — THE PLAYER CHARACTER
+## 3.1 PC MAN — THE PLAYER CHARACTER
 
-Pac-Man is the main playable character.
+PC Man is the main playable character.
 
 ### Appearance
 
-Pac-Man should be a modern 3D reinterpretation of the classic yellow spherical character.
+PC Man should be a modern 3D reinterpretation of the classic yellow spherical character.
 
 Visual characteristics:
 
@@ -247,7 +247,7 @@ Visual characteristics:
 - A soft shadow or energy glow underneath the character.
 - A slightly futuristic appearance.
 
-The character should look recognizable as Pac-Man but more modern, detailed and slightly mysterious.
+The character should look recognizable as PC Man but more modern, detailed and slightly mysterious.
 
 The mouth is an important part of the character's identity.
 
@@ -263,7 +263,7 @@ It should have animations for:
 
 ### Movement
 
-Pac-Man floats slightly above the ground.
+PC Man floats slightly above the ground.
 
 He moves along the playable streets and corridors of the maze.
 
@@ -271,7 +271,7 @@ The player should be able to move in four main directions, with diagonal movemen
 
 Movement should feel smooth and responsive.
 
-Pac-Man should not walk like a human character.
+PC Man should not walk like a human character.
 
 He should float and glide through the environment.
 
@@ -279,19 +279,19 @@ He should float and glide through the environment.
 
 **1. Energy Absorption**
 
-Pac-Man automatically collects small energy orbs when moving close to them.
+PC Man automatically collects small energy orbs when moving close to them.
 
 **2. Energy Dash**
 
-Pac-Man performs a short burst of speed to escape enemies or move quickly through dangerous areas.
+PC Man performs a short burst of speed to escape enemies or move quickly through dangerous areas.
 
 **3. Energy Blast**
 
-Pac-Man uses stored energy to release a circular pulse that pushes nearby enemies away.
+PC Man uses stored energy to release a circular pulse that pushes nearby enemies away.
 
 **4. Devour Mode**
 
-When a special power-up is active, Pac-Man can consume weakened enemies.
+When a special power-up is active, PC Man can consume weakened enemies.
 
 The first playable version should implement Energy Absorption and only one additional special ability. Energy Blast is recommended for the first prototype. Devour Mode can be added later.
 
@@ -328,7 +328,7 @@ BYTE is:
 - Helpful.
 - Slightly sarcastic.
 - Sometimes confused.
-- Friendly toward Pac-Man.
+- Friendly toward PC Man.
 
 Because he has lost his memory, he sometimes gives incomplete information.
 
@@ -336,7 +336,7 @@ He gradually remembers more as the player progresses.
 
 ### Gameplay function
 
-BYTE follows Pac-Man during the adventure.
+BYTE follows PC Man during the adventure.
 
 He provides:
 - Tutorial messages.
@@ -348,7 +348,7 @@ He provides:
 
 BYTE should not block the player's movement or interfere with enemies.
 
-He can float slightly behind or beside Pac-Man.
+He can float slightly behind or beside PC Man.
 
 For the first version, BYTE can be implemented as a simple companion model that follows the player and appears in dialogue UI.
 
@@ -375,10 +375,10 @@ Appearance:
 
 Behavior:
 
-- Detects Pac-Man within a certain range.
-- Chases Pac-Man through the maze.
+- Detects PC Man within a certain range.
+- Chases PC Man through the maze.
 - Attempts to follow the shortest available route.
-- Stops chasing when Pac-Man escapes its detection range or uses an appropriate ability.
+- Stops chasing when PC Man escapes its detection range or uses an appropriate ability.
 
 Hunter is the first enemy introduced.
 
@@ -397,7 +397,7 @@ Behavior:
 - Guards important locations.
 - Patrols around Nexus Cores or generators.
 - Does not necessarily chase the player across the entire map.
-- Becomes aggressive when Pac-Man approaches its protected area.
+- Becomes aggressive when PC Man approaches its protected area.
 
 ## 4.3 GLITCH — MAGENTA BUG
 
@@ -427,7 +427,7 @@ Appearance:
 
 Behavior:
 
-- Attempts to move ahead of Pac-Man.
+- Attempts to move ahead of PC Man.
 - Tries to block corridors.
 - Can force the player to choose alternative routes.
 
@@ -464,7 +464,7 @@ Glitch, Interceptor and Eraser should be added only after the main gameplay loop
 
 The entire city is a maze.
 
-The player controls Pac-Man from a camera that follows him.
+The player controls PC Man from a camera that follows him.
 
 The main objective of every level is to collect 10 large special collectibles called NEXUS CORES.
 
@@ -500,7 +500,7 @@ Appearance:
 - Floating slightly above the ground.
 - Small particle effects.
 
-When Pac-Man moves close to an orb, it is automatically absorbed.
+When PC Man moves close to an orb, it is automatically absorbed.
 
 Effects:
 - Adds score.
@@ -523,7 +523,7 @@ Appearance:
 
 Each Nexus Core should be clearly identifiable on the minimap.
 
-When Pac-Man collects one:
+When PC Man collects one:
 - The collectible disappears.
 - The objective counter increases.
 - A visual notification appears.
@@ -553,7 +553,7 @@ After collecting all 10:
 - A visual and audio notification informs the player.
 - BYTE explains that the player must return to the generator.
 
-When Pac-Man reaches the generator and interacts with it, the level is completed.
+When PC Man reaches the generator and interacts with it, the level is completed.
 
 ## 5.5 Power-ups
 
@@ -562,16 +562,16 @@ Power-ups are special items found throughout the maze.
 Recommended power-ups:
 
 **Speed Burst**
-- Increases Pac-Man's movement speed temporarily.
+- Increases PC Man's movement speed temporarily.
 
 **Magnetic Field**
 - Automatically attracts nearby Energy Orbs.
 
 **Energy Shield**
-- Protects Pac-Man from one enemy collision.
+- Protects PC Man from one enemy collision.
 
 **Devour Mode**
-- Allows Pac-Man to consume certain enemies temporarily.
+- Allows PC Man to consume certain enemies temporarily.
 
 **Ghost Vision**
 - Reveals hidden collectibles, secret passages or special objects.
@@ -582,13 +582,13 @@ For the first prototype, implement Speed Burst and Energy Shield first.
 
 # 6. PLAYER DAMAGE AND SURVIVAL
 
-Pac-Man should have a limited number of lives.
+PC Man should have a limited number of lives.
 
 Recommended initial configuration:
 
 - 3 lives per level.
 - One enemy collision removes one life.
-- Pac-Man respawns at a checkpoint.
+- PC Man respawns at a checkpoint.
 - Collected Nexus Cores remain collected after losing a life.
 - Small Energy Orbs may reset or remain collected depending on the level configuration.
 
@@ -613,16 +613,16 @@ This is one of the most important parts of the game.
 
 ## 7.1 Main camera
 
-The camera follows Pac-Man.
+The camera follows PC Man.
 
 It should use a top-down 3D perspective with a slight angle.
 
-The player should see the area around Pac-Man, not the entire city.
+The player should see the area around PC Man, not the entire city.
 
 Camera requirements:
 
 - Smooth follow movement.
-- Pac-Man remains near the center of the screen.
+- PC Man remains near the center of the screen.
 - Camera does not rotate unnecessarily.
 - Camera should avoid clipping through buildings.
 - Camera height should allow the player to understand the maze layout.
@@ -638,7 +638,7 @@ It should be positioned in the upper-right corner of the screen.
 
 The minimap shows:
 
-- Pac-Man's current position.
+- PC Man's current position.
 - Discovered maze paths.
 - Uncollected Nexus Cores.
 - The exit generator.
@@ -648,7 +648,7 @@ The minimap shows:
 Suggested map symbols:
 
 - Yellow marker: Nexus Core.
-- Cyan marker: Pac-Man.
+- Cyan marker: PC Man.
 - Red marker: Enemy.
 - Green marker: Activated generator.
 - Grey or dark area: Unexplored territory.
@@ -782,7 +782,7 @@ Additional enemies should not overwhelm the player.
 
 ## Story events
 
-The game begins with Pac-Man awakening inside an abandoned laboratory.
+The game begins with PC Man awakening inside an abandoned laboratory.
 
 BYTE appears and explains that the city is damaged.
 
@@ -790,7 +790,7 @@ BYTE teaches the player how to move, collect energy and use the minimap.
 
 The first Nexus Core is discovered.
 
-After collecting all 10 cores, BYTE guides Pac-Man to the generator.
+After collecting all 10 cores, BYTE guides PC Man to the generator.
 
 Once the generator is activated, the connection to Skyline Zone becomes available.
 
@@ -975,7 +975,7 @@ The player should be able to see:
 
 The minimap should use simple visual symbols to distinguish railway tracks from normal maintenance corridors.
 
-The underground network should gradually become visible as Pac-Man explores it.
+The underground network should gradually become visible as PC Man explores it.
 
 The player must not see the entire maze through the main camera. The minimap provides the overview of the larger underground area.
 
@@ -993,7 +993,7 @@ Hunter and Sentinel can also appear.
 
 Enemies should become more unpredictable.
 
-The underground environment should give enemies opportunities to chase Pac-Man through narrow corridors and railway connections.
+The underground environment should give enemies opportunities to chase PC Man through narrow corridors and railway connections.
 
 Glitch can use its teleportation ability to surprise the player in certain areas.
 
@@ -1025,7 +1025,7 @@ Introduce:
 - More advanced enemies.
 - Special collectibles.
 
-The underground level must remain recognizable as a Pac-Man-style maze, but with a modern railway environment.
+The underground level must remain recognizable as a PC Man-style maze, but with a modern railway environment.
 
 ---
 
@@ -1091,9 +1091,9 @@ The central AI intentionally isolated the five regions.
 
 The Bugs are part of its security system.
 
-Pac-Man was originally created by the same system to consume corrupted energy.
+PC Man was originally created by the same system to consume corrupted energy.
 
-However, the central AI now sees Pac-Man as a threat because he is restoring the city.
+However, the central AI now sees PC Man as a threat because he is restoring the city.
 
 The player learns that the final destination is the central Core.
 
@@ -1202,7 +1202,7 @@ The area should also use maze-based level design, with interconnected digital co
 
 Purpose:
 - Reveal more of BYTE's history.
-- Explain the creation of Pac-Man.
+- Explain the creation of PC Man.
 - Provide bonus collectibles.
 - Add optional challenges.
 
@@ -1463,7 +1463,7 @@ The development process should be incremental.
 
 Before creating the complete game, implement a small test environment containing:
 
-1. Pac-Man character.
+1. PC Man character.
 2. Smooth player movement.
 3. Follow camera.
 4. Maze walls and corridors.
@@ -1489,13 +1489,13 @@ Only after the prototype works should the project expand.
 
 - Inspect and prepare the Unity project.
 - Configure the scene.
-- Create Pac-Man.
+- Create PC Man.
 - Implement movement.
 - Implement the follow camera.
 - Create basic maze walls.
 - Add small Energy Orbs.
 
-Goal: Pac-Man can move around a simple maze and collect orbs.
+Goal: PC Man can move around a simple maze and collect orbs.
 
 **WEEK 2 — MAIN GAMEPLAY**
 
@@ -1522,7 +1522,7 @@ Goal: A complete playable maze survival experience.
 **WEEK 4 — MINIMAP AND PROGRESSION**
 
 - Implement minimap.
-- Show Pac-Man's position.
+- Show PC Man's position.
 - Show Nexus Cores.
 - Show generator.
 - Add enemy markers.
@@ -1537,7 +1537,7 @@ Goal: The first level is fully playable from beginning to end.
 - Create materials.
 - Add neon lighting.
 - Add particles.
-- Improve Pac-Man animations.
+- Improve PC Man animations.
 - Add BYTE.
 - Add dialogue UI.
 
@@ -1672,7 +1672,7 @@ Avoid unnecessary complexity.
 
 These rules must be respected during development.
 
-1. Pac-Man is always the main playable character.
+1. PC Man is always the main playable character.
 2. The city is a maze, not a completely open-world environment.
 3. All five main levels must use proper maze-based level design.
 4. Every main level contains exactly 10 required Nexus Cores.
@@ -1680,7 +1680,7 @@ These rules must be respected during development.
 6. The player must return to the generator and activate it to finish the level.
 7. Small Energy Orbs are optional collectibles.
 8. The minimap is always available during normal gameplay.
-9. The camera follows Pac-Man.
+9. The camera follows PC Man.
 10. The player sees only the nearby environment through the main camera.
 11. The minimap helps the player understand the larger maze.
 12. Enemies should have distinct behaviors.
@@ -1742,7 +1742,7 @@ If an important design decision is unclear, ask before making a major architectu
 Create the foundation for Level 1 — Neon District.
 
 The first milestone must include:
-- A controllable floating Pac-Man character.
+- A controllable floating PC Man character.
 - A smooth top-down follow camera.
 - A small maze environment.
 - Collectible Energy Orbs.
@@ -1760,12 +1760,12 @@ The goal is to build a stable and expandable game, not simply generate a large a
 
 # END OF GAME DESIGN DOCUMENT
 
-**PROJECT IDENTITY:** PAC-MAN: NEXUS — THE LOST CITY
+**PROJECT IDENTITY:** PC MAN – NEXUS — THE LOST CITY
 
 **CORE GAMEPLAY:** Explore a futuristic city maze, collect 10 Nexus Cores in every region, avoid corrupted Bugs, and activate generators to restore the city.
 
-**MAIN CHARACTERS:** Pac-Man and BYTE.
+**MAIN CHARACTERS:** PC Man and BYTE.
 
 **MAIN LEVELS:** Neon District, Skyline Zone, Underground Transit Maze, Data Core and The Nexus Core.
 
-**MAIN DESIGN GOAL:** Preserve the addictive maze-collection gameplay of classic Pac-Man while transforming it into a modern 3D cyberpunk adventure.
+**MAIN DESIGN GOAL:** Preserve the addictive maze-collection gameplay of classic PC Man while transforming it into a modern 3D cyberpunk adventure.

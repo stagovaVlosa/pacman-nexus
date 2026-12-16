@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 namespace Nexus
 {
     /// <summary>
-    /// Classic Pac-Man style grid movement:
+    /// Classic PC Man style grid movement:
     /// - moves from cell center to cell center, never through walls
     /// - remembers the next direction you press and turns at the next opening (turn buffer, see turnBufferSeconds);
     ///   the most recently pressed key always wins, even while another arrow is still held
@@ -26,10 +26,10 @@ namespace Nexus
         public Vector2Int CurrentCell => cell;
         public Vector2Int Direction => dir;
         public bool IsMoving => target != cell;
-        /// <summary>The cell Pac-Man is moving into (equals CurrentCell when standing still).</summary>
+        /// <summary>The cell PC Man is moving into (equals CurrentCell when standing still).</summary>
         public Vector2Int TargetCell => target;
         /// <summary>
-        /// The last cell whose centre Pac-Man really reached (PBT9 BUG-01). An instant reverse swaps cell/target,
+        /// The last cell whose centre PC Man really reached (PBT9 BUG-01). An instant reverse swaps cell/target,
         /// so CurrentCell can name a cell he never entered; the Generator uses this instead.
         /// </summary>
         public Vector2Int LastReachedCell { get; private set; }
@@ -153,7 +153,7 @@ namespace Nexus
             }
 
             // 4) Turn buffer: a turn that could not be taken within turnBufferSeconds is forgotten,
-            //    so Pac-Man does not turn unexpectedly much later.
+            //    so PC Man does not turn unexpectedly much later.
             if (!queuedNoExpiry && queued != Vector2Int.zero && queued != dir && dir != Vector2Int.zero
                 && Time.time - queuedAt > turnBufferSeconds)
                 queued = dir;
@@ -205,7 +205,7 @@ namespace Nexus
         }
 
         /// <summary>
-        /// Smart turn: while Pac-Man can keep going straight, a pre-pressed turn is only taken into a real
+        /// Smart turn: while PC Man can keep going straight, a pre-pressed turn is only taken into a real
         /// street (at least 2 open cells in the new direction), never into a 1-cell nook beside the road.
         /// With a wall ahead (or standing still) any opening is taken.
         /// A step sideways into the other lane of a 2-wide street is allowed too (see IsLaneChange).
@@ -220,7 +220,7 @@ namespace Nexus
         }
 
         /// <summary>
-        /// True when the turn only crosses to the parallel lane of a wide street: the cell beside Pac-Man is open,
+        /// True when the turn only crosses to the parallel lane of a wide street: the cell beside PC Man is open,
         /// the street does not continue further sideways, but that lane continues in his current direction.
         /// (A 1-cell nook beside the road does not continue forward, so it is still ignored.)
         /// </summary>
@@ -229,7 +229,7 @@ namespace Nexus
 
         bool IsLaneChange()
         {
-            // 16 Nov this was switched off because the hop made Pac-Man forget the turn. Since 17 Nov the turn stays
+            // 16 Nov this was switched off because the hop made PC Man forget the turn. Since 17 Nov the turn stays
             // queued after the hop (see laneReturn in PickNextTarget), so both work: lane change + turn at the junction.
             if (dir == Vector2Int.zero || queued == dir || queued == -dir || queued == Vector2Int.zero) return false;
             var side = cell + queued;

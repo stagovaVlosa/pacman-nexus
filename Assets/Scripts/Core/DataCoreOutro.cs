@@ -6,13 +6,13 @@ using UnityEngine.InputSystem;
 namespace Nexus
 {
     /// <summary>
-    /// The ending of the game (9 Dec, user: "the outro showing the light coming back, BYTE thanking Pac-Man, and then
-    /// Pac-Man getting another message to restore a whole galaxy"). Starts when the reactor Generator of the final level
+    /// The ending of the game (9 Dec, user: "the outro showing the light coming back, BYTE thanking PC Man, and then
+    /// PC Man getting another message to restore a whole galaxy"). Starts when the reactor Generator of the final level
     /// (Data Core) is activated:
     ///  1. the reactor starts: cage rings spin up, flash, an energy beam shoots into the sky;
     ///  2. the camera follows the beam up and comes down over Nexus City at night: the light spreads out from the Nexus
     ///     spire, ring after ring, district after district (RealisticCity.BuildOutroCity);
-    ///  3. back at the reactor: BYTE thanks Pac-Man;
+    ///  3. back at the reactor: BYTE thanks PC Man;
     ///  4. an INCOMING TRANSMISSION from the Galactic Grid: a thousand worlds have gone dark - restore the galaxy;
     ///  5. up into space: a spiral galaxy with dark worlds in it, "NEXT MISSION: RESTORE THE GALAXY", "TO BE CONTINUED",
     ///     credits. ENTER = play again (Level 1 with the intro), ESC = quit.
@@ -37,15 +37,15 @@ namespace Nexus
 
         static readonly string[] ThanksLines =
         {
-            "You did it, Pac-Man... the reactor is running. Can you feel it? The whole city is breathing again.",
+            "You did it, PC Man... the reactor is running. Can you feel it? The whole city is breathing again.",
             "The Neon District, the Skyline, the old fun park... every light is back on.",
             "When I woke you up in that lab, I didn't know if anything could still be saved.",
-            "Thank you, Pac-Man. From me... and from everyone in Nexus City."
+            "Thank you, PC Man. From me... and from everyone in Nexus City."
         };
 
         static readonly string[] TransmissionLines =
         {
-            "...signal received. Nexus City is back online. Impressive work, Pac-Man.",
+            "...signal received. Nexus City is back online. Impressive work, PC Man.",
             "This is the Galactic Grid. Nexus was not the only city that went dark.",
             "A thousand worlds have lost their light. Their cores are failing, one star system at a time.",
             "Only you can bring them back. Your next mission: restore the whole galaxy."
@@ -256,7 +256,7 @@ namespace Nexus
             }
             if (skip) goto End;
 
-            // 4. BYTE thanks Pac-Man (back at the reactor, the beam still blazing)
+            // 4. BYTE thanks PC Man (back at the reactor, the beam still blazing)
             capTag = capLine = null;
             {
                 var pac = player != null ? player.position : reactor + new Vector3(0, 0.5f, -3f);
@@ -302,7 +302,7 @@ namespace Nexus
                 }
                 if (skip) goto End;
                 capTag = capLine = null;
-                yield return Say("BYTE", "A whole galaxy...? Well, you're not going alone, Pac-Man. I'm coming with you!", false, up, t0, 26f);
+                yield return Say("BYTE", "A whole galaxy...? Well, you're not going alone, PC Man. I'm coming with you!", false, up, t0, 26f);
                 if (skip) goto End;
             }
 
@@ -444,7 +444,7 @@ namespace Nexus
             return root;
         }
 
-        /// <summary>The Galactic Grid's message: a small violet hologram of the galaxy that unfolds above Pac-Man and BYTE.</summary>
+        /// <summary>The Galactic Grid's message: a small violet hologram of the galaxy that unfolds above PC Man and BYTE.</summary>
         Transform BuildHologram(Vector3 pos)
         {
             var root = new GameObject("GalaxyHologram").transform;
@@ -606,7 +606,7 @@ namespace Nexus
             {
                 float a = Mathf.Clamp01((Time.time - titleStart) / 1.2f);
                 Box(new Rect(0, H * 0.22f, W, H * 0.58f), new Color(0f, 0f, 0.02f, 0.55f * a));
-                Label(new Rect(0, H * 0.26f, W, H * 0.05f), Spaced("PAC-MAN: NEXUS"), sTop, a);
+                Label(new Rect(0, H * 0.26f, W, H * 0.05f), Spaced("PC MAN – NEXUS"), sTop, a);
                 Label(new Rect(0, H * 0.31f, W, H * 0.09f), "THE LOST CITY", sBig, a);
                 Label(new Rect(0, H * 0.45f, W, H * 0.04f), Spaced("A GAME BY"), sSmall, a * 0.8f);
                 for (int i = 0; i < Credits.Length; i++)

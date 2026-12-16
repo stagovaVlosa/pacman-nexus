@@ -406,10 +406,10 @@ namespace Nexus
             return tex;
         }
 
-        /// <summary>Yellow disc with a wedge cut out (Pac-Man seen from above), drawn into a small texture.</summary>
+        /// <summary>Yellow disc with a wedge cut out (PC Man seen from above), drawn into a small texture.</summary>
         /// <summary>
-        /// Lives as "Life Cores": hexagonal energy cells with Pac-Man's silhouette inside.
-        /// Remaining cells glow yellow (Pac-Man's colour) and pulse; the frame uses the level accent.
+        /// Lives as "Life Cores": hexagonal energy cells with PC Man's silhouette inside.
+        /// Remaining cells glow yellow (PC Man's colour) and pulse; the frame uses the level accent.
         /// A lost cell flashes red, cracks and fades out, leaving a dim empty frame. The last cell blinks red.
         /// </summary>
         void DrawLifeCores(GameManager gm, Vector2 origin)
@@ -472,7 +472,7 @@ namespace Nexus
             GUI.color = old;
         }
 
-        /// <summary>White pointy-top hexagon (tinted when drawn): filled with Pac-Man's silhouette, or only its outline.</summary>
+        /// <summary>White pointy-top hexagon (tinted when drawn): filled with PC Man's silhouette, or only its outline.</summary>
         static Texture2D MakeHex(bool filled)
         {
             const int W = 52, H = 60;
@@ -489,7 +489,7 @@ namespace Nexus
                     {
                         float a = Mathf.Clamp01(R - 2f - d);
                         float shade = 0.92f + 0.08f * (1f - (y / (float)H));
-                        // Pac-Man silhouette in the middle (darker), mouth to the right
+                        // PC Man silhouette in the middle (darker), mouth to the right
                         float cx = x - W / 2f + 0.5f, cy = y - H / 2f + 0.5f;
                         float pr = Mathf.Sqrt(cx * cx + cy * cy);
                         float ang = Mathf.Abs(Mathf.Atan2(cy, cx)) * Mathf.Rad2Deg;
@@ -712,7 +712,7 @@ namespace Nexus
             GUI.matrix = savedMatrix;
         }
 
-        /// <summary>Lives: small yellow Pac-Man icons; a lost one flashes red and shrinks away, the last one blinks.</summary>
+        /// <summary>Lives: small yellow PC Man icons; a lost one flashes red and shrinks away, the last one blinks.</summary>
         void DrawCleanLives(GameManager gm, Vector2 o)
         {
             if (lastLives < 0) lastLives = gm.Lives;
@@ -728,7 +728,7 @@ namespace Nexus
                 if (alive)
                 {
                     float a = gm.Lives == 1 ? 0.55f + 0.45f * Mathf.Sin(Time.time * 7f) : 1f;
-                    GUI.color = new Color(1f, 1f, 1f, a);   // the icon itself is Pac-Man yellow
+                    GUI.color = new Color(1f, 1f, 1f, a);   // the icon itself is PC Man yellow
                     GUI.DrawTexture(r, lifeIcon);
                 }
                 else if (justLost)

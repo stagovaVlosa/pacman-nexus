@@ -6,9 +6,9 @@ namespace Nexus
     /// Round minimap in the top-right corner, built from the LevelBuilder grid.
     /// revealAll (default, user decision 10 Nov): whole city, all cores and all Bugs visible from the start.
     /// With revealAll off it works as fog of war:
-    /// - Every cell starts hidden. Cells within revealRadius of Pac-Man become discovered and stay discovered.
-    /// - Shows discovered streets and buildings, Pac-Man, Nexus Cores in discovered cells (gone once collected),
-    ///   Bugs only on discovered cells within sightRadius of Pac-Man right now, and the Generator always.
+    /// - Every cell starts hidden. Cells within revealRadius of PC Man become discovered and stay discovered.
+    /// - Shows discovered streets and buildings, PC Man, Nexus Cores in discovered cells (gone once collected),
+    ///   Bugs only on discovered cells within sightRadius of PC Man right now, and the Generator always.
     /// The maze is drawn into a small texture that is redrawn only when new cells are discovered;
     /// the icons are drawn on top every frame. Added automatically by GameHUD.
     /// </summary>
@@ -19,9 +19,9 @@ namespace Nexus
 
         [Tooltip("Show the whole city, all Nexus Cores and all Bugs from the start (no fog of war)")]
         public bool revealAll = true;
-        [Tooltip("Cells closer than this to Pac-Man become discovered")]
+        [Tooltip("Cells closer than this to PC Man become discovered")]
         public float revealRadius = 3f;
-        [Tooltip("Bugs are shown when they are on a discovered cell closer than this to Pac-Man")]
+        [Tooltip("Bugs are shown when they are on a discovered cell closer than this to PC Man")]
         public float sightRadius = 10f;
         [Tooltip("Minimap diameter as a fraction of the screen height")]
         public float sizeOfScreen = 0.3f;
@@ -76,7 +76,7 @@ namespace Nexus
             diamondTex = MakeShape(32, (x, y) => 1f - (Mathf.Abs(x) + Mathf.Abs(y)));          // diamond
             discTex = MakeShape(128, (x, y) => 1f - new Vector2(x, y).magnitude);              // background
             ringTex = MakeShape(128, (x, y) => 0.03f - Mathf.Abs(new Vector2(x, y).magnitude - 0.96f)); // border
-            // Pac-Man icon (17 Nov): real Pac-Man shape with a mouth facing +x, so he never looks like a core or a fruit dot
+            // PC Man icon (17 Nov): real PC Man shape with a mouth facing +x, so he never looks like a core or a fruit dot
             pacOpenTex = MakePacMan(64, 38f);
             pacHalfTex = MakePacMan(64, 12f);
             smallRingTex = MakeShape(64, (x, y) => 0.09f - Mathf.Abs(new Vector2(x, y).magnitude - 0.85f));
@@ -182,7 +182,7 @@ namespace Nexus
                 DrawIcon(map, cellPx, level.GeneratorCell, 1.7f, diamondTex);
             }
 
-            // Bugs on discovered cells near Pac-Man
+            // Bugs on discovered cells near PC Man
             var player = PlayerMovement.Instance;
             if (player != null)
             {
@@ -228,7 +228,7 @@ namespace Nexus
                     DrawIcon(map, cellPx, cp, 2.2f * pulse, diamondTex);
                 }
 
-                // Pac-Man on top (17 Nov): Pac-Man shape facing his direction, chomping, white outline
+                // PC Man on top (17 Nov): PC Man shape facing his direction, chomping, white outline
                 // and a pulsing white ring, clearly bigger than cores and fruits
                 var p = WorldToGrid(player.transform.position);
                 float ringPulse = Mathf.Repeat(Time.time * 1.2f, 1f);
@@ -242,7 +242,7 @@ namespace Nexus
                 Vector2 center = new Vector2(map.x + (p.x + 0.5f) * cellPx, map.y + (p.y + 0.5f) * cellPx);
                 if (clean)
                 {
-                    // 21 Nov: "you" = white round badge with a dark edge and Pac-Man inside, clearly not a core or fruit
+                    // 21 Nov: "you" = white round badge with a dark edge and PC Man inside, clearly not a core or fruit
                     float b = size * 1.5f;
                     GUI.color = Color.black;
                     GUI.DrawTexture(new Rect(center.x - b * 0.58f, center.y - b * 0.58f, b * 1.16f, b * 1.16f), dotTex);
@@ -423,7 +423,7 @@ namespace Nexus
             return tex;
         }
 
-        /// <summary>White Pac-Man disc with a wedge mouth facing +x (halfMouthDeg = half the mouth opening).</summary>
+        /// <summary>White PC Man disc with a wedge mouth facing +x (halfMouthDeg = half the mouth opening).</summary>
         static Texture2D MakePacMan(int size, float halfMouthDeg)
         {
             float half = halfMouthDeg * Mathf.Deg2Rad;

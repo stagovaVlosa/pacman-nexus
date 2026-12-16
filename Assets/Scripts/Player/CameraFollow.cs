@@ -3,10 +3,10 @@ using UnityEngine;
 namespace Nexus
 {
     /// <summary>
-    /// Angled camera that smoothly follows Pac-Man. Never rotates.
+    /// Angled camera that smoothly follows PC Man. Never rotates.
     /// ~63° down and far enough to see at least 5-6 cells in every direction, and it leads a little
-    /// in the direction Pac-Man is moving (look-ahead) so you see where you are going.
-    /// BuildingFader makes buildings in front of Pac-Man see-through.
+    /// in the direction PC Man is moving (look-ahead) so you see where you are going.
+    /// BuildingFader makes buildings in front of PC Man see-through.
     /// </summary>
     public class CameraFollow : MonoBehaviour
     {

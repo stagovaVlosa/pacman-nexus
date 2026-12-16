@@ -11,24 +11,24 @@ namespace Nexus
     public enum ChaseRule { GreedyEuclidean, GreedyManhattan, ShortestPath }
 
     /// <summary>
-    /// A Bug (corrupted drone enemy). Moves cell to cell like Pac-Man, always slower than him (4.5).
-    /// - Chaser    ('H'):  follows the shortest maze route to Pac-Man (BFS), wherever he is.
+    /// A Bug (corrupted drone enemy). Moves cell to cell like PC Man, always slower than him (4.5).
+    /// - Chaser    ('H'):  follows the shortest maze route to PC Man (BFS), wherever he is.
     /// - Patroller ('1'-'9', two cells with the same digit): walks back and forth between them.
-    /// - Blocker   ('B'):  guards the area around its post; chases only when Pac-Man comes within
+    /// - Blocker   ('B'):  guards the area around its post; chases only when PC Man comes within
     ///                     alertRange cells, gives up when he leaves the territory and walks back.
     /// - Sentinel  ('S'):  GDD 4.2, purple guardian (Level 2+). Guards the Nexus Core nearest to its spawn by
     ///                     patrolling back and forth THROUGH it (between two cells ~4 steps away on opposite sides),
-    ///                     so the core is free while it is away. Attacks when Pac-Man comes within alertRange
+    ///                     so the core is free while it is away. Attacks when PC Man comes within alertRange
     ///                     and gives up once he leaves the territory around the core (never camps on the core).
     /// Touching a Bug costs a life (handled by PlayerLives).
-    /// Devour Mode (PlayerPowers): every Bug turns blue (IsVulnerable), turns around, runs away from Pac-Man at about half
+    /// Devour Mode (PlayerPowers): every Bug turns blue (IsVulnerable), turns around, runs away from PC Man at about half
     /// speed and can be eaten; an eaten Bug disappears (IsEaten) and comes back at its spawn after respawnDelay.
     /// </summary>
     public class BugAI : MonoBehaviour
     {
         public BugType type;
 
-        [Header("Speed (Pac-Man = 4.5)")]
+        [Header("Speed (PC Man = 4.5)")]
         public float speed = 3.6f;
         [Tooltip("Blocker only: speed while chasing")]
         public float chaseSpeed = 3.9f;
@@ -36,15 +36,15 @@ namespace Nexus
         public float turnSpeed = 540f;
 
         [Header("Chaser")]
-        [Tooltip("Hunter chases only when the route to Pac-Man is at most this many cells")]
+        [Tooltip("Hunter chases only when the route to PC Man is at most this many cells")]
         public int chaseRange = 10;
 
         [Header("Blocker")]
-        [Tooltip("Starts chasing when the route to Pac-Man is at most this many cells")]
+        [Tooltip("Starts chasing when the route to PC Man is at most this many cells")]
         public int alertRange = 3;
         [Tooltip("Walks around within this many cells of its post while guarding")]
         public int guardRadius = 2;
-        [Tooltip("Stops chasing when Pac-Man is more than this many cells from the post")]
+        [Tooltip("Stops chasing when PC Man is more than this many cells from the post")]
         public int territoryRadius = 5;
 
         [Header("Devour Mode")]
@@ -63,7 +63,7 @@ namespace Nexus
 
         /// <summary>
         /// PBT 10 (Fantazmat inteligjente): the Hunter's chase rule. Greedy = at every cell take the allowed
-        /// neighbour closest to Pac-Man (Euclidean or Manhattan distance, no U-turn unless dead end, ties U-L-D-R),
+        /// neighbour closest to PC Man (Euclidean or Manhattan distance, no U-turn unless dead end, ties U-L-D-R),
         /// see Enemies/Chase/GreedyChase.cs. ShortestPath = the previous BFS chase. Press M in play to switch.
         /// Detection (chaseRange) still uses the maze route length, so only the step choice changes.
         /// </summary>
@@ -198,7 +198,7 @@ namespace Nexus
             return best;
         }
 
-        /// <summary>Back to the spawn cell after Pac-Man loses a life.</summary>
+        /// <summary>Back to the spawn cell after PC Man loses a life.</summary>
         public void ResetToSpawn() => PlaceAt(spawn);
 
         /// <summary>Puts the Bug on a cell, standing still and not frozen.</summary>
@@ -232,7 +232,7 @@ namespace Nexus
 
         public void EndVulnerable() { vulnerableLeft = 0f; UpdateScaredLook(); }
 
-        /// <summary>Pac-Man ate this Bug: it vanishes (burst effect) and comes back at its spawn later.</summary>
+        /// <summary>PC Man ate this Bug: it vanishes (burst effect) and comes back at its spawn later.</summary>
         public void Eat()
         {
             vulnerableLeft = 0f;
@@ -375,7 +375,7 @@ namespace Nexus
         void ChaserStep()
         {
             var player = PlayerMovement.Instance;
-            // Hunter (GDD 4.1): detects Pac-Man within a range and chases; outside it, it roams the streets
+            // Hunter (GDD 4.1): detects PC Man within a range and chases; outside it, it roams the streets
             if (player != null && TryChase(player.CurrentCell, chaseRange)) return;
             IsChasing = false;
             Wander(null);
@@ -394,7 +394,7 @@ namespace Nexus
             var player = PlayerMovement.Instance;
             if (player != null && territory.Contains(player.CurrentCell))
             {
-                // Start chasing when Pac-Man is close; keep chasing while he stays in the territory
+                // Start chasing when PC Man is close; keep chasing while he stays in the territory
                 int range = IsChasing ? territoryRadius * 2 : alertRange;
                 if (TryChase(player.CurrentCell, range)) return;
             }
@@ -418,7 +418,7 @@ namespace Nexus
             if (!StepToward(sentGoal)) Wander(null);
         }
 
-        /// <summary>Devour Mode: at every cell take the open direction that leads furthest from Pac-Man (no turning back).</summary>
+        /// <summary>Devour Mode: at every cell take the open direction that leads furthest from PC Man (no turning back).</summary>
         void FleeStep()
         {
             IsChasing = false;
@@ -444,12 +444,12 @@ namespace Nexus
 
         // ---------- Helpers ----------
 
-        /// <summary>Moves one step along the shortest route to Pac-Man if it is at most maxDistance cells.</summary>
+        /// <summary>Moves one step along the shortest route to PC Man if it is at most maxDistance cells.</summary>
         bool TryChase(Vector2Int playerCell, int maxDistance)
         {
             if (playerCell == cell)
             {
-                // Already on Pac-Man's cell: wait here until he moves
+                // Already on PC Man's cell: wait here until he moves
                 IsChasing = true;
                 target = cell;
                 return true;
@@ -520,7 +520,7 @@ namespace Nexus
         void AnimateBody()
         {
             if (body == null) return;
-            // Float up and down (offset from Pac-Man so they don't bob in sync)
+            // Float up and down (offset from PC Man so they don't bob in sync)
             body.localPosition = new Vector3(0f, Mathf.Sin(Time.time * 2.5f + spawn.x) * 0.06f, 0f);
             if (dir != Vector2Int.zero)
             {

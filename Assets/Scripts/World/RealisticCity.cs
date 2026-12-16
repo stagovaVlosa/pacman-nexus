@@ -19,7 +19,7 @@ namespace Nexus
     ///  - rooftop clutter (AC units, water tanks, antennas, parapets): from the game camera roofs are most of the view;
     ///  - sidewalks with curbs, sodium street lamps, a few neon signs (accents only);
     ///  - dark moonlit lighting, SSAO, fog, calm bloom, filmic grading and a touch of film grain.
-    /// Pac-Man, the Bugs, the grid and the gameplay are not touched.
+    /// PC Man, the Bugs, the grid and the gameplay are not touched.
     /// </summary>
     public static partial class RealisticCity
     {

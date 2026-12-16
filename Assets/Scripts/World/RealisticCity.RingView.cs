@@ -10,7 +10,7 @@ namespace Nexus
     ///   east  = Data Core (dark factory halls, green power lines)    south = the Ring Line's central station canopy
     ///   centre = the dead Nexus core (dark spire, red core, cyan glass tube ring + orange metro ring around it).
     /// Heights stay low near the edges so the walkways behind them stay visible; every group is a "Building_" child of
-    /// the Walls root, so BuildingFader fades it when it hides Pac-Man or a Bug. Flat glowing labels name the districts.
+    /// the Walls root, so BuildingFader fades it when it hides PC Man or a Bug. Flat glowing labels name the districts.
     /// </summary>
     public static partial class RealisticCity
     {

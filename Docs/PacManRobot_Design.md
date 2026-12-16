@@ -1,8 +1,8 @@
-# Pac-Man robot design (approved direction)
+# PC Man robot design (approved direction)
 
-Pac-Man is a **flying spherical robot** (an energy-collection unit), not a cartoon character.
+PC Man is a **flying spherical robot** (an energy-collection unit), not a cartoon character.
 **No human features at all**: no eyes, brows, lips, tongue or face.
-It keeps the Pac-Man silhouette through a **wedge opening at the front** (like a pie with a slice missing),
+It keeps the PC Man silhouette through a **wedge opening at the front** (like a pie with a slice missing),
 clearly visible from the top-down game camera.
 
 Interactive reference built in three.js: `Docs/PacManRobot_Reference.html`

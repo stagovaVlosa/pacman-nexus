@@ -7,7 +7,7 @@ namespace Nexus
     /// <summary>
     /// ESC pauses the game: Resume / Restart region / Quit, plus the controls.
     /// Time stops while paused (Time.timeScale = 0) and GameManager.IsPlaying is false,
-    /// so Pac-Man, the Bugs and the power-up timers all wait.
+    /// so PC Man, the Bugs and the power-up timers all wait.
     /// Created automatically in every scene; no setup needed.
     /// </summary>
     public class PauseMenu : MonoBehaviour

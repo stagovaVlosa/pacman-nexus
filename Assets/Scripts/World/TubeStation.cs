@@ -7,7 +7,7 @@ namespace Nexus
     /// it stands on the 'G' cell instead of the Generator:
     ///  - locked (dim red rings) until every Nexus Core of the section is collected;
     ///  - then it opens: rings turn cyan, a light comes on and the HUD says so;
-    ///  - Pac-Man reaching it with all cores completes the section; the HUD asks for ENTER and
+    ///  - PC Man reaching it with all cores completes the section; the HUD asks for ENTER and
     ///    TubeTransit plays the ride to the next section. The player decides when to board.
     /// The arrival tube (sections B, C) is the same shape on the 'P' cell, always open, purely decorative.
     /// The tube rises from the street, bends at the top and runs sideways off the map, above the roofs.
@@ -43,7 +43,7 @@ namespace Nexus
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { Departure = null; Arrival = null; }
 
-        /// <summary>Builds a station on 'cell'. Arrival = the decorative tube Pac-Man comes out of.</summary>
+        /// <summary>Builds a station on 'cell'. Arrival = the decorative tube PC Man comes out of.</summary>
         public static TubeStation Build(LevelBuilder lb, Vector2Int cell, bool arrival)
         {
             var go = new GameObject(arrival ? "ArrivalTube" : "TubeStation");

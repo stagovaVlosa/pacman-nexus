@@ -10,8 +10,8 @@ namespace Nexus
     ///  - The carousel in the middle holds the Generator; a glass tube rises from it through the torn roof.
     ///    Its rings turn from red to cyan once every Nexus Core is collected.
     ///  - Level complete: the power comes back in a wave from the carousel, every light goes steady, the rides start,
-    ///    and Pac-Man rides up the glass tube.
-    /// Also fades the carousel roof while Pac-Man is under it.
+    ///    and PC Man rides up the glass tube.
+    /// Also fades the carousel roof while PC Man is under it.
     /// </summary>
     public class ParkPower : MonoBehaviour
     {
@@ -118,7 +118,7 @@ namespace Nexus
                 tubeGlow.intensity = opened && !off ? 3.5f * openT : 0f;
             }
 
-            // roof see-through while Pac-Man is under it
+            // roof see-through while PC Man is under it
             var player = PlayerMovement.Instance;
             bool under = player != null && FlatDist(player.transform.position) < 2.9f;
             roofAlpha = Mathf.MoveTowards(roofAlpha, under ? 0.18f : 1f, Time.deltaTime * 3f);
@@ -133,7 +133,7 @@ namespace Nexus
                 }
             roofTransparent = seeThrough;
 
-            // finale: Pac-Man rides up the glass tube
+            // finale: PC Man rides up the glass tube
             if (completeAt >= 0f && player != null)
             {
                 float k = Mathf.Clamp01((t - completeAt - 1.2f) / 4f);

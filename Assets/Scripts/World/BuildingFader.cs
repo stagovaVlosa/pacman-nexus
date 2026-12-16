@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Nexus
 {
     /// <summary>
-    /// Makes buildings semi-transparent (~20%) while they stand between the camera and Pac-Man,
+    /// Makes buildings semi-transparent (~20%) while they stand between the camera and PC Man,
     /// the street ahead of him (up to 'aheadCells' in his movement direction) or a Bug,
     /// so the important things are never hidden. Sits on the "Walls" root; every direct child is one building.
     /// Visual only: uses bounding boxes and rays (no physics), the grid is not touched.
@@ -17,7 +17,7 @@ namespace Nexus
     {
         public float fadedAlpha = 0.08f;
         public float fadeSpeed = 5f;      // alpha per second
-        public float checkRadius = 10f;   // only buildings this close to Pac-Man (XZ) are tested
+        public float checkRadius = 10f;   // only buildings this close to PC Man (XZ) are tested
         public int aheadCells = 2;
 
         class Building
@@ -202,14 +202,14 @@ namespace Nexus
 
         void LateUpdate() => Refresh(Time.deltaTime);
 
-        /// <summary>Checks which buildings hide Pac-Man and moves their alpha by up to fadeSpeed * dt.</summary>
+        /// <summary>Checks which buildings hide PC Man and moves their alpha by up to fadeSpeed * dt.</summary>
         public void Refresh(float dt)
         {
             if (cam == null) cam = Camera.main;
             var player = PlayerMovement.Instance;
             if (cam == null || player == null) return;
 
-            // Several points on Pac-Man (center, top, bottom with the hover engine, left, right)
+            // Several points on PC Man (center, top, bottom with the hover engine, left, right)
             Vector3 camPos = cam.transform.position;
             Vector3 target = player.transform.position;
             Vector3 side = cam.transform.right * 0.45f;
@@ -281,7 +281,7 @@ namespace Nexus
                 }
             }
             // Neon rims and signs (not Lit, so no transparent copy) disappear while the building is faded,
-            // otherwise they float in the air and clutter the view around Pac-Man
+            // otherwise they float in the air and clutter the view around PC Man
             bool showGlow = b.alpha > 0.6f;
             for (int i = 0; i < b.renderers.Length; i++)
             {

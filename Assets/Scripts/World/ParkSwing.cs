@@ -5,7 +5,7 @@ namespace Nexus
     /// <summary>
     /// Level 3 Amusement Park (10 Dec, user: "the squeaking sound from the swings"): the abandoned swings sway in the
     /// wind and their rusty chains squeak at the end of each swing. The squeak is synthesised in code (like IntroAudio,
-    /// no audio files) and plays as 3D sound from the swing set, so you only hear it when Pac-Man is near the playground.
+    /// no audio files) and plays as 3D sound from the swing set, so you only hear it when PC Man is near the playground.
     /// </summary>
     public class ParkSwing : MonoBehaviour
     {

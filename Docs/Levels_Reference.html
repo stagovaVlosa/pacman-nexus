@@ -1,4 +1,4 @@
-<title>Pac-Man Nexus Levels</title>
+<title>PC Man – Nexus Levels</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -49,8 +49,8 @@ kbd{font-family:var(--display);background:#17223a;border:1px solid var(--line);b
 
 <div class="wrap">
   <header>
-    <h1><span class="y">PAC-MAN</span> <span class="c">NEXUS</span> · 5 nivelet</h1>
-    <p>I njëjti labirint dhe e njëjta lojë, pesë botë të ndryshme. Kamera është si në lojë. Pac-Man lëviz vetë, ose drejtoje me <kbd>WASD</kbd>.</p>
+    <h1><span class="y">PC MAN</span> <span class="c">NEXUS</span> · 5 nivelet</h1>
+    <p>I njëjti labirint dhe e njëjta lojë, pesë botë të ndryshme. Kamera është si në lojë. PC Man lëviz vetë, ose drejtoje me <kbd>WASD</kbd>.</p>
   </header>
 
   <div class="tabs" role="tablist" id="tabs"></div>
@@ -237,7 +237,7 @@ const THEMES=[
 { name:'Underground Transit', sub:'Niveli 3 · tunele, trena, sekrete', accent:'#ff5a3c',
   bg:0x06080b, fog:[0x0b0f14,.09], amb:[0x3a4250,.55], key:[0x99aacc,.35],
   look:'Metro e braktisur nën qytet: tunele betoni, shina në çdo korridor, trena të vjetër që bllokojnë rrugët, tuba dhe kabllo nëpër mure, llamba të kuqe paralajmëruese dhe drita cyan të dobëta.',
-  maze:['Çdo korridor ka shina hekurudhore','Disa mure janë vagonë treni të braktisur','Errësirë: dritat e Pac-Man-it dhe të llambave e ndriçojnë rrugën'],
+  maze:['Çdo korridor ka shina hekurudhore','Disa mure janë vagonë treni të braktisur','Errësirë: dritat e PC Man-it dhe të llambave e ndriçojnë rrugën'],
   enemies:[['Hunter','e kuqe, ndjek'],['Sentinel','vjollcë, ruan'],['Glitch','magenta, teleportohet']],
   colors:[['#2a2c30','betoni'],['#8a8f98','shinat'],['#ff5a3c','alarm'],['#00d9ff','drita'],['#d9dde4','treni']],
   drones:[[0xff2040,1,'hunter'],[0xa855f7,1.05,'sentinel'],[0xff2bd6,.95,'glitch']],
@@ -421,7 +421,7 @@ const clock=new THREE.Clock();let time=0;
 const tmp=new THREE.Vector3();
 function loop(){
   const dt=Math.min(clock.getDelta(),.05);time+=dt;const anim=reduce?0:1;
-  // Pac-Man
+  // PC Man
   const manual=performance.now()<pacState.manualUntil;
   const [px,pz]=stepEnt(pacState,anim?2.4:0,dt,()=>manual?pacState.queued:null);
   pac.root.position.set(px,0,pz);
@@ -454,7 +454,7 @@ function loop(){
   camPos.lerp(focus.clone().add(V.off),Math.min(1,dt*3));camLook.lerp(focus,Math.min(1,dt*4));
   camera.position.copy(camPos);camera.lookAt(camLook);
   if(Math.abs(camera.fov-V.fov)>.05){camera.fov+=(V.fov-camera.fov)*Math.min(1,dt*4);camera.updateProjectionMatrix();}
-  // fade walls between the camera and Pac-Man (and just in front of him)
+  // fade walls between the camera and PC Man (and just in front of him)
   walls.forEach(g=>{const dz=g.position.z-pz, dx=Math.abs(g.position.x-px);
     const block=!V.fixed&&dz>.3&&dz<3.6&&dx<1.2+dz*.25;
     if(g.userData.faded!==block){g.userData.faded=block;g.traverse(o=>{if(o.isMesh&&o.userData.base)o.material=block?fadeMat(o.userData.base):o.userData.base;});}});

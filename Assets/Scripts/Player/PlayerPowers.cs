@@ -4,13 +4,13 @@ using UnityEngine;
 namespace Nexus
 {
     /// <summary>
-    /// Pac-Man's power-ups (GDD 3.1 Devour Mode, 5.5 Speed Burst / Energy Shield / Magnetic Field).
+    /// PC Man's power-ups (GDD 3.1 Devour Mode, 5.5 Speed Burst / Energy Shield / Magnetic Field).
     ///  - Devour:  like the classic power pellet. Every Bug turns blue, runs away and can be eaten for a few seconds
     ///             (200, 400, 800, 1600 points in a row). Blue Bugs blink white when the time is almost over.
     ///             An eaten Bug flies home and comes back after a few seconds.
     ///  - Speed Burst: faster for a few seconds, with a light trail.
     ///  - Energy Shield: a bubble that absorbs the next Bug hit (the Bug is pushed away and stunned).
-    ///  - Magnet: pulls Energy Orbs within a few cells to Pac-Man.
+    ///  - Magnet: pulls Energy Orbs within a few cells to PC Man.
     /// Losing a life ends Devour, Speed and Magnet (the shield stays until used).
     /// </summary>
     public class PlayerPowers : MonoBehaviour
@@ -69,7 +69,7 @@ namespace Nexus
 
         void BuildEffects()
         {
-            // Speed Burst trail (green light streak behind Pac-Man)
+            // Speed Burst trail (green light streak behind PC Man)
             var trailGo = new GameObject("SpeedTrail");
             trailGo.transform.SetParent(transform, false);
             trail = trailGo.AddComponent<TrailRenderer>();
@@ -81,7 +81,7 @@ namespace Nexus
             trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             trail.emitting = false;
 
-            // Energy Shield bubble (rim glow only, so Pac-Man stays visible inside)
+            // Energy Shield bubble (rim glow only, so PC Man stays visible inside)
             shieldMat = Visuals.Glow(PowerUp.ColorFor(PowerUpType.Shield), 1.4f, 2.5f);
             var bubble = Visuals.Shape(PrimitiveType.Sphere, "ShieldBubble", transform, Vector3.zero, Vector3.one * 1.25f, shieldMat);
             bubble.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -96,7 +96,7 @@ namespace Nexus
             magnetRing.gameObject.SetActive(false);
         }
 
-        /// <summary>Starts a power-up (called by PowerUp when Pac-Man takes it).</summary>
+        /// <summary>Starts a power-up (called by PowerUp when PC Man takes it).</summary>
         public void Activate(PowerUpType type, Vector3 at)
         {
             switch (type)
@@ -141,7 +141,7 @@ namespace Nexus
             return s;
         }
 
-        /// <summary>Uses up the shield if Pac-Man has one. Returns true when a hit was absorbed.</summary>
+        /// <summary>Uses up the shield if PC Man has one. Returns true when a hit was absorbed.</summary>
         public bool ConsumeShield()
         {
             if (!HasShield) return false;
@@ -214,7 +214,7 @@ namespace Nexus
                     magnetMat.SetFloat("_Intensity", ending ? 0.15f : 0.55f + Mathf.Sin(t * 5f) * 0.15f);
                 }
             }
-            // Devour: Pac-Man a little bigger with a soft magenta-white light (calm, 16 Nov: no fast flicker)
+            // Devour: PC Man a little bigger with a soft magenta-white light (calm, 16 Nov: no fast flicker)
             bool devour = DevourActive;
             if (body != null) body.localScale = Vector3.one * (devour ? 1.08f : 1f);
             if (glow != null)

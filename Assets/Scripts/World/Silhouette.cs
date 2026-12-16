@@ -5,7 +5,7 @@ namespace Nexus
 {
     /// <summary>
     /// "X-ray" outline: a sphere slightly larger than the character, drawn ONLY where something
-    /// (a building) is in front of it (shader Nexus/Silhouette, ZTest Greater). So Pac-Man and the
+    /// (a building) is in front of it (shader Nexus/Silhouette, ZTest Greater). So PC Man and the
     /// Bugs never disappear behind buildings; when nothing hides them, the sphere is invisible.
     /// The sphere is bigger than the character so the character never hides its own outline.
     /// </summary>

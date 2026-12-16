@@ -7,7 +7,7 @@ namespace Nexus
     /// Level 3 THE RING LINE (7 Dec): real trains on the main loop track that circles the city. Touching one costs a
     /// life (like a Bug; the Energy Shield absorbs it). Crossing the track becomes a timing challenge: watch the
     /// headlights and the minimap. The loop is the rectangle around all track cells of the layout ('=' and '|').
-    /// Bugs are not affected. Trains run all the time (also before Pac-Man moves), but only hurt while playing.
+    /// Bugs are not affected. Trains run all the time (also before PC Man moves), but only hurt while playing.
     /// </summary>
     public class RingTrain : MonoBehaviour
     {
@@ -22,7 +22,7 @@ namespace Nexus
         readonly List<Vector3> path = new List<Vector3>();
         float length, s;
         readonly List<Transform> cars = new List<Transform>();
-        public float speed = 3.4f;               // cells per second (Pac-Man ~4)
+        public float speed = 3.4f;               // cells per second (PC Man ~4)
         const float CarLen = 1.3f, CarGap = 0.12f;
         const int Cars = 3;
 

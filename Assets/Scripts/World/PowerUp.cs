@@ -7,17 +7,17 @@ namespace Nexus
     {
         /// <summary>The classic power pellet: Bugs turn blue, run away and can be eaten (GDD "Devour Mode").</summary>
         Devour,
-        /// <summary>Pac-Man moves faster for a few seconds (GDD "Speed Burst").</summary>
+        /// <summary>PC Man moves faster for a few seconds (GDD "Speed Burst").</summary>
         SpeedBurst,
         /// <summary>Absorbs one Bug hit (GDD "Energy Shield").</summary>
         Shield,
-        /// <summary>Pulls nearby Energy Orbs to Pac-Man (GDD "Magnetic Field").</summary>
+        /// <summary>Pulls nearby Energy Orbs to PC Man (GDD "Magnetic Field").</summary>
         Magnet
     }
 
     /// <summary>
     /// A power-up item on a street cell (layout: * Devour, &gt; Speed Burst, + Shield, % Magnet;
-    /// when a layout has none, LevelBuilder places a default set). Collected when Pac-Man enters the cell.
+    /// when a layout has none, LevelBuilder places a default set). Collected when PC Man enters the cell.
     /// The look is built in code: neon hologram fruits, every type has its own colour and fruit.
     /// </summary>
     public class PowerUp : MonoBehaviour

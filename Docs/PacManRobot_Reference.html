@@ -1,4 +1,4 @@
-<title>Pac-Man Nexus Preview</title>
+<title>PC Man – Nexus Preview</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -42,11 +42,11 @@ input[type=range]{accent-color:var(--cyan);width:130px}
 
 <div class="wrap">
   <header>
-    <h1><span class="y">PAC-MAN</span> <span class="c">NEXUS</span> · roboti</h1>
-    <p>Pa tipare njeriu, por me siluetën e Pac-Man-it: sfera ndahet në dy gjysma majtas-djathtas që hapen si pykë përpara, dhe brenda duket bërthama e energjisë. Nga lart duket si Pac-Man-i klasik. Tërhiqe me mouse për ta rrotulluar.</p>
+    <h1><span class="y">PC MAN</span> <span class="c">NEXUS</span> · roboti</h1>
+    <p>Pa tipare njeriu, por me siluetën e PC Man-it: sfera ndahet në dy gjysma majtas-djathtas që hapen si pykë përpara, dhe brenda duket bërthama e energjisë. Nga lart duket si PC Man-i klasik. Tërhiqe me mouse për ta rrotulluar.</p>
   </header>
 
-  <div class="stage" id="stage" aria-label="Modeli 3D i robotit Pac-Man">
+  <div class="stage" id="stage" aria-label="Modeli 3D i robotit PC Man">
     <div class="tag">Unit P-01 · Energy Collector</div>
     <div class="hint">Tërhiq për ta rrotulluar</div>
   </div>
@@ -69,7 +69,7 @@ input[type=range]{accent-color:var(--cyan);width:130px}
   <div class="parts">
     <div class="part"><b>Bërthama</b><span>Burimi i energjisë në qendër, me dy unaza xhiroskopi që rrotullohen.</span></div>
     <div class="part"><b>Kabllot</b><span>Lidhin bërthamën me guaskën. Impulset e energjisë lëvizin nëpër to.</span></div>
-    <div class="part"><b>Dy gjysmat</b><span>Guaska ndahet majtas-djathtas rreth një boshti vertikal. Kur hapen, krijojnë pykën e Pac-Man-it dhe thithin energjinë.</span></div>
+    <div class="part"><b>Dy gjysmat</b><span>Guaska ndahet majtas-djathtas rreth një boshti vertikal. Kur hapen, krijojnë pykën e PC Man-it dhe thithin energjinë.</span></div>
     <div class="part"><b>Motori poshtë</b><span>Unazë anti-gravitet me dritë që e mban robotin pezull mbi rrugë.</span></div>
   </div>
   <p class="note">Parapamje në shfletues. Nëse të pëlqen drejtimi, e bëjmë njësoj në Blender dhe e fusim në Unity.</p>
@@ -131,7 +131,7 @@ const COLORS={yellow:{g:0xffc400,e:0x3a2a00,f:0xffb000},gold:{g:0xd99a20,e:0x2a1
 const robot=new THREE.Group();scene.add(robot);
 const R=1;
 
-// two shell halves, left and right, hinged on the vertical axis -> Pac-Man wedge from above
+// two shell halves, left and right, hinged on the vertical axis -> PC Man wedge from above
 // phi: 0 = -X, PI/2 = +Z (front), PI = +X, 3PI/2 = -Z
 const SEAM=THREE.MathUtils.degToRad(3);
 const dirAt=(phi)=>new THREE.Vector3(-Math.cos(phi),0,Math.sin(phi));

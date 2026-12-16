@@ -5,10 +5,10 @@ namespace Nexus
 {
     /// <summary>
     /// The ride through a glass transit tube between two sections of a level (one-city redesign).
-    /// Depart(): after a section is complete and the player pressed ENTER at the station, Pac-Man rises up the
+    /// Depart(): after a section is complete and the player pressed ENTER at the station, PC Man rises up the
     /// shaft, races along the tube above the roofs, the screen fades out with the next section's name and the
     /// scene reloads with the next layout (LevelSession keeps score, energy and lives).
-    /// StartArrival(): at the start of section B / C, Pac-Man comes in along the arrival tube, drops down the
+    /// StartArrival(): at the start of section B / C, PC Man comes in along the arrival tube, drops down the
     /// shaft onto the start cell and the camera settles behind him. Bugs wait for the first key press as usual,
     /// so the player gets a calm moment to look around before moving.
     /// While Busy, GameManager.IsPlaying is false (no movement, no Bugs).
@@ -181,7 +181,7 @@ namespace Nexus
             Destroy(gameObject, 0.1f);
         }
 
-        /// <summary>Skyline elevator (floors go UP: lower deck -> middle deck -> upper road): Pac-Man rises up the glass
+        /// <summary>Skyline elevator (floors go UP: lower deck -> middle deck -> upper road): PC Man rises up the glass
         /// shaft and out of sight towards the floor above, the camera tilting up after him.</summary>
         IEnumerator ElevatorDown(TubeStation st, Transform player, Camera cam, GameManager gm, LevelBuilder lb, int next)
         {
@@ -223,7 +223,7 @@ namespace Nexus
             GameManager.LoadScene(gameObject.scene.path);
         }
 
-        /// <summary>Skyline elevator arrival: Pac-Man comes UP the shaft from the floor below and stops on the start cell.</summary>
+        /// <summary>Skyline elevator arrival: PC Man comes UP the shaft from the floor below and stops on the start cell.</summary>
         IEnumerator ElevatorArrive(TubeStation st, Transform player, Camera cam, CameraFollow follow, LevelBuilder lb)
         {
             Vector3 rest = player.position;

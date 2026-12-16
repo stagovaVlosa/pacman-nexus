@@ -72,7 +72,7 @@ namespace Nexus
 
         /// <summary>
         /// Builds one building on a wall cell (or a filler cell outside the maze).
-        /// Maze buildings are 2-4 high (BuildingFader makes the ones in front of Pac-Man see-through);
+        /// Maze buildings are 2-4 high (BuildingFader makes the ones in front of PC Man see-through);
         /// buildings with a street on their far side stay at the low end of that range.
         /// </summary>
         public static void BuildBuilding(LevelBuilder level, Vector2Int cell, Transform parent, bool filler)
