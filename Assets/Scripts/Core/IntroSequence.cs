@@ -71,12 +71,12 @@ namespace Nexus
                     "The connections between the regions were cut on purpose. This was no accident.",
                     "But the central system was built to protect the city... so why would it do this?",
                     "Careful: purple Sentinels guard the Nexus Cores here. Get too close and they attack.",
-                    "Collect the 10 Cores and bring the Skyline Generator back online!"
+                    "Collect the Cores on all three floors and bring the Skyline Generator back online!"
                 };
                 case 3: return new[]
                 {
                     "The Nexus Fun Park... closed since the blackout. The kids never came back.",
-                    "Only emergency power is left - the lamps flicker and the rides stand frozen in the snow.",
+                    "Only emergency power is left - the lamps flicker and the rides stand frozen.",
                     "The Generator is inside the old carousel in the middle. The glass tube on top leads on.",
                     "Bugs hide between the overgrown hedges, and purple Sentinels guard the far corners.",
                     "Find the 10 Nexus Cores, then get to the carousel and switch the park back on!"
@@ -85,11 +85,11 @@ namespace Nexus
                 {
                     "This is it, PC Man - the Data Core. The reactor that powered all of Nexus City is right in the middle.",
                     "Wait... the reactor glows green. Something is poisoning it - and look, plants are growing out of everything.",
-                    "The Data Core was built into the city's old Bio-Lab. Four lab sectors, 10 Nexus Cores, each behind a portal.",
-                    "Every sector is its own world - and you get three fresh lives in each. Clear one and the next portal opens.",
+                    "The Data Core was built into the city's old Bio-Lab. Four lab sectors, 20 Nexus Cores, each behind a portal.",
+                    "Every sector is its own world - and you only get ONE life in each. Clear one and the next portal opens.",
                     "Find the cores, find out what happened here - then start the reactor. Let's finish this!"
                 };
-                default: return new[] { "A new region. Find the 10 Nexus Cores and restart the Generator!" };
+                default: return new[] { "A new region. Find the Nexus Cores and restart the Generator!" };
             }
         }
 
@@ -117,8 +117,8 @@ namespace Nexus
         static readonly string[] ByteLines =
         {
             "Whoa... you're awake! I'm BYTE, the city's maintenance assistant. At least... I think I am.",
-            "The city AI shut everything down. Five regions, five Generators, all offline.",
-            "The Neon District is right above us. Collect the 10 Nexus Cores and bring them to the Generator.",
+            "The city AI shut everything down. Four regions, four Generators, all offline.",
+            "The Neon District is right above us. Collect the Nexus Cores in all three sections and bring them to the Generator.",
             "And watch out for the Bugs. They used to fix the city... now they hunt anything that moves.",
             "Come on, PC Man. Let's bring the light back!"
         };

@@ -147,7 +147,7 @@ namespace Nexus
                         if (DataCoreSession.ArriveFrom < 0)
                         {
                             Message($"REACTOR HALL  -  {Sector(next)} PORTAL OPEN", 3.5f);
-                            Say($"The 10 Nexus Cores are spread over four lab sectors. The portal to {Sector(next)}, the {level.DcRoomName(next)}, is open - go in!", 7f);
+                            Say($"The {DataCoreSession.CoresTotal} Nexus Cores are spread over four lab sectors. The portal to {Sector(next)}, the {level.DcRoomName(next)}, is open - go in!", 7f);
                         }
                         else
                         {

@@ -452,8 +452,8 @@ namespace Nexus
             GUI.color = new Color(1f, 1f, 1f, ui);
             GUI.Label(new Rect(hx, hy, 600f, 20f), Sp("PC MAN – NEXUS  ·  NEXUS CITY"), bSmall);
             GUI.Label(new Rect(hx - 2f, hy + 18f, 900f, 60f), "SELECT DISTRICT", bHeaderBig);
-            int online = 0; for (int i = 0; i < 5; i++) if (DistrictState(i) == 3) online++;
-            GUI.Label(new Rect(VW - 480f, hy + 30f, 400f, 24f), $"<color=#{HexOf(Visuals.NeonYellow)}>{online}</color> / 5   GENERATORS ONLINE   ·   CITY POWER {online * 20}%", bSmallR);
+            int online = 0; for (int i = 0; i < 4; i++) if (DistrictState(i) == 3) online++;   // 4 playable regions (THE NEXUS has no Generator)
+            GUI.Label(new Rect(VW - 480f, hy + 30f, 400f, 24f), $"<color=#{HexOf(Visuals.NeonYellow)}>{online}</color> / 4   GENERATORS ONLINE   ·   CITY POWER {online * 25}%", bSmallR);
 
             // map frame (grows in)
             float e = Ease(t / 0.5f);
