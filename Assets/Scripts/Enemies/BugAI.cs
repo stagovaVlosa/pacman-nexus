@@ -47,6 +47,12 @@ namespace Nexus
         [Tooltip("Stops chasing when PC Man is more than this many cells from the post")]
         public int territoryRadius = 5;
 
+        [Header("Sentinel (purple)")]
+        [Tooltip("Patrol area: waypoints up to this many steps (route length) from the guarded core. 3-day plan 2.9: was a 2-point route 4 steps out")]
+        public int sentinelPatrolSteps = 14;
+        [Tooltip("Number of waypoints in the patrol loop around the guarded core")]
+        public int sentinelWaypoints = 4;
+
         [Header("Devour Mode")]
         [Tooltip("Speed factor while blue (running away)")]
         public float frightenedSpeed = 0.55f;
@@ -84,7 +90,12 @@ namespace Nexus
             : ColorFor(type);
 
         LevelBuilder level;
-        Vector2Int cell, target, dir, spawn, routeEnd, patrolGoal, post, sentA, sentB, sentGoal;
+        Vector2Int cell, target, dir, spawn, routeEnd, patrolGoal, post, sentGoal;
+        readonly List<Vector2Int> sentLoop = new List<Vector2Int>();
+        int sentIndex;
+        // Sentinels of one level guard different cores where possible (so their patrol areas spread out)
+        static LevelBuilder claimLevel;
+        static readonly HashSet<Vector2Int> claimedCores = new HashSet<Vector2Int>();
         HashSet<Vector2Int> guardArea, territory;
         Transform body;
         float frozenLeft, vulnerableLeft, vulnerableWarning, eatenLeft;
@@ -135,12 +146,12 @@ namespace Nexus
                 case BugType.Blocker: speed = 2.8f; chaseSpeed = 3.6f; break;
                 case BugType.Sentinel: speed = 2.9f; chaseSpeed = 3.5f; break;
             }
-            post = type == BugType.Sentinel ? NearestCore(spawn) : spawn;
+            post = type == BugType.Sentinel ? ClaimNearestCore(spawn) : spawn;
             if (type == BugType.Sentinel) PickSentinelRoute();
             if (type == BugType.Blocker || type == BugType.Sentinel)
             {
                 guardArea = new HashSet<Vector2Int>(GridPath.CellsWithin(level, post, guardRadius)) { post };
-                territory = new HashSet<Vector2Int>(GridPath.CellsWithin(level, post, territoryRadius)) { post };
+                territory = new HashSet<Vector2Int>(GridPath.CellsWithin(level, post, TerritoryRadius)) { post };
             }
             body = transform.Find("Body");
             renderers = GetComponentsInChildren<Renderer>(true);
@@ -157,32 +168,82 @@ namespace Nexus
             PlaceAt(start);
         }
 
-        /// <summary>Two cells 4 steps from the guarded core, as far apart as possible (= on opposite sides).</summary>
+        /// <summary>Sentinel area: the patrol loop plus a margin (the Blocker keeps territoryRadius).</summary>
+        int TerritoryRadius => type == BugType.Sentinel ? Mathf.Max(territoryRadius, sentinelPatrolSteps + 2) : territoryRadius;
+
+        /// <summary>
+        /// Patrol loop around the guarded core (3-day plan 2.9): up to sentinelWaypoints cells about
+        /// sentinelPatrolSteps route-steps from the core, spread as far apart as possible and visited in a circle,
+        /// so the purple Bug sweeps a wide area instead of pacing between two nearby cells.
+        /// </summary>
         void PickSentinelRoute()
         {
             var dist = new Dictionary<Vector2Int, int> { [post] = 0 };
             var queue = new Queue<Vector2Int>();
             queue.Enqueue(post);
-            var ring = new List<Vector2Int>();
+            int maxD = 0;
             while (queue.Count > 0)
             {
                 var c = queue.Dequeue();
-                if (dist[c] == 4) { ring.Add(c); continue; }
+                maxD = Mathf.Max(maxD, dist[c]);
+                if (dist[c] >= sentinelPatrolSteps) continue;
                 foreach (var d in GridPath.Dirs)
                 {
                     var n = c + d;
                     if (level.IsWalkable(n) && !dist.ContainsKey(n)) { dist[n] = dist[c] + 1; queue.Enqueue(n); }
                 }
             }
-            sentA = spawn; sentB = post;
-            int best = -1;
-            for (int i = 0; i < ring.Count; i++)
-                for (int j = i + 1; j < ring.Count; j++)
+            // candidates: the outer half of the patrol area (cores in tight corners have only a few cells at
+            // exactly N steps, so a thin ring would put all waypoints next to each other)
+            int minD = Mathf.Max(3, Mathf.Min(sentinelPatrolSteps, maxD) / 2);
+            var ring = new List<Vector2Int>();
+            foreach (var kv in dist) if (kv.Value >= minD) ring.Add(kv.Key);
+            sentLoop.Clear();
+            if (ring.Count == 0) { sentLoop.Add(post); sentLoop.Add(spawn); }
+            else
+            {
+                // farthest-point sampling: start with the ring cell farthest from the spawn, then keep adding the
+                // cell farthest from all chosen ones
+                var first = ring[0];
+                foreach (var c in ring) if (Manhattan(c, spawn) > Manhattan(first, spawn)) first = c;
+                sentLoop.Add(first);
+                while (sentLoop.Count < Mathf.Max(2, sentinelWaypoints))
                 {
-                    int m = Mathf.Abs(ring[i].x - ring[j].x) + Mathf.Abs(ring[i].y - ring[j].y);
-                    if (m > best) { best = m; sentA = ring[i]; sentB = ring[j]; }
+                    Vector2Int best = first; int bestD = -1;
+                    foreach (var c in ring)
+                    {
+                        int m = int.MaxValue;
+                        foreach (var w in sentLoop) m = Mathf.Min(m, Manhattan(c, w));
+                        if (m > bestD) { bestD = m; best = c; }
+                    }
+                    if (bestD < 4) break;   // the area is too small for more distinct waypoints
+                    sentLoop.Add(best);
                 }
-            sentGoal = sentA;
+                // visit them in a circle around the core (by angle), not zig-zag
+                sentLoop.Sort((a, b) => Mathf.Atan2(a.y - post.y, a.x - post.x).CompareTo(Mathf.Atan2(b.y - post.y, b.x - post.x)));
+                if (sentLoop.Count == 1) sentLoop.Add(post);
+            }
+            sentIndex = 0;
+            sentGoal = sentLoop[0];
+        }
+
+        static int Manhattan(Vector2Int a, Vector2Int b) => Mathf.Abs(a.x - b.x) + Mathf.Abs(a.y - b.y);
+
+        /// <summary>The nearest core no other Sentinel of this level guards yet (falls back to the nearest core).</summary>
+        Vector2Int ClaimNearestCore(Vector2Int from)
+        {
+            if (claimLevel != level) { claimLevel = level; claimedCores.Clear(); }
+            var best = from;
+            int bestD = int.MaxValue;
+            foreach (var c in level.CoreCells)
+            {
+                if (claimedCores.Contains(c)) continue;
+                int d = Manhattan(c, from);
+                if (d < bestD) { bestD = d; best = c; }
+            }
+            if (bestD == int.MaxValue) best = NearestCore(from);
+            claimedCores.Add(best);
+            return best;
         }
 
         /// <summary>The Nexus Core closest to 'from' (Manhattan), or 'from' itself when the level has none.</summary>
@@ -213,7 +274,8 @@ namespace Nexus
             frozenLeft = 0f;
             knockT = 1f;
             patrolGoal = routeEnd;
-            sentGoal = sentA;
+            sentIndex = 0;
+            if (sentLoop.Count > 0) sentGoal = sentLoop[0];
             vulnerableLeft = 0f;
             if (eatenLeft > 0f) { eatenLeft = 0f; SetVisible(true); }
             UpdateScaredLook();
@@ -410,11 +472,11 @@ namespace Nexus
             if (player != null && territory.Contains(player.CurrentCell))
             {
                 // Short alert range, and it gives up sooner than the Blocker
-                int range = IsChasing ? territoryRadius : alertRange;
+                int range = IsChasing ? TerritoryRadius : alertRange;
                 if (TryChase(player.CurrentCell, range)) return;
             }
             IsChasing = false;
-            if (cell == sentGoal) sentGoal = sentGoal == sentA ? sentB : sentA;
+            if (cell == sentGoal && sentLoop.Count > 0) { sentIndex = (sentIndex + 1) % sentLoop.Count; sentGoal = sentLoop[sentIndex]; }
             if (!StepToward(sentGoal)) Wander(null);
         }
 
