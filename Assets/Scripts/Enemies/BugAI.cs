@@ -146,6 +146,10 @@ namespace Nexus
                 case BugType.Blocker: speed = 2.8f; chaseSpeed = 3.6f; break;
                 case BugType.Sentinel: speed = 2.9f; chaseSpeed = 3.5f; break;
             }
+            // 3-day plan 2.10: Bugs get a little faster level by level (all stay slower than PC Man's 4.5)
+            float levelSpeed = level.levelNumber >= 3 ? 1.08f : level.levelNumber == 2 ? 1.04f : 1f;
+            speed *= levelSpeed;
+            chaseSpeed *= levelSpeed;
             post = type == BugType.Sentinel ? ClaimNearestCore(spawn) : spawn;
             if (type == BugType.Sentinel) PickSentinelRoute();
             if (type == BugType.Blocker || type == BugType.Sentinel)
