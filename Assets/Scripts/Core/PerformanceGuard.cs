@@ -33,6 +33,12 @@ namespace Nexus
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Init()
         {
+            // Same frame pacing in every level (3-day plan 1.3): before this nothing capped the frame rate,
+            // so light levels ran far faster than heavy ones and felt different. WebGL is paced by the browser.
+#if !UNITY_WEBGL
+            QualitySettings.vSyncCount = 1;
+            Application.targetFrameRate = 60;
+#endif
             Active = false;
             if (!IsWeakGpu()) return;
             urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
