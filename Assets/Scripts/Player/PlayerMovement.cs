@@ -19,7 +19,7 @@ namespace Nexus
         public float floatHeight = 0.55f;
         public float turnSpeed = 720f;
         [Tooltip("How long a pressed turn is remembered before the next opening (seconds)")]
-        public float turnBufferSeconds = 2.5f;
+        public float turnBufferSeconds = 1.5f;   // 3-day plan 2.3: a pressed turn is remembered for ~1.5 s (was 2.5), every level
         // Lane change (17 Nov): a sideways press on a 2-wide street steps into the other lane AND the turn stays
         // remembered for the next real junction. Always on (no inspector toggle, so an old scene value cannot switch it off).
 

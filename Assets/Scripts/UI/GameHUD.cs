@@ -574,6 +574,16 @@ namespace Nexus
         static string Spaced(string s) => string.Join(" ", s.ToUpper().ToCharArray()).Replace("   ", "    ");
         static string HexOf(Color c) => ColorUtility.ToHtmlStringRGB(c);
 
+        /// <summary>Short name of the current map for the core counter: section / floor letter or Data Core sector; "" for one-map levels.</summary>
+        static string AreaName()
+        {
+            var lb = LevelBuilder.Instance;
+            if (lb == null) return "";
+            if (lb.IsDataCoreRooms) return lb.DcHall ? "REACTOR HALL" : $"SECTOR {lb.DcRoom + 1:00}";
+            if (lb.IsSectioned) return lb.levelNumber == 2 ? $"FLOOR {lb.SectionIndex + 1}" : "SECTION " + lb.SectionLetter;
+            return "";
+        }
+
         /// <summary>Extra x offset of core pip i: a gap after each section's pips (Level 1: 3 | 5 | 7).</summary>
         static float SectionGap(int i)
         {
@@ -612,24 +622,33 @@ namespace Nexus
             GUI.color = Color.white;
             y += 8f;
 
-            // Nexus Cores: big number, small "/10", label and ten pips
-            string cores = gm.CoresShown.ToString();
+            // Nexus Cores (3-day plan 2.6): the big number is THIS map (section, floor, room) - what the player must
+            // collect here; split levels add a small "LEVEL TOTAL" line under the pips.
+            int mapGot = gm.MapCoresCollected, mapNeed = gm.CoresRequired;
+            string cores = mapGot.ToString();
             var bigSize = cBig.CalcSize(new GUIContent(cores));
             GUI.Label(new Rect(x - 2f, y, bigSize.x + 4f, 66f), cores, cBig);
-            GUI.Label(new Rect(x + bigSize.x + 4f, y + 22f, 60f, 30f), "/" + gm.CoresTotal, cDenom);
+            GUI.Label(new Rect(x + bigSize.x + 4f, y + 22f, 60f, 30f), "/" + mapNeed, cDenom);
             float lx = x + bigSize.x + 56f;
-            GUI.Label(new Rect(lx, y + 14f, 200f, 16f), "N E X U S   C O R E S", cLabel);
-            for (int i = 0; i < gm.CoresTotal; i++)
+            string area = AreaName();
+            GUI.Label(new Rect(lx, y + 14f, 320f, 16f), area.Length > 0 ? $"N E X U S   C O R E S   ·   {Spaced(area)}" : "N E X U S   C O R E S", cLabel);
+            for (int i = 0; i < mapNeed; i++)
             {
-                // sections: a small gap between the pips of each section (3 | 5 | 7)
-                var pr = new Rect(lx + i * 15f + SectionGap(i), y + 36f, 11f, 11f);
-                bool got = i < gm.CoresShown;
-                bool newest = got && i == gm.CoresShown - 1;
+                var pr = new Rect(lx + i * 15f, y + 36f, 11f, 11f);
+                bool got = i < mapGot;
+                bool newest = got && i == mapGot - 1;
                 float pulse = newest ? 0.8f + 0.2f * Mathf.Sin(Time.time * 4f) : 1f;
                 GUI.color = got ? new Color(Accent.r, Accent.g, Accent.b, pulse) : new Color(1f, 1f, 1f, 0.28f);
                 GUI.DrawTexture(pr, got ? pipTex : pipFrameTex);
             }
             GUI.color = Color.white;
+            if (gm.HasLevelTotal)
+            {
+                var dim = new GUIStyle(cLabel) { richText = true };
+                GUI.Label(new Rect(lx, y + 52f, 320f, 16f),
+                    $"L E V E L   T O T A L    <color=#{HexOf(Accent)}>{gm.CoresShown}</color> / {gm.CoresTotal}", dim);
+                y += 14f;
+            }
             y += 74f;
 
             // Score + lives on one line

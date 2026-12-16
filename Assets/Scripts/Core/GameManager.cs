@@ -42,6 +42,10 @@ namespace Nexus
         public int CoresBefore { get; private set; }
         public int CoresTotal { get; private set; } = 10;
         public int CoresShown => CoresBefore + CoresCollected;
+        /// <summary>Cores of THIS map (section, floor, room) for the HUD - the reactor hall counts the cores already brought back.</summary>
+        public int MapCoresCollected => CoresCollected + coresCarried;
+        /// <summary>True when the level is split into several maps, so the HUD also shows the whole level's total.</summary>
+        public bool HasLevelTotal => CoresTotal != CoresRequired;
         /// <summary>True in a section that ends at a tube station (the next section follows, not a new level).</summary>
         public bool HasNextSection => LevelBuilder.Instance != null && LevelBuilder.Instance.HasNextSection;
 
