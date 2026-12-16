@@ -23,6 +23,7 @@ namespace Nexus
         public float maxEnergy = 100f;
 
         [Header("Lives (GDD 6)")]
+        [Tooltip("Lives at the start of every map of this level (each section, floor, room). Team decision 16 Dec: Level 1 and 2 = 3, Amusement Park = 2, Data Core = 1 per room and in the hall")]
         public int startLives = 3;
 
         public int Score { get; private set; }
@@ -127,7 +128,7 @@ namespace Nexus
                 CoresBefore = lb.IsSectioned ? lb.CoresBeforeSection : 0;
                 if (lb.IsDataCoreRooms)
                 {
-                    // Data Core v2: every map has its own 3 lives; score and energy come with PC Man through the portals
+                    // Data Core v2: every map has its own lives (startLives, 1 in the Data Core); score and energy come with PC Man through the portals
                     CoresTotal = DataCoreSession.CoresTotal;
                     CoresBefore = DataCoreSession.CoresDone;
                     if (lb.DcHall) { CoresRequired = CoresTotal; coresCarried = CoresBefore; }
@@ -144,7 +145,8 @@ namespace Nexus
                     {
                         Score = LevelSession.Score;
                         Energy = LevelSession.Energy;
-                        Lives = Mathf.Max(1, LevelSession.Lives);
+                        // 3-day plan 2.7: every section / floor starts with the level's full lives (no carry-over)
+                        Lives = startLives;
                     }
                     LevelSession.Carry = false;
                     LevelSession.EntryScore = Score;

@@ -490,10 +490,18 @@ MonoBehaviour:
   - {fileID: 4900000, guid: 177efa9bd46f07f4094ba3c324acdbd3, type: 3}
   - {fileID: 4900000, guid: 0282755b90ed55a4b88949d884ce4b51, type: 3}
   - {fileID: 4900000, guid: cb83b39e10dc6fb40b5efc1013c09ad8, type: 3}
+  sectionNames: []
+  dataCoreRooms: []
+  dataCoreRoomNames:
+  - GREENHOUSE
+  - BIO-VAT LAB
+  - FILTER STATION
+  - CONTAINMENT
   cellSize: 1
   wallHeight: 1.2
   skylineBand: 3
   realisticLook: 1
+  parkSnow: 0
   wallPrefab: {fileID: 0}
   orbPrefab: {fileID: 0}
   corePrefab: {fileID: 0}

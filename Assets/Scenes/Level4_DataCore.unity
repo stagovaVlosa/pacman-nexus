@@ -153,7 +153,7 @@ MonoBehaviour:
   coreScore: 500
   orbEnergy: 1
   maxEnergy: 100
-  startLives: 3
+  startLives: 1
 --- !u!4 &598839143
 Transform:
   m_ObjectHideFlags: 0

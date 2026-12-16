@@ -588,10 +588,17 @@ MonoBehaviour:
   - LOWER DECK
   - MIDDLE DECK
   - UPPER ROAD
+  dataCoreRooms: []
+  dataCoreRoomNames:
+  - GREENHOUSE
+  - BIO-VAT LAB
+  - FILTER STATION
+  - CONTAINMENT
   cellSize: 1
   wallHeight: 1.2
   skylineBand: 3
   realisticLook: 1
+  parkSnow: 0
   wallPrefab: {fileID: 0}
   orbPrefab: {fileID: 0}
   corePrefab: {fileID: 0}

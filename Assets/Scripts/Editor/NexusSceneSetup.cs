@@ -200,7 +200,9 @@ namespace Nexus.EditorTools
             volume.sharedProfile = profile;
 
             // Game systems
-            new GameObject("GameManager").AddComponent<GameManager>();
+            var gameManager = new GameObject("GameManager").AddComponent<GameManager>();
+            // Lives per map (team decision 16 Dec): Level 1-2 = 3, Amusement Park = 2, Data Core = 1
+            gameManager.startLives = number == 4 ? 1 : number == 3 ? 2 : 3;
             new GameObject("HUD").AddComponent<GameHUD>();
             var level = new GameObject("Level").AddComponent<LevelBuilder>();
             level.layout = layout;

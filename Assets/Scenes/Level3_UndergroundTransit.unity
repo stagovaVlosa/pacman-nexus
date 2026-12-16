@@ -301,6 +301,12 @@ MonoBehaviour:
   layout: {fileID: 4900000, guid: 21e813ab2c145444283b6042a472eff6, type: 3}
   sections: []
   sectionNames: []
+  dataCoreRooms: []
+  dataCoreRoomNames:
+  - GREENHOUSE
+  - BIO-VAT LAB
+  - FILTER STATION
+  - CONTAINMENT
   cellSize: 1
   wallHeight: 1.2
   skylineBand: 3
@@ -361,7 +367,7 @@ MonoBehaviour:
   coreScore: 500
   orbEnergy: 1
   maxEnergy: 100
-  startLives: 3
+  startLives: 2
 --- !u!4 &1363220473
 Transform:
   m_ObjectHideFlags: 0
