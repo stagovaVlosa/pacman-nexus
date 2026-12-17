@@ -50,10 +50,10 @@ namespace Nexus
         static readonly string[] MapNames = { "NEON OUTSKIRTS", "SKYLINE DISTRICT", "AMUSEMENT PARK", "DATA CORE", "THE NEXUS" };
         static readonly string[] MapDesc =
         {
-            "Three rain-soaked neighbourhoods around the dead Nexus core, linked by the glass tube ring.",
-            "Sky bridges above the clouds, with two hidden floors under the elevated road.",
+            "Three rain-soaked neighbourhoods around the old lab where PC Man woke up, linked by the glass tube ring.",
+            "Three sky decks at different heights above the streets, joined by a glass elevator.",
             "The city's old fun park, abandoned since the blackout. Its lights still flicker.",
-            "The city's old Bio-Lab: four overgrown sectors around the Nexus reactor - and something is leaking.",
+            "Deep under the park: the city's old Bio-Lab - four overgrown sectors around the reactor, and something is leaking.",
             "The heart of the city. Restart the Nexus and bring the light back."
         };
         static readonly string[] MapThreats =
@@ -63,7 +63,7 @@ namespace Nexus
         };
         static readonly string[] MapLinks =
         {
-            "GLASS TUBE RING  ·  A → B → C", "TUBE RING  ·  METRO BELOW", "CAROUSEL SHAFT  ·  DOWN TO THE DATA CORE",
+            "GLASS TUBE RING  ·  A → B → C  ·  TUBE TO THE PARK", "GLASS ELEVATOR  ·  SKY TUBE TO THE PARK", "CAROUSEL SHAFT  ·  DOWN TO THE DATA CORE",
             "REACTOR BEAM  ·  POWERS THE WHOLE CITY", "EVERY TUBE AND LINE MEETS HERE"
         };
         static readonly Color[] MapAccent =
@@ -461,7 +461,7 @@ namespace Nexus
             var R = new Rect(hx, VH * 0.2f + (1f - e) * 30f, mw, mh);
             float zoomGrow = Smooth(mapZoom);
             R = new Rect(Mathf.Lerp(R.x, 0f, zoomGrow), Mathf.Lerp(R.y, 0f, zoomGrow), Mathf.Lerp(R.width, VW, zoomGrow), Mathf.Lerp(R.height, VH, zoomGrow));
-            DrawMapContents(R, a * e, ui * e);
+            if (Map3DReady) DrawMap3DContents(R, a * e, ui * e); else DrawMapContents(R, a * e, ui * e);
 
             // frame + corner ticks
             var fc = new Color(Visuals.Cyan.r, Visuals.Cyan.g, Visuals.Cyan.b, 0.35f * ui);
@@ -472,7 +472,8 @@ namespace Nexus
             foreach (var cx in new[] { R.x, R.xMax - 2f }) foreach (var cy in new[] { R.y, R.yMax - 22f }) Box(new Rect(cx, cy, 2f, 22f), tc);
             GUI.color = new Color(1f, 1f, 1f, 0.7f * ui);
             GUI.Label(new Rect(R.x, R.yMax + 6f, R.width, 18f),
-                $"<color=#{HexOf(Visuals.Cyan)}>━━</color>  TRANSIT TUBE      <color=#{HexOf(RailCol)}>═══</color>  RING LINE / SURFACE RAIL      <color=#{HexOf(RailCol)}>- - -</color>  METRO TUNNEL      <color=#FFDCB3>■</color>  STATION",
+                Map3DReady ? $"GROUND  ·  NEON OUTSKIRTS AROUND THE LAB      ELEVATED  ·  SKYLINE DECKS      CENTRE  ·  THE PARK      <color=#{HexOf(MapAccent[3])}>UNDERGROUND</color>  ·  DATA CORE      CLICK A DISTRICT"
+                : $"<color=#{HexOf(Visuals.Cyan)}>━━</color>  TRANSIT TUBE      <color=#{HexOf(RailCol)}>═══</color>  RING LINE / SURFACE RAIL      <color=#{HexOf(RailCol)}>- - -</color>  METRO TUNNEL      <color=#FFDCB3>■</color>  STATION",
                 mLabelSmall);
 
             // info panel

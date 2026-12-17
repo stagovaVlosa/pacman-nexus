@@ -619,6 +619,8 @@ namespace Nexus
             RealisticCity.SetCityPower(1f);
             LoadCardImages();
             BuildCityMap();
+            BuildCityMap3D();   // 3-day plan 3.2: the map screen shows the 3D city model
+            mapClickStart = false;
             var center = CityCenter();
             float size = level.Width * level.cellSize, angle = 150f;
             selected = Mathf.Clamp(level.levelNumber - 1, 0, 4);
@@ -647,13 +649,17 @@ namespace Nexus
                     if (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame) dir = Vector2.up;
                     if (dir != Vector2.zero)
                     {
-                        int ns = MapNeighbour(selected, dir);
+                        int ns = MapNeighbour3D(selected, dir);
                         if (ns != selected) { selected = ns; selectAt = Time.time; IntroAudio.Tick(); }
                     }
                 }
-                if (advance && t > 0.5f)
+                // a mouse click selects a district on the 3D map (handled in OnGUI); clicking the selected one, or
+                // ENTER, starts
+                bool mouseClick = Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
+                if (((advance && !mouseClick) || mapClickStart) && t > 0.5f)
                 {
                     advance = false;
+                    mapClickStart = false;
                     if (DistrictState(selected) == 0) break;
                     shakeAt = Time.time; IntroAudio.Deny(); glitch = 0.35f;
                 }
@@ -664,6 +670,7 @@ namespace Nexus
             IntroAudio.Impact(0.8f);
             flash = 0.5f;
             yield return MapZoomIn();
+            DestroyCityMap3D();
         }
 
         IEnumerator CinematicSwoop()
@@ -697,6 +704,7 @@ namespace Nexus
             RealisticCity.SetCityPower(1f);
             RenderSettings.fog = true;
             DestroyShowroom();
+            DestroyCityMap3D();
             IntroAudio.DroneVolume(0f);
             IntroAudio.Dispose(3f);
         }
