@@ -1,0 +1,11 @@
+<!-- Keep the collider classes in WebGL builds: shapes made with GameObject.CreatePrimitive add a collider
+     (the code removes it right after). Without this, engine stripping removed them and every shape logged
+     "Can't add component because class 'SphereCollider' doesn't exist!" in the browser console. 17 Dec. -->
+<linker>
+  <assembly fullname="UnityEngine.PhysicsModule">
+    <type fullname="UnityEngine.BoxCollider" preserve="all"/>
+    <type fullname="UnityEngine.SphereCollider" preserve="all"/>
+    <type fullname="UnityEngine.CapsuleCollider" preserve="all"/>
+    <type fullname="UnityEngine.MeshCollider" preserve="all"/>
+  </assembly>
+</linker>

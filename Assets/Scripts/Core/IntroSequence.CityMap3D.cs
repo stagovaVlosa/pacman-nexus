@@ -29,6 +29,7 @@ namespace Nexus
         RenderTexture mapRT;
         float mapSway;
         bool mapClickStart;
+        int mapFrames;   // frames the 3D map has been shown (WebGL self-check)
 
         struct MapGlow { public Material m; public Color e; public float i; public bool glow; }
         readonly List<MapGlow>[] mapGlows = { new List<MapGlow>(), new List<MapGlow>(), new List<MapGlow>(), new List<MapGlow>(), new List<MapGlow>() };
@@ -49,6 +50,7 @@ namespace Nexus
         void BuildCityMap3D()
         {
             if (map3D != null) return;
+            mapFrames = 0;
             map3D = new GameObject("CityMap3D");
             map3D.transform.position = Map3DOrigin;
             var root = map3D.transform;
@@ -181,7 +183,11 @@ namespace Nexus
             mapCam.nearClipPlane = 1f; mapCam.farClipPlane = 600f;
             var data = mapCam.GetUniversalAdditionalCameraData();
             if (data != null) data.renderPostProcessing = true;
-            mapRT = new RenderTexture(RTW, RTH, 24, RenderTextureFormat.ARGB32) { name = "CityMap3D", antiAliasing = 2 };
+            // WebGL: the plainest render texture (no MSAA, no HDR) - the most widely supported setup in browsers
+            bool web = Application.platform == RuntimePlatform.WebGLPlayer;
+            mapRT = new RenderTexture(RTW, RTH, 24, RenderTextureFormat.ARGB32) { name = "CityMap3D", antiAliasing = web ? 1 : 2 };
+            mapRT.Create();
+            if (web) { mapCam.allowMSAA = false; mapCam.allowHDR = false; }
             mapCam.targetTexture = mapRT;
             var lightGo = new GameObject("CityMap3DLight");
             lightGo.transform.SetParent(root, false);
@@ -201,6 +207,23 @@ namespace Nexus
             foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None))
                 if (l != key && l != fill) l.cullingMask &= ~(1 << Map3DLayer);   // the level's lights do not light the model
             UpdateMapCamera();
+        }
+
+        bool MapLooksBlack()
+        {
+            var prev = RenderTexture.active;
+            var probe = new Texture2D(64, 64, TextureFormat.RGBA32, false);
+            float max = 0f;
+            try
+            {
+                RenderTexture.active = mapRT;
+                probe.ReadPixels(new Rect(RTW / 2 - 32, RTH / 2 - 32, 64, 64), 0, 0);
+                probe.Apply();
+                foreach (var c in probe.GetPixels32()) max = Mathf.Max(max, (c.r + c.g + c.b) / 765f);
+            }
+            catch { max = 1f; }   // cannot tell: keep the 3D map
+            finally { RenderTexture.active = prev; Destroy(probe); }
+            return max < 0.03f;
         }
 
         void Track(int d, Material m, bool glow)
@@ -253,6 +276,14 @@ namespace Nexus
         void UpdateMapCamera()
         {
             if (mapCam == null) return;
+            // WebGL safety net: if the model's render texture is still black after a few frames (a browser that
+            // cannot render it), fall back to the flat 2D map instead of showing an empty box
+            if (Application.platform == RuntimePlatform.WebGLPlayer && ++mapFrames == 12 && MapLooksBlack())
+            {
+                Debug.LogWarning("[CityMap3D] render texture is black in this browser - using the 2D map");
+                DestroyCityMap3D();
+                return;
+            }
             mapSway += Time.deltaTime;
             float yaw = Mathf.Sin(mapSway * 0.18f) * 7f;
             var focus = Vector3.Lerp(new Vector3(-13f, 2f, 3f), D3Center[selected], Smooth(mapZoom));

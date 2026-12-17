@@ -577,7 +577,7 @@ namespace Nexus
             int h = Screen.height;
             storyStyle = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(18, h / 26), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
             storyStyle.normal.textColor = Visuals.Cyan;
-            termStyle = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(13, h / 46), alignment = TextAnchor.UpperLeft, font = Font.CreateDynamicFontFromOSFont("Consolas", 16) };
+            termStyle = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(13, h / 46), alignment = TextAnchor.UpperLeft, font = GameHUD.MonoFont };
             termStyle.normal.textColor = Visuals.Hex("#7FE9FF");
             nameStyle = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(15, h / 40), fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperLeft };
             nameStyle.normal.textColor = Visuals.Cyan;

@@ -517,7 +517,11 @@ namespace Nexus
 
         static Font hudFont;
         static bool fontTried;
-        /// <summary>Bahnschrift (condensed DIN-like, ships with Windows 10/11), else Segoe UI / Arial.</summary>
+        /// <summary>
+        /// Barlow SemiBold (DIN-like, SIL Open Font License) shipped in Assets/Resources/Fonts. 17 Dec: the browser
+        /// (WebGL) build has no system fonts, so the old Bahnschrift/Segoe UI lookup drew no text at all there.
+        /// Falls back to the system fonts only if the file is missing.
+        /// </summary>
         public static Font HudFont
         {
             get
@@ -525,10 +529,25 @@ namespace Nexus
                 if (!fontTried)
                 {
                     fontTried = true;
-                    try { hudFont = Font.CreateDynamicFontFromOSFont(new[] { "Bahnschrift", "Segoe UI", "Arial" }, 32); }
-                    catch { hudFont = null; }
+                    hudFont = Resources.Load<Font>("Fonts/Barlow-SemiBold");
+                    if (hudFont == null && Application.platform != RuntimePlatform.WebGLPlayer)
+                    {
+                        try { hudFont = Font.CreateDynamicFontFromOSFont(new[] { "Bahnschrift", "Segoe UI", "Arial" }, 32); }
+                        catch { hudFont = null; }
+                    }
                 }
                 return hudFont;
+            }
+        }
+
+        static Font monoFont;
+        /// <summary>Share Tech Mono (OFL) for the terminal lines of the intro (was the Windows-only Consolas).</summary>
+        public static Font MonoFont
+        {
+            get
+            {
+                if (monoFont == null) monoFont = Resources.Load<Font>("Fonts/ShareTechMono-Regular");
+                return monoFont;
             }
         }
         public static float UiScale => Mathf.Clamp(Screen.height / 1080f, 0.62f, 1.6f);
