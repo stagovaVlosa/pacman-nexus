@@ -29,6 +29,11 @@ namespace Nexus
         float titleStart = -1f, titleFade = 1f;
         string titleMain = "PC MAN", titleSecond = "NEXUS", titleThird = "T H E     L O S T     C I T Y";
         int rosterIndex = -1; float rosterStart;
+        // 3-day plan 3.1: interactive info hub (tabs GAMEPLAY / BUGS / POWER-UPS / INSPIRATION, START button)
+        bool hubActive, hubStart;
+        int hubTab = 1, hubBug;
+        float hubTabAt;
+        static readonly string[] HubTabs = { "GAMEPLAY", "BUGS", "POWER-UPS", "INSPIRATION" };
         float menuAlpha, menuStart, shakeAt = -10f, selectAt = -10f;
         int selected;
         string bDialog; float bDialogStart;
@@ -70,9 +75,9 @@ namespace Nexus
                 speed = 6, aggression = 6, detection = 4,
                 p1 = "TERRITORY", p1d = "Charges when you get within 3 blocks", p2 = "CHARGE", p2d = "Speeds up while it chases you" },
             new BugInfo { type = BugType.Sentinel, name = "SENTINEL", cls = "CORE GUARD", first = "SKYLINE ZONE",
-                desc = "Circles a Nexus Core and strikes anyone who comes for it.",
+                desc = "Patrols a wide loop around one Nexus Core and strikes anyone who comes for it.",
                 speed = 6, aggression = 7, detection = 5,
-                p1 = "CORE WATCH", p1d = "Patrols in a ring around a Nexus Core", p2 = "AMBUSH", p2d = "Attacks within 3 blocks" },
+                p1 = "CORE WATCH", p1d = "Sweeps a wide area around its Nexus Core", p2 = "AMBUSH", p2d = "Attacks within 3 blocks" },
         };
 
         static readonly string[] DistrictNames = { "NEON DISTRICT", "SKYLINE ZONE", "AMUSEMENT PARK", "DATA CORE", "" };
@@ -547,39 +552,39 @@ namespace Nexus
             cam.backgroundColor = Color.black;
             black = 0f;
             bars = 0.45f;
-            for (int i = 0; i < Bugs.Length && !skip; i++)
+            // 3-day plan 3.1: the player explores the info hub at their own pace and presses START (or ENTER)
+            hubActive = true; hubStart = false; hubTab = 1; hubTabAt = Time.time;
+            SelectHubBug(0);
+            while (!skip && !hubStart)
             {
-                rosterIndex = i; rosterStart = Time.time;
-                IntroAudio.Whoosh(0.45f); glitch = Mathf.Max(glitch, 0.3f);
-                advance = false;
-                var target = showBugs[i];
-                while (!skip)
+                var kb = Keyboard.current;
+                if (kb != null)
                 {
-                    float t = Time.time - rosterStart;
+                    if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) hubStart = true;
+                    if (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame) SetHubTab((hubTab + 1) % HubTabs.Length);
+                    if (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame) SetHubTab((hubTab + HubTabs.Length - 1) % HubTabs.Length);
+                    if (kb.digit1Key.wasPressedThisFrame) SetHubTab(0);
+                    if (kb.digit2Key.wasPressedThisFrame) SetHubTab(1);
+                    if (kb.digit3Key.wasPressedThisFrame) SetHubTab(2);
+                    if (kb.digit4Key.wasPressedThisFrame) SetHubTab(3);
+                    if (hubTab == 1 && (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame)) SelectHubBug((hubBug + 1) % Bugs.Length);
+                    if (hubTab == 1 && (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame)) SelectHubBug((hubBug + Bugs.Length - 1) % Bugs.Length);
+                }
+                advance = false;   // clicks belong to the hub's own buttons, not "next shot"
+                if (hubTab == 1)
+                {
+                    var target = showBugs[hubBug];
                     target.Rotate(0f, 35f * Time.deltaTime, 0f);
                     var P = target.position;
-                    float push = Smooth(Mathf.Clamp01(t / 4f));
+                    float push = Smooth(Mathf.Clamp01((Time.time - rosterStart) / 4f));
                     var pos = P + Vector3.Lerp(new Vector3(1.6f, 0.65f, -3.5f), new Vector3(1.35f, 0.5f, -3.0f), push);
                     SetCamera(pos, P + new Vector3(0.85f, 0.05f, 0f), 30f);
-                    if (t > 4.4f || (advance && t > 0.4f)) break;
-                    yield return null;
                 }
-                advance = false;
+                else SetCamera(ShowOrigin + new Vector3(0f, 60f, -5f), ShowOrigin + new Vector3(0f, 120f, 40f), 40f);   // empty sky: black
+                yield return null;
             }
-            if (!skip)
-            {
-                rosterIndex = Bugs.Length; rosterStart = Time.time;
-                IntroAudio.Glitch(0.45f); glitch = 0.8f;
-                SetCamera(ShowOrigin + new Vector3(9f, 1.2f, -7f), ShowOrigin + new Vector3(9f, 0.4f, 0f), 40f);
-                float t0 = Time.time;
-                advance = false;
-                while (Time.time - t0 < 3f && !skip && !(advance && Time.time - t0 > 0.4f))
-                {
-                    if (Random.value < 0.03f) glitch = 0.5f;
-                    yield return null;
-                }
-                advance = false;
-            }
+            hubActive = false;
+            advance = false;
             rosterIndex = -1;
             DestroyShowroom();
             RenderSettings.fog = true;
@@ -766,7 +771,8 @@ namespace Nexus
             float VW = W / k, VH = H / k;
 
             if (menuAlpha > 0f) DrawDistricts(VW, VH);
-            if (rosterIndex >= 0) DrawRoster(VW, VH);
+            if (hubActive) { if (hubTab == 1) DrawRoster(VW, VH); DrawHub(VW, VH); }
+            else if (rosterIndex >= 0) DrawRoster(VW, VH);
             if (titleStart >= 0f) DrawTitleSlam(VW, VH);
             DrawCaption(VW, VH);
             if (bDialog != null) DrawCinematicDialog(VW, VH);
@@ -924,6 +930,175 @@ namespace Nexus
             GUI.color = Color.white;
         }
 
+        void SetHubTab(int t)
+        {
+            if (t == hubTab) return;
+            hubTab = t; hubTabAt = Time.time;
+            IntroAudio.Tick();
+            if (t == 1) SelectHubBug(hubBug);
+        }
+
+        void SelectHubBug(int i)
+        {
+            hubBug = i; rosterIndex = i; rosterStart = Time.time;
+            IntroAudio.Whoosh(0.4f); glitch = Mathf.Max(glitch, 0.25f);
+        }
+
+        /// <summary>A clickable area of the hub: true on the frame the mouse is pressed inside it.</summary>
+        static bool HubClick(Rect r)
+        {
+            var e = Event.current;
+            if (e.type == EventType.MouseDown && e.button == 0 && r.Contains(e.mousePosition)) { e.Use(); return true; }
+            return false;
+        }
+
+        void HubButton(Rect r, string label, bool selected, Color accent, float a, System.Action onClick)
+        {
+            bool hover = r.Contains(Event.current.mousePosition);
+            Box(r, selected ? new Color(accent.r, accent.g, accent.b, 0.92f * a) : new Color(0.02f, 0.03f, 0.05f, (hover ? 0.85f : 0.65f) * a));
+            if (!selected) { Box(new Rect(r.x, r.yMax - 2f, r.width, 2f), new Color(accent.r, accent.g, accent.b, (hover ? 0.9f : 0.45f) * a)); }
+            var st = new GUIStyle(bCardName) { alignment = TextAnchor.MiddleCenter, fontSize = 18 };
+            st.normal.textColor = selected ? Color.black : Color.white;
+            GUI.color = new Color(1f, 1f, 1f, a);
+            GUI.Label(r, Sp(label), st);
+            if (HubClick(r)) onClick();
+        }
+
+        /// <summary>3-day plan 3.1: tab bar, START button, and the GAMEPLAY / POWER-UPS / INSPIRATION pages
+        /// (the BUGS page is DrawRoster with the Bug picker below it).</summary>
+        void DrawHub(float VW, float VH)
+        {
+            float a = 1f;
+            var acc = Visuals.Cyan;
+            if (hubTab != 1) Box(new Rect(0, 0, VW, VH), new Color(0.01f, 0.012f, 0.02f, 0.94f));
+            float tx = 60f, ty = VH * 0.055f, tw = 250f, th = 50f;
+            GUI.color = Color.white;
+            GUI.Label(new Rect(tx, ty - 30f, 600f, 20f), Sp("NEXUS DATABASE  ·  CLICK TO EXPLORE"), bSmall);
+            for (int i = 0; i < HubTabs.Length; i++)
+            {
+                int k = i;
+                HubButton(new Rect(tx + i * (tw + 12f), ty, tw, th), $"{i + 1}  {HubTabs[i]}", i == hubTab, acc, a, () => SetHubTab(k));
+            }
+            var y = Visuals.NeonYellow;
+            HubButton(new Rect(VW - 60f - 260f, ty, 260f, th), "START  >", true, y, a * (0.85f + 0.15f * Mathf.Sin(Time.time * 4f)), () => { hubStart = true; IntroAudio.Impact(0.5f); });
+            GUI.color = new Color(1f, 1f, 1f, 0.75f);
+            GUI.Label(new Rect(VW - 60f - 260f, ty + th + 6f, 260f, 20f), "or press ENTER", bSmallR);
+            GUI.Label(new Rect(60f, VH * 0.89f, VW - 120f, 20f), "1-4  or  < >  switch pages   ·   UP / DOWN  pick a Bug   ·   ENTER  start   ·   ESC  skip", bSmall);
+            GUI.color = Color.white;
+
+            float fade = Ease((Time.time - hubTabAt) / 0.3f);
+            float cx = 60f, cy = VH * 0.2f, cw = VW - 120f;
+            if (hubTab == 1)
+            {
+                // Bug picker (left, under the big index number area)
+                for (int i = 0; i < Bugs.Length; i++)
+                {
+                    int k = i;
+                    var c = BugAI.ColorFor(Bugs[i].type);
+                    var r = new Rect(60f + i * 222f, VH * 0.8f, 210f, 54f);
+                    bool sel = i == hubBug;
+                    Box(r, sel ? new Color(c.r, c.g, c.b, 0.9f) : new Color(0.02f, 0.03f, 0.05f, r.Contains(Event.current.mousePosition) ? 0.9f : 0.7f));
+                    Box(new Rect(r.x, r.y, 4f, r.height), c);
+                    var st = new GUIStyle(bCardName) { alignment = TextAnchor.MiddleCenter, fontSize = 17 };
+                    st.normal.textColor = sel ? Color.black : Color.white;
+                    GUI.color = Color.white;
+                    GUI.Label(r, Bugs[i].name, st);
+                    if (HubClick(r)) SelectHubBug(k);
+                }
+                GUI.color = new Color(1f, 1f, 1f, 0.8f);
+                GUI.Label(new Rect(60f, VH * 0.8f - 26f, 600f, 20f), Sp("CLICK A BUG"), bSmall);
+                GUI.color = Color.white;
+                return;
+            }
+            GUI.color = new Color(1f, 1f, 1f, fade);
+            var head = new GUIStyle(bHeaderBig) { fontSize = 44 };
+            var body = new GUIStyle(bBugText) { wordWrap = true };
+            if (hubTab == 0)
+            {
+                GUI.Label(new Rect(cx, cy, cw, 60f), Sp("HOW TO PLAY"), head);
+                var items = new (string t, string d)[]
+                {
+                    ("1  COLLECT THE NEXUS CORES", "Every map hides at least 5. The big counter (top left) is this map, the small line under it the whole level."),
+                    ("2  RESTART THE GENERATOR", "With every core in, reach the Generator - or the tube, elevator or portal - to clear the map."),
+                    ("3  AVOID THE BUGS", "A touch costs a life. Neon District and Skyline: 3 lives per map. The Park: 2. The Data Core: 1 per sector."),
+                    ("4  FIGHT BACK", "Orbs fill your energy - SPACE fires an Energy Blast that pushes and stuns nearby Bugs. Power fruits turn the hunt around."),
+                    ("5  MAZE MOVES", "Press a turn early: PC Man remembers it for 1.5 s and takes the next opening. TAB opens the big map."),
+                };
+                for (int i = 0; i < items.Length; i++)
+                {
+                    float iy = cy + 84f + i * 92f;
+                    Box(new Rect(cx, iy, 4f, 70f), new Color(acc.r, acc.g, acc.b, fade));
+                    GUI.color = new Color(1f, 1f, 1f, fade);
+                    GUI.Label(new Rect(cx + 20f, iy, cw * 0.6f, 26f), items[i].t, bPowName);
+                    GUI.Label(new Rect(cx + 20f, iy + 26f, cw * 0.55f, 48f), items[i].d, body);
+                }
+                var cr = new Rect(VW * 0.66f, cy + 84f, VW * 0.34f - 60f, 300f);
+                Box(cr, new Color(1f, 1f, 1f, 0.05f * fade));
+                GUI.color = new Color(1f, 1f, 1f, fade);
+                GUI.Label(new Rect(cr.x + 24f, cr.y + 20f, cr.width, 20f), Sp("CONTROLS"), bSmall);
+                var ctl = new[] { ("W A S D / ARROWS", "move"), ("SPACE", "Energy Blast"), ("TAB", "big map"), ("ESC", "pause"), ("ENTER", "next / continue") };
+                for (int i = 0; i < ctl.Length; i++)
+                {
+                    GUI.Label(new Rect(cr.x + 24f, cr.y + 54f + i * 44f, 240f, 26f), ctl[i].Item1, bPowName);
+                    GUI.Label(new Rect(cr.x + 250f, cr.y + 54f + i * 44f, 260f, 26f), ctl[i].Item2, body);
+                }
+            }
+            else if (hubTab == 2)
+            {
+                GUI.Label(new Rect(cx, cy, cw, 60f), Sp("POWER-UPS"), head);
+                GUI.Label(new Rect(cx, cy + 58f, cw, 26f), "Glowing fruits placed by hand: Apples near Bug groups, Shields halfway out, Speed on long streets.", body);
+                var pp = PlayerPowers.Instance;
+                float dev = pp != null ? pp.devourTime : 8f, spd = pp != null ? pp.speedTime : 6f, mag = pp != null ? pp.magnetTime : 10f;
+                var cards = new (PowerUpType type, string name, string fruit, string what, string time)[]
+                {
+                    (PowerUpType.Devour, "DEVOUR MODE", "APPLE", "Every Bug turns blue and runs away - eat them for 200, 400, 800, 1600 points. They blink white just before it ends.", $"{dev:0} SECONDS"),
+                    (PowerUpType.SpeedBurst, "SPEED BURST", "LIME", "PC Man moves 45% faster and leaves a light trail. Outrun a chase or grab far cores.", $"{spd:0} SECONDS"),
+                    (PowerUpType.Shield, "ENERGY SHIELD", "PLUM", "Absorbs the next Bug hit - your life is safe once. Precious in the Data Core, where you have only one.", "UNTIL A HIT"),
+                    (PowerUpType.Magnet, "MAGNETIC FIELD", "GRAPES", "Pulls every orb within 3 cells to you, so your energy fills fast for the next Energy Blast.", $"{mag:0} SECONDS"),
+                };
+                float w = (cw - 3f * 24f) / 4f;
+                for (int i = 0; i < cards.Length; i++)
+                {
+                    var r = new Rect(cx + i * (w + 24f), cy + 110f, w, VH * 0.42f);
+                    var col = PowerUp.ColorFor(cards[i].type);
+                    Box(r, new Color(1f, 1f, 1f, 0.05f * fade));
+                    Box(new Rect(r.x, r.y, r.width, 4f), new Color(col.r, col.g, col.b, fade));
+                    GUI.color = new Color(1f, 1f, 1f, fade);
+                    GUI.DrawTexture(new Rect(r.x + 24f, r.y + 30f, 72f, 72f), Minimap.FruitIcon(cards[i].type));
+                    GUI.Label(new Rect(r.x + 24f, r.y + 120f, r.width - 48f, 30f), cards[i].name, new GUIStyle(bCardName) { fontSize = 24 });
+                    GUI.Label(new Rect(r.x + 24f, r.y + 152f, r.width - 48f, 20f), Sp(cards[i].fruit), bSmall);
+                    GUI.Label(new Rect(r.x + 24f, r.y + 188f, r.width - 48f, 140f), cards[i].what, body);
+                    Box(new Rect(r.x + 24f, r.yMax - 70f, r.width - 48f, 1f), new Color(1f, 1f, 1f, 0.15f * fade));
+                    GUI.color = new Color(1f, 1f, 1f, fade);
+                    GUI.Label(new Rect(r.x + 24f, r.yMax - 58f, r.width - 48f, 20f), Sp("LASTS"), bSmall);
+                    GUI.Label(new Rect(r.x + 24f, r.yMax - 38f, r.width - 48f, 28f), cards[i].time, bPowName);
+                }
+            }
+            else
+            {
+                GUI.Label(new Rect(cx, cy, cw, 60f), Sp("INSPIRATION"), head);
+                var cards = new (string t, string d)[]
+                {
+                    ("MAZE CHASE", "Inspired by the 1980 arcade classic Pac-Man: a maze full of dots, enemies on your tail, and a power-up that turns the hunt around. PC Man - Nexus moves it into a 3D cyberpunk city with a story, four regions and smarter enemies."),
+                    ("POWER-UP COMBAT", "Inspired by the racing game Blur (2010): glowing pickups that change a chase in a second. Our versions: a shield that blocks one hit, a speed burst, a magnet - and the Energy Blast shockwave."),
+                    ("ONE CITY", "Neon streets, sky decks, an abandoned fun park and the old bio-lab beneath it. Every region you restore brings the light back to more of Nexus City."),
+                };
+                float w = (cw - 2f * 30f) / 3f;
+                for (int i = 0; i < cards.Length; i++)
+                {
+                    var r = new Rect(cx + i * (w + 30f), cy + 96f, w, VH * 0.3f);
+                    Box(r, new Color(1f, 1f, 1f, 0.05f * fade));
+                    Box(new Rect(r.x, r.y, 4f, r.height), new Color(acc.r, acc.g, acc.b, fade));
+                    GUI.color = new Color(1f, 1f, 1f, fade);
+                    GUI.Label(new Rect(r.x + 28f, r.y + 26f, r.width - 56f, 34f), cards[i].t, new GUIStyle(bCardName) { fontSize = 26 });
+                    GUI.Label(new Rect(r.x + 28f, r.y + 76f, r.width - 56f, r.height - 90f), cards[i].d, body);
+                }
+                GUI.color = new Color(1f, 1f, 1f, 0.6f * fade);
+                GUI.Label(new Rect(cx, cy + 110f + VH * 0.3f, cw, 22f), "A fan-made course project. Pac-Man is a trademark of Bandai Namco; Blur is by Bizarre Creations / Activision. Names are used only to credit the inspiration.", bSmall);
+            }
+            GUI.color = Color.white;
+        }
+
         void DrawRoster(float VW, float VH)
         {
             float t = Time.time - rosterStart;
@@ -939,7 +1114,7 @@ namespace Nexus
             GUI.Label(new Rect(60f, VH * 0.42f, 600f, 320f), (rosterIndex + 1).ToString("00"), bBigNum);
 
             GUI.Label(new Rect(x, y, 600f, 20f), Sp("KNOW YOUR ENEMY"), bSmall);
-            GUI.Label(new Rect(x, y, VW * 0.42f, 20f), $"{rosterIndex + 1:00} / {Bugs.Length + 3:00}", bSmallR);
+            GUI.Label(new Rect(x, y, VW * 0.42f, 20f), $"{rosterIndex + 1:00} / {(hubActive ? Bugs.Length : Bugs.Length + 3):00}", bSmallR);
             Box(new Rect(x, y + 26f, VW * 0.42f, 1f), new Color(1f, 1f, 1f, 0.2f * a));
 
             GUI.color = new Color(1f, 1f, 1f, a);
@@ -974,9 +1149,12 @@ namespace Nexus
             GUI.Label(new Rect(x + 36f, wy + 10f, 600f, 18f), Sp("WEAKNESS"), bSmall);
             GUI.Label(new Rect(x + 36f, wy + 28f, 700f, 22f), "APPLE (Devour Mode) eats it  ·  ENERGY BLAST stuns it", bPowName);
 
-            // auto-advance bar + tip
-            Box(new Rect(x, VH * 0.86f, VW * 0.42f, 2f), new Color(1f, 1f, 1f, 0.12f));
-            Box(new Rect(x, VH * 0.86f, VW * 0.42f * Mathf.Clamp01(t / 4.4f), 2f), new Color(c.r, c.g, c.b, 0.9f));
+            // auto-advance bar (not in the interactive hub) + tip
+            if (!hubActive)
+            {
+                Box(new Rect(x, VH * 0.86f, VW * 0.42f, 2f), new Color(1f, 1f, 1f, 0.12f));
+                Box(new Rect(x, VH * 0.86f, VW * 0.42f * Mathf.Clamp01(t / 4.4f), 2f), new Color(c.r, c.g, c.b, 0.9f));
+            }
             GUI.color = new Color(1f, 1f, 1f, 0.7f * a);
             GUI.Label(new Rect(x, VH * 0.86f + 8f, 600f, 20f), "TIP  ·  every Bug is slower than you", bSmall);
             GUI.color = Color.white;
