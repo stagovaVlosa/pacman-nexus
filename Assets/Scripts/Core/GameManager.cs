@@ -50,6 +50,8 @@ namespace Nexus
         public bool HasNextSection => LevelBuilder.Instance != null && LevelBuilder.Instance.HasNextSection;
 
         public event Action OnAllCoresCollected;
+        /// <summary>Static pickup events for the AudioManager (it lives across scene loads).</summary>
+        public static event Action OrbCollected, CoreCollected;
         public event Action OnLevelComplete;
         public event Action OnLifeLost;
         public event Action OnGameOver;
@@ -163,12 +165,14 @@ namespace Nexus
         {
             Score += orbScore;
             Energy = Mathf.Min(maxEnergy, Energy + orbEnergy);
+            OrbCollected?.Invoke();
         }
 
         public void CollectCore()
         {
             Score += coreScore;
             CoresCollected++;
+            CoreCollected?.Invoke();
             if (CoresCollected == CoresRequired) OnAllCoresCollected?.Invoke();
         }
 

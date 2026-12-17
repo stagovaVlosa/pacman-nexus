@@ -33,6 +33,9 @@ namespace Nexus
         }
 
         /// <summary>Fires the blast if possible. Returns true if it fired.</summary>
+        /// <summary>Raised when a blast goes off (sound).</summary>
+        public static event System.Action Fired;
+
         public bool TryBlast()
         {
             if (!CanUse || mover == null || !GameManager.Instance.UseEnergy(cost)) return false;
@@ -48,6 +51,7 @@ namespace Nexus
                 d.y = 0f;
                 if (d.magnitude <= radius * cs) bug.Knockback(mover.CurrentCell, pushCells, freezeTime);
             }
+            Fired?.Invoke();
             return true;
         }
     }
