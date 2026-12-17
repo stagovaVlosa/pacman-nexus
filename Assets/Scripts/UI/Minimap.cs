@@ -44,8 +44,13 @@ namespace Nexus
         public bool IsDiscovered(Vector2Int c) =>
             discovered != null && level.InBounds(c) && discovered[c.x, c.y];
 
+        /// <summary>TAB: large map in the middle of the screen (3-day plan 2.11; M is the PBT 10 Hunter-rule switch).</summary>
+        public static bool LargeView { get; private set; }
+
         void Update()
         {
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb != null && kb.tabKey.wasPressedThisFrame && !IntroSequence.Active && !PauseMenu.Paused) LargeView = !LargeView;
             if (level == null)
             {
                 level = LevelBuilder.Instance;
@@ -132,22 +137,45 @@ namespace Nexus
         {
             if (level == null || mapTex == null || IntroSequence.Active || DataCoreOutro.Active) return;
 
-            // Realistic look (21 Nov, cinematic HUD): smaller map, thin white frame instead of a thick neon ring
+            // Realistic look (21 Nov, cinematic HUD): thin frame instead of a thick neon ring
             bool clean = RealisticCity.Active;
-            // 6 Dec (user: "make the minimap bigger, you can't see where you are going"): 0.22 -> 0.32 of the screen height
-            float diameter = clean ? Mathf.Clamp(Screen.height * 0.32f, 160f, 400f) : Mathf.Clamp(Screen.height * sizeOfScreen, 150f, 360f);
-            float m = clean ? 28f * GameHUD.UiScale : margin;
-            var circle = new Rect(Screen.width - diameter - m, m, diameter, diameter);
-
-            GUI.color = clean ? new Color(0.01f, 0.012f, 0.02f, 0.72f) : new Color(0.03f, 0.05f, 0.11f, 0.88f);
-            GUI.DrawTexture(circle, discTex);
-            GUI.color = clean ? new Color(1f, 1f, 1f, 0.3f) : GameHUD.Accent;
-            GUI.DrawTexture(circle, ringTex);
-
-            // The maze (+ the Ring Line around it) fits inside the circle: sized by its diagonal, so wide maps use the
-            // full width of the circle instead of being shrunk to a square
             int ringPad = RingLine.Active ? RingLine.Offset * 2 + 1 : 0;
-            float cellPx = diameter * 0.95f / Mathf.Sqrt(Mathf.Pow(level.Width + ringPad, 2f) + Mathf.Pow(level.Height + ringPad, 2f));
+            Rect circle;
+            float cellPx;
+            if (clean)
+            {
+                // 3-day plan 2.11: a square panel instead of the circle - the map fills it, so streets and icons are
+                // about 1.5x bigger in the same corner (a circle only fits the map's diagonal). TAB = large map.
+                float side = LargeView ? Screen.height * 0.72f : Mathf.Clamp(Screen.height * 0.34f, 170f, 470f);
+                float m = 28f * GameHUD.UiScale;
+                circle = LargeView ? new Rect((Screen.width - side) / 2f, (Screen.height - side) / 2f, side, side)
+                                   : new Rect(Screen.width - side - m, m, side, side);
+                cellPx = side * 0.94f / Mathf.Max(level.Width + ringPad, level.Height + ringPad);
+                // fit the panel to the map's shape (wide maps get a wide, lower panel)
+                float pw = cellPx * (level.Width + ringPad) + side * 0.06f, ph = cellPx * (level.Height + ringPad) + side * 0.06f;
+                circle = new Rect(LargeView ? (Screen.width - pw) / 2f : circle.xMax - pw, circle.y + (LargeView ? (side - ph) / 2f : 0f), pw, ph);
+                GUI.color = new Color(0.01f, 0.012f, 0.02f, LargeView ? 0.86f : 0.74f);
+                GUI.DrawTexture(circle, Texture2D.whiteTexture);
+                GUI.color = new Color(1f, 1f, 1f, 0.35f);
+                GUI.DrawTexture(new Rect(circle.x, circle.y, circle.width, 1f), Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(circle.x, circle.yMax - 1f, circle.width, 1f), Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(circle.x, circle.y, 1f, circle.height), Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(circle.xMax - 1f, circle.y, 1f, circle.height), Texture2D.whiteTexture);
+                var acc = GameHUD.Accent;
+                GUI.color = new Color(acc.r, acc.g, acc.b, 0.9f);
+                GUI.DrawTexture(new Rect(circle.x, circle.y, 3f, circle.height), Texture2D.whiteTexture);
+            }
+            else
+            {
+                float diameter = Mathf.Clamp(Screen.height * sizeOfScreen, 150f, 360f);
+                circle = new Rect(Screen.width - diameter - margin, margin, diameter, diameter);
+                GUI.color = new Color(0.03f, 0.05f, 0.11f, 0.88f);
+                GUI.DrawTexture(circle, discTex);
+                GUI.color = GameHUD.Accent;
+                GUI.DrawTexture(circle, ringTex);
+                // The maze (+ the Ring Line) fits inside the circle: sized by its diagonal
+                cellPx = diameter * 0.95f / Mathf.Sqrt(Mathf.Pow(level.Width + ringPad, 2f) + Mathf.Pow(level.Height + ringPad, 2f));
+            }
             var map = new Rect(circle.center.x - cellPx * level.Width / 2f, circle.center.y - cellPx * level.Height / 2f,
                                cellPx * level.Width, cellPx * level.Height);
             GUI.color = Color.white;
@@ -259,10 +287,22 @@ namespace Nexus
                 GUI.matrix = saved;
             }
             GUI.color = Color.white;
-            if (clean) DrawLegend(circle);
+            if (clean && !LargeView) DrawLegend(circle);
+            if (clean)
+            {
+                // hint under the panel: TAB opens / closes the large map
+                if (hintStyle == null)
+                {
+                    hintStyle = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(12f * Mathf.Max(1f, GameHUD.UiScale)), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft };
+                    if (GameHUD.HudFont != null) hintStyle.font = GameHUD.HudFont;
+                    hintStyle.normal.textColor = new Color(0.78f, 0.81f, 0.86f, 0.9f);
+                }
+                GUI.color = Color.white;
+                GUI.Label(new Rect(circle.x + 6f, circle.yMax + 4f, 200f, 20f), LargeView ? "TAB  CLOSE MAP" : "TAB  BIG MAP", hintStyle);
+            }
         }
 
-        GUIStyle legendStyle;
+        GUIStyle legendStyle, hintStyle;
 
         /// <summary>Tiny legend under the minimap: YOU / CORE / POWER / BUG / GENERATOR with their map symbols.</summary>
         /// <summary>The city's Ring Line around the maze (orange) and its train (bright dot).</summary>
@@ -288,11 +328,11 @@ namespace Nexus
         {
             if (legendStyle == null)
             {
-                legendStyle = new GUIStyle(GUI.skin.label) { wordWrap = false, fontSize = Mathf.RoundToInt(10f * Mathf.Max(1f, GameHUD.UiScale)), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft, clipping = TextClipping.Overflow };
+                legendStyle = new GUIStyle(GUI.skin.label) { wordWrap = false, fontSize = Mathf.RoundToInt(13f * Mathf.Max(1f, GameHUD.UiScale)), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft, clipping = TextClipping.Overflow };
                 if (GameHUD.HudFont != null) legendStyle.font = GameHUD.HudFont;
                 legendStyle.normal.textColor = new Color(0.78f, 0.81f, 0.86f, 0.95f);
             }
-            float s = 9f * Mathf.Max(1f, GameHUD.UiScale);
+            float s = 12f * Mathf.Max(1f, GameHUD.UiScale);
             float rowH = s + 6f;
             var items = new (string label, System.Action<Rect> icon)[]
             {
@@ -303,7 +343,7 @@ namespace Nexus
                 ("GENERATOR", r => { GUI.color = Visuals.CorruptedRed; GUI.DrawTexture(new Rect(r.x + 1f, r.y + 1f, r.width - 2f, r.height - 2f), Texture2D.whiteTexture); }),
             };
             // one column under the map, right-aligned with it (dark strip behind so it reads over the city)
-            float w = 96f * Mathf.Max(1f, GameHUD.UiScale);
+            float w = 124f * Mathf.Max(1f, GameHUD.UiScale);
             float y = circle.yMax + 8f;
             float x0 = circle.xMax - w + 8f;
             GUI.color = new Color(0f, 0f, 0f, 0.5f);
@@ -325,7 +365,7 @@ namespace Nexus
 
         static void DrawIcon(Rect map, float cellPx, Vector2 grid, float sizeInCells, Texture2D tex)
         {
-            float s = Mathf.Max(4f, cellPx * sizeInCells);
+            float s = Mathf.Max(7f, cellPx * sizeInCells);   // 3-day plan 2.11: icons never smaller than 7 px (was 4)
             float cx = map.x + (grid.x + 0.5f) * cellPx, cy = map.y + (grid.y + 0.5f) * cellPx;
             GUI.DrawTexture(new Rect(cx - s / 2f, cy - s / 2f, s, s), tex);
         }
