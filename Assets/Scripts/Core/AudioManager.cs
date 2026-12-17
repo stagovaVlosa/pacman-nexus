@@ -132,7 +132,7 @@ namespace Nexus
             if (IntroSequence.Active || DataCoreOutro.Active) return;
             if (!clips.TryGetValue("voice_" + key, out var c)) return;
             if (lastVoice.TryGetValue(key, out float at) && Time.time - at < VoiceCooldown) return;
-            if (voice.isPlaying && key != "reveal") return;   // never talk over himself (the story reveal wins)
+            if (voice.isPlaying && key != "reveal" && key != "drain") return;   // never talk over himself (story lines win)
             lastVoice[key] = Time.time;
             voice.Stop();
             voice.clip = c;
@@ -143,6 +143,7 @@ namespace Nexus
         static string VoiceFor(string t)
         {
             if (t.Contains("Now we know")) return "reveal";
+            if (t.Contains("draining into the ground")) return "drain";
             if (t.Contains("Overcharge")) return "devour";
             if (t.Contains("Speed Burst")) return "speed";
             if (t.Contains("Energy Shield")) return "shield";

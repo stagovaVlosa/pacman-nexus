@@ -709,7 +709,7 @@ namespace Nexus
                 GUI.Label(new Rect(0, VH / 2f + 58f, VW, 30f), elevator ? "PRESS  ENTER  TO  TAKE  THE  ELEVATOR  UP" : "PRESS  ENTER  TO  BOARD  THE  TRANSIT  TUBE", cCenter);
                 GUI.color = Color.white;
             }
-            else if (gm.LevelComplete && !PauseMenu.Paused && !TubeTransit.Busy)   // PBT9 REG-02: the pause menu must not be covered
+            else if (gm.LevelComplete && !PauseMenu.Paused && !TubeTransit.Busy && !ParkPower.Descending)   // PBT9 REG-02: the pause menu must not be covered; 3.3: hidden while falling into the Data Core
             {
                 GUI.color = new Color(0f, 0f, 0f, 0.45f);
                 GUI.DrawTexture(new Rect(0, VH / 2f - 80f, VW, 170f), Texture2D.whiteTexture);

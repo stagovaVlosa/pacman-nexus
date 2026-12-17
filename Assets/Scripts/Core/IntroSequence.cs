@@ -77,13 +77,13 @@ namespace Nexus
                 {
                     "The Nexus Fun Park... closed since the blackout. The kids never came back.",
                     "Only emergency power is left - the lamps flicker and the rides stand frozen.",
-                    "The Generator is inside the old carousel in the middle. The glass tube on top leads on.",
+                    "The Generator is inside the old carousel in the middle. But something deep below it keeps draining the power...",
                     "Bugs hide between the overgrown hedges, and purple Sentinels guard the far corners.",
                     "Find the 10 Nexus Cores, then get to the carousel and switch the park back on!"
                 };
                 case 4: return new[]
                 {
-                    "This is it, PC Man - the Data Core. The reactor that powered all of Nexus City is right in the middle.",
+                    "We fell right under the park, PC Man... this is the Data Core. The reactor that powered all of Nexus City is right in the middle.",
                     "Wait... the reactor glows green. Something is poisoning it - and look, plants are growing out of everything.",
                     "The Data Core was built into the city's old Bio-Lab. Four lab sectors, 20 Nexus Cores, each behind a portal.",
                     "Every sector is its own world - and you only get ONE life in each. Clear one and the next portal opens.",

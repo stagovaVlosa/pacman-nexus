@@ -63,7 +63,7 @@ namespace Nexus
         };
         static readonly string[] MapLinks =
         {
-            "GLASS TUBE RING  ·  A → B → C", "TUBE RING  ·  METRO BELOW", "CAROUSEL TUBE  ·  TO THE NEXUS",
+            "GLASS TUBE RING  ·  A → B → C", "TUBE RING  ·  METRO BELOW", "CAROUSEL SHAFT  ·  DOWN TO THE DATA CORE",
             "REACTOR BEAM  ·  POWERS THE WHOLE CITY", "EVERY TUBE AND LINE MEETS HERE"
         };
         static readonly Color[] MapAccent =

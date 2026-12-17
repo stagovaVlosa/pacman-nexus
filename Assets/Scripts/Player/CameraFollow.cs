@@ -19,12 +19,15 @@ namespace Nexus
         public float leadDistance = 1.2f;
         public float lookAheadTime = 0.45f;
 
-        Vector3 velocity, lead, leadVelocity;
+        Vector3 velocity, lead, leadVelocity, shakeOffset;
+        /// <summary>Screen shake strength in world units (3-day plan 3.3: the ground shaking before the fall). 0 = off.</summary>
+        public static float Shake;
 
         public Vector3 Offset => Quaternion.Euler(viewPitch, 0f, 0f) * new Vector3(0f, 0f, -viewDistance);
 
         void Start()
         {
+            Shake = 0f;   // a new scene never starts shaking
             transform.rotation = Quaternion.Euler(viewPitch, 0f, 0f);
             if (TryGetComponent(out Camera cam)) cam.fieldOfView = viewFov;
             if (target == null && PlayerMovement.Instance != null) target = PlayerMovement.Instance.transform;
@@ -48,7 +51,9 @@ namespace Nexus
                 lead = Vector3.SmoothDamp(lead, wantLead, ref leadVelocity, lookAheadTime);
             }
 
-            transform.position = Vector3.SmoothDamp(transform.position, target.position + lead + Offset, ref velocity, smoothTime);
+            var basePos = Vector3.SmoothDamp(transform.position - shakeOffset, target.position + lead + Offset, ref velocity, smoothTime);
+            shakeOffset = Shake > 0f ? Random.insideUnitSphere * Shake : Vector3.zero;
+            transform.position = basePos + shakeOffset;
         }
     }
 }
