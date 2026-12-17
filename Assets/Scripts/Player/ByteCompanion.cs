@@ -33,6 +33,10 @@ namespace Nexus
         string line;
         float lineStart, lineUntil;
         GUIStyle nameStyle, textStyle;
+        // 3-day plan 2.5: a line that has only just appeared is not replaced at once - the next one waits its turn
+        readonly System.Collections.Generic.Queue<(string text, float seconds)> pending = new System.Collections.Generic.Queue<(string, float)>();
+        const float MinShowTime = 1.8f;
+        static Texture2D byteIcon;
 
         public static ByteCompanion Create(Transform player)
         {
@@ -124,9 +128,35 @@ namespace Nexus
         /// <summary>Shows a line in the dialogue panel for 'seconds' (Infinity = until the scene ends).</summary>
         public void Say(string text, float seconds)
         {
+            if (string.IsNullOrEmpty(text)) return;
+            if (Talking && text == line) { lineUntil = Mathf.Max(lineUntil, Time.time + seconds); return; }   // same line again: keep it, no flicker
+            if (Talking && Time.time - lineStart < MinShowTime)
+            {
+                if (pending.Count < 3) pending.Enqueue((text, seconds));
+                return;
+            }
+            Show(text, seconds);
+        }
+
+        void Show(string text, float seconds)
+        {
             line = text;
             lineStart = Time.time;
             lineUntil = Time.time + seconds;
+            Voice?.Invoke(text);
+        }
+
+        /// <summary>Raised when a new line starts (the voice player listens to this).</summary>
+        public static event System.Action<string> Voice;
+
+        void Update()
+        {
+            // the next waiting line starts once the current one has been readable long enough
+            if (pending.Count > 0 && (!Talking || Time.time - lineStart >= MinShowTime))
+            {
+                var (text, seconds) = pending.Dequeue();
+                Show(text, seconds);
+            }
         }
 
         bool Talking => line != null && Time.time < lineUntil;
@@ -193,32 +223,80 @@ namespace Nexus
             if (!Talking || IntroSequence.Active || DataCoreOutro.Active) return;
             if (nameStyle == null)
             {
-                nameStyle = new GUIStyle(GUI.skin.label) { fontSize = 15, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft };
+                nameStyle = new GUIStyle(GUI.skin.label) { fontSize = 17, fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperLeft };
                 nameStyle.normal.textColor = Visuals.Cyan;
-                textStyle = new GUIStyle(GUI.skin.label) { fontSize = 18, alignment = TextAnchor.MiddleLeft };
+                textStyle = new GUIStyle(GUI.skin.label) { fontSize = 26, alignment = TextAnchor.UpperLeft, wordWrap = true, richText = true };
                 textStyle.normal.textColor = Color.white;
-                if (RealisticCity.Active && GameHUD.HudFont != null) { nameStyle.font = GameHUD.HudFont; textStyle.font = GameHUD.HudFont; }
+                if (GameHUD.HudFont != null) { nameStyle.font = GameHUD.HudFont; textStyle.font = GameHUD.HudFont; }
             }
+            if (byteIcon == null) byteIcon = MakeIcon(64);
 
-            // Fade in, and fade out at the end (lines that never end just stay)
-            float alpha = Mathf.Clamp01((Time.time - lineStart) / 0.25f);
+            // 3-day plan 2.5: BYTE talks at the top centre (free of the HUD and the minimap, close to where the eye
+            // already is), large text, slides in, border pulses when a line starts. Designed for 1080p, scaled.
+            float age = Time.time - lineStart;
+            float alpha = Mathf.Clamp01(age / 0.25f);
             if (!float.IsInfinity(lineUntil)) alpha = Mathf.Min(alpha, Mathf.Clamp01((lineUntil - Time.time) / 0.4f));
+            float slide = (1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(age / 0.3f))) * -28f;
 
-            // Realistic look: same size rules as the clean HUD (designed for 1080p, scaled with the screen)
             var savedMatrix = GUI.matrix;
-            float k = RealisticCity.Active ? GameHUD.UiScale : 1f;
-            if (RealisticCity.Active) GUI.matrix = Matrix4x4.Scale(new Vector3(k, k, 1f));
-            float vw = Screen.width / k, vh = Screen.height / k;
-            var r = RealisticCity.Active
-                ? new Rect((vw - 560f) / 2f, vh - 150f, 560f, 42f)
-                : new Rect((Screen.width - 520f) / 2f, Screen.height - 132f, 520f, 46f);
-            GameHUD.DrawPanel(r, alpha);
+            float k = GameHUD.UiScale;
+            GUI.matrix = Matrix4x4.Scale(new Vector3(k, k, 1f));
+            float vw = Screen.width / k;
+            const float w = 860f, pad = 18f, iconS = 46f;
+            float textW = w - pad * 3f - iconS;
+            float textH = Mathf.Max(34f, textStyle.CalcHeight(new GUIContent(line), textW));
+            var r = new Rect((vw - w) / 2f, 26f + slide, w, textH + 46f);
+
             var old = GUI.color;
+            // backdrop: darker and a bit larger than other panels so it reads over bright scenes
+            GUI.color = new Color(0.01f, 0.02f, 0.035f, 0.86f * alpha);
+            GUI.DrawTexture(r, Texture2D.whiteTexture);
+            // cyan frame: bright pulse for the first second, then a steady thin line
+            float pulse = age < 1.2f ? 0.55f + 0.45f * Mathf.Cos(age * 10f) : 0.45f;
+            var cy = Visuals.Cyan;
+            GUI.color = new Color(cy.r, cy.g, cy.b, pulse * alpha);
+            float t = age < 1.2f ? 3f : 2f;
+            GUI.DrawTexture(new Rect(r.x, r.y, r.width, t), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(r.x, r.yMax - t, r.width, t), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(r.x, r.y, t, r.height), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(r.xMax - t, r.y, t, r.height), Texture2D.whiteTexture);
+            // soft glow under the box while the line is new
+            if (age < 1.2f)
+            {
+                GUI.color = new Color(cy.r, cy.g, cy.b, 0.12f * (1f - age / 1.2f) * alpha);
+                GUI.DrawTexture(new Rect(r.x - 8f, r.y - 8f, r.width + 16f, r.height + 16f), Texture2D.whiteTexture);
+            }
+            // icon + name + text
+            GUI.color = new Color(1f, 1f, 1f, alpha * (0.85f + 0.15f * Mathf.Sin(Time.time * 5f)));
+            GUI.DrawTexture(new Rect(r.x + pad, r.y + 14f, iconS, iconS), byteIcon);
             GUI.color = new Color(1f, 1f, 1f, alpha);
-            GUI.Label(new Rect(r.x + 14f, r.y, 70f, r.height), "BYTE", nameStyle);
-            GUI.Label(new Rect(r.x + 74f, r.y, r.width - 88f, r.height), line, textStyle);
+            float tx = r.x + pad * 2f + iconS;
+            GUI.Label(new Rect(tx, r.y + 10f, 200f, 22f), "B Y T E", nameStyle);
+            GUI.Label(new Rect(tx, r.y + 32f, textW, textH + 6f), line, textStyle);
             GUI.color = old;
             GUI.matrix = savedMatrix;
+        }
+
+        /// <summary>BYTE's face for the dialogue box: a cyan ring with a round eye (drawn once in code).</summary>
+        static Texture2D MakeIcon(int n)
+        {
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var cy = Visuals.Cyan;
+            float c = (n - 1) / 2f;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float d = Mathf.Sqrt((x - c) * (x - c) + (y - c) * (y - c)) / c;
+                    float ring = Mathf.Clamp01(1f - Mathf.Abs(d - 0.86f) / 0.09f);
+                    float fill = d < 0.78f ? 0.22f : 0f;
+                    float ex = (x - c) / c, ey = (y - c * 1.05f) / c;
+                    float eye = Mathf.Clamp01(1f - (Mathf.Sqrt(ex * ex + ey * ey) - 0.26f) / 0.06f);
+                    float a = Mathf.Max(ring, Mathf.Max(fill, eye));
+                    var col = eye > 0.01f ? Color.Lerp(cy, Color.white, 0.6f) : cy;
+                    tex.SetPixel(x, y, new Color(col.r, col.g, col.b, a));
+                }
+            tex.Apply();
+            return tex;
         }
     }
 }

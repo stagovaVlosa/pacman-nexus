@@ -20,7 +20,7 @@ namespace Nexus
         int lifeLostIndex = -1;
         EnergyBlast blast;
         string message;
-        float messageUntil;
+        float messageUntil, messageAt;
         Texture2D edgeGlow;
 
         class PopupText { public Vector3 pos; public string text; public Color color; public float start, life; }
@@ -48,6 +48,7 @@ namespace Nexus
         /// <summary>Shows a short message in the middle of the screen for a few seconds.</summary>
         public void ShowMessage(string text, float seconds)
         {
+            if (message != text || Time.time >= messageUntil) messageAt = Time.time;
             message = text;
             messageUntil = Time.time + seconds;
         }
@@ -532,7 +533,7 @@ namespace Nexus
         }
         public static float UiScale => Mathf.Clamp(Screen.height / 1080f, 0.62f, 1.6f);
         static readonly Color TextWhite = new Color(0.95f, 0.96f, 0.97f);
-        static readonly Color TextDim = new Color(0.63f, 0.67f, 0.73f);
+        static readonly Color TextDim = new Color(0.76f, 0.80f, 0.86f);   // 3-day plan 2.5: brighter (was 0.63/0.67/0.73)
 
         GUIStyle cHeader, cBig, cDenom, cLabel, cValue, cCenter, cTitle, cOver, cSmallC, cPower, cPowerDim, cKey;
         Texture2D shadeTL, shadeBottom, lineFade, pipTex, pipFrameTex, ringTexC;
@@ -548,13 +549,14 @@ namespace Nexus
                 st.normal.textColor = c;
                 return st;
             }
-            cHeader = S(15, TextDim);
-            cBig = S(58, TextWhite, FontStyle.Bold);
-            cDenom = S(24, TextDim);
-            cLabel = S(12, TextDim, FontStyle.Bold);
-            cValue = S(26, TextWhite, FontStyle.Bold);
-            cCenter = S(20, TextWhite, FontStyle.Normal, TextAnchor.MiddleCenter);
-            cSmallC = S(12, TextDim, FontStyle.Bold, TextAnchor.MiddleCenter);
+            // 3-day plan 2.5: everything a step larger (was 15 / 58 / 24 / 12 / 26 / 20 / 12)
+            cHeader = S(18, TextDim);
+            cBig = S(64, TextWhite, FontStyle.Bold);
+            cDenom = S(28, TextDim);
+            cLabel = S(14, TextDim, FontStyle.Bold);
+            cValue = S(28, TextWhite, FontStyle.Bold);
+            cCenter = S(26, TextWhite, FontStyle.Bold, TextAnchor.MiddleCenter);
+            cSmallC = S(14, TextDim, FontStyle.Bold, TextAnchor.MiddleCenter);
             cTitle = S(56, TextWhite, FontStyle.Bold, TextAnchor.MiddleCenter);
             cOver = S(68, Visuals.CorruptedRed, FontStyle.Bold, TextAnchor.MiddleCenter);
             cPower = S(13, TextWhite, FontStyle.Bold);
@@ -722,8 +724,16 @@ namespace Nexus
             }
             else if (message != null && Time.time < messageUntil)
             {
-                var box = new Rect(VW / 2f - 260f, VH * 0.28f, 520f, 44f);
+                // 3-day plan 2.5: wider, taller, with a pulsing accent frame when it appears
+                float w = Mathf.Max(560f, cCenter.CalcSize(new GUIContent(message)).x + 80f);
+                var box = new Rect(VW / 2f - w / 2f, VH * 0.30f, w, 58f);
                 DrawPanel(box);
+                float age = Time.time - messageAt;
+                float pulse = age < 1f ? 0.5f + 0.5f * Mathf.Cos(age * 12f) : 0.35f;
+                GUI.color = new Color(Accent.r, Accent.g, Accent.b, pulse);
+                GUI.DrawTexture(new Rect(box.x, box.y, box.width, 2f), Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(box.x, box.yMax - 2f, box.width, 2f), Texture2D.whiteTexture);
+                GUI.color = Color.white;
                 GUI.Label(box, message, cCenter);
             }
 
