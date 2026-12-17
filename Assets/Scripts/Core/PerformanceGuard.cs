@@ -25,6 +25,9 @@ namespace Nexus
 
         static bool IsWeakGpu()
         {
+            // 3-day plan 2.2: the browser build always uses the lighter settings - WebGL is much slower than the
+            // editor or a Windows build, and the park (about 600 trees, 520k triangles) is the heaviest level
+            if (Application.platform == RuntimePlatform.WebGLPlayer) return true;
             string gpu = SystemInfo.graphicsDeviceName ?? "";
             bool intelIntegrated = gpu.Contains("Intel") && !gpu.Contains("Arc");
             return intelIntegrated || SystemInfo.graphicsMemorySize < 1500;
