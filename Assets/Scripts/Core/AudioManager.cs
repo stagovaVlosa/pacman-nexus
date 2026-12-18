@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace Nexus
@@ -112,6 +112,9 @@ namespace Nexus
             music.volume = Mathf.MoveTowards(music.volume, target, Time.unscaledDeltaTime * speed);
         }
 
+        /// <summary>BYTE's spoken lines. Off since 18 Dec (user request); the voice clips were removed from Resources.</summary>
+        public static bool VoiceEnabled = false;
+
         void OnLifeLost()
         {
             Play("sfx_hit", 1f);
@@ -129,6 +132,7 @@ namespace Nexus
 
         void SayVoice(string key)
         {
+            if (!VoiceEnabled) return;   // 18 Dec (user): BYTE no longer speaks - text box only
             if (IntroSequence.Active || DataCoreOutro.Active) return;
             if (!clips.TryGetValue("voice_" + key, out var c)) return;
             if (lastVoice.TryGetValue(key, out float at) && Time.time - at < VoiceCooldown) return;

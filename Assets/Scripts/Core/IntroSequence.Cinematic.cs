@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -561,26 +561,19 @@ namespace Nexus
                 if (kb != null)
                 {
                     if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) hubStart = true;
-                    if (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame) SetHubTab((hubTab + 1) % HubTabs.Length);
-                    if (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame) SetHubTab((hubTab + HubTabs.Length - 1) % HubTabs.Length);
+                    // 18 Dec: flashcards - left/right pick a card, SPACE (or up/down) flips it; on INSPIRATION left/right change page
+                    bool deck = hubTab < 3;
+                    if (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame) { if (deck) MoveCard(1); else SetHubTab((hubTab + 1) % HubTabs.Length); }
+                    if (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame) { if (deck) MoveCard(-1); else SetHubTab((hubTab + HubTabs.Length - 1) % HubTabs.Length); }
+                    if (deck && (kb.spaceKey.wasPressedThisFrame || kb.upArrowKey.wasPressedThisFrame || kb.downArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame))
+                        FlipCard(deckSel[hubTab]);
                     if (kb.digit1Key.wasPressedThisFrame) SetHubTab(0);
                     if (kb.digit2Key.wasPressedThisFrame) SetHubTab(1);
                     if (kb.digit3Key.wasPressedThisFrame) SetHubTab(2);
                     if (kb.digit4Key.wasPressedThisFrame) SetHubTab(3);
-                    if (hubTab == 1 && (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame)) SelectHubBug((hubBug + 1) % Bugs.Length);
-                    if (hubTab == 1 && (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame)) SelectHubBug((hubBug + Bugs.Length - 1) % Bugs.Length);
                 }
                 advance = false;   // clicks belong to the hub's own buttons, not "next shot"
-                if (hubTab == 1)
-                {
-                    var target = showBugs[hubBug];
-                    target.Rotate(0f, 35f * Time.deltaTime, 0f);
-                    var P = target.position;
-                    float push = Smooth(Mathf.Clamp01((Time.time - rosterStart) / 4f));
-                    var pos = P + Vector3.Lerp(new Vector3(1.6f, 0.65f, -3.5f), new Vector3(1.35f, 0.5f, -3.0f), push);
-                    SetCamera(pos, P + new Vector3(0.85f, 0.05f, 0f), 30f);
-                }
-                else SetCamera(ShowOrigin + new Vector3(0f, 60f, -5f), ShowOrigin + new Vector3(0f, 120f, 40f), 40f);   // empty sky: black
+                SetCamera(ShowOrigin + new Vector3(0f, 60f, -5f), ShowOrigin + new Vector3(0f, 120f, 40f), 40f);   // empty sky: black behind the cards
                 yield return null;
             }
             hubActive = false;
@@ -779,7 +772,7 @@ namespace Nexus
             float VW = W / k, VH = H / k;
 
             if (menuAlpha > 0f) DrawDistricts(VW, VH);
-            if (hubActive) { if (hubTab == 1) DrawRoster(VW, VH); DrawHub(VW, VH); }
+            if (hubActive) DrawHub(VW, VH);
             else if (rosterIndex >= 0) DrawRoster(VW, VH);
             if (titleStart >= 0f) DrawTitleSlam(VW, VH);
             DrawCaption(VW, VH);
@@ -978,7 +971,7 @@ namespace Nexus
         {
             float a = 1f;
             var acc = Visuals.Cyan;
-            if (hubTab != 1) Box(new Rect(0, 0, VW, VH), new Color(0.01f, 0.012f, 0.02f, 0.94f));
+            Box(new Rect(0, 0, VW, VH), new Color(0.01f, 0.012f, 0.02f, 0.94f));
             float tx = 60f, ty = VH * 0.055f, tw = 250f, th = 50f;
             GUI.color = Color.white;
             GUI.Label(new Rect(tx, ty - 30f, 600f, 20f), Sp("NEXUS DATABASE  ·  CLICK TO EXPLORE"), bSmall);
@@ -991,96 +984,21 @@ namespace Nexus
             HubButton(new Rect(VW - 60f - 260f, ty, 260f, th), "START  >", true, y, a * (0.85f + 0.15f * Mathf.Sin(Time.time * 4f)), () => { hubStart = true; IntroAudio.Impact(0.5f); });
             GUI.color = new Color(1f, 1f, 1f, 0.75f);
             GUI.Label(new Rect(VW - 60f - 260f, ty + th + 6f, 260f, 20f), "or press ENTER", bSmallR);
-            GUI.Label(new Rect(60f, VH * 0.89f, VW - 120f, 20f), "1-4  or  < >  switch pages   ·   UP / DOWN  pick a Bug   ·   ENTER  start   ·   ESC  skip", bSmall);
+            GUI.Label(new Rect(60f, VH * 0.89f, VW - 120f, 20f), "1-4  switch pages   ·   < >  pick a card   ·   SPACE or CLICK  flip it   ·   ENTER  start   ·   ESC  skip", bSmall);
             GUI.color = Color.white;
 
             float fade = Ease((Time.time - hubTabAt) / 0.3f);
             float cx = 60f, cy = VH * 0.2f, cw = VW - 120f;
-            if (hubTab == 1)
-            {
-                // Bug picker (left, under the big index number area)
-                for (int i = 0; i < Bugs.Length; i++)
-                {
-                    int k = i;
-                    var c = BugAI.ColorFor(Bugs[i].type);
-                    var r = new Rect(60f + i * 222f, VH * 0.8f, 210f, 54f);
-                    bool sel = i == hubBug;
-                    Box(r, sel ? new Color(c.r, c.g, c.b, 0.9f) : new Color(0.02f, 0.03f, 0.05f, r.Contains(Event.current.mousePosition) ? 0.9f : 0.7f));
-                    Box(new Rect(r.x, r.y, 4f, r.height), c);
-                    var st = new GUIStyle(bCardName) { alignment = TextAnchor.MiddleCenter, fontSize = 17 };
-                    st.normal.textColor = sel ? Color.black : Color.white;
-                    GUI.color = Color.white;
-                    GUI.Label(r, Bugs[i].name, st);
-                    if (HubClick(r)) SelectHubBug(k);
-                }
-                GUI.color = new Color(1f, 1f, 1f, 0.8f);
-                GUI.Label(new Rect(60f, VH * 0.8f - 26f, 600f, 20f), Sp("CLICK A BUG"), bSmall);
-                GUI.color = Color.white;
-                return;
-            }
             GUI.color = new Color(1f, 1f, 1f, fade);
             var head = new GUIStyle(bHeaderBig) { fontSize = 44 };
             var body = new GUIStyle(bBugText) { wordWrap = true };
-            if (hubTab == 0)
+            if (hubTab < 3)
             {
-                GUI.Label(new Rect(cx, cy, cw, 60f), Sp("HOW TO PLAY"), head);
-                var items = new (string t, string d)[]
-                {
-                    ("1  COLLECT THE NEXUS CORES", "Every map hides at least 5. The big counter (top left) is this map, the small line under it the whole level."),
-                    ("2  RESTART THE GENERATOR", "With every core in, reach the Generator - or the tube, elevator or portal - to clear the map."),
-                    ("3  AVOID THE BUGS", "A touch costs a life. Neon District and Skyline: 3 lives per map. The Park: 2. The Data Core: 1 per sector."),
-                    ("4  FIGHT BACK", "Orbs fill your energy - SPACE fires an Energy Blast that pushes and stuns nearby Bugs. Power fruits turn the hunt around."),
-                    ("5  MAZE MOVES", "Press a turn early: PC Man remembers it for 1.5 s and takes the next opening. TAB opens the big map."),
-                };
-                for (int i = 0; i < items.Length; i++)
-                {
-                    float iy = cy + 84f + i * 92f;
-                    Box(new Rect(cx, iy, 4f, 70f), new Color(acc.r, acc.g, acc.b, fade));
-                    GUI.color = new Color(1f, 1f, 1f, fade);
-                    GUI.Label(new Rect(cx + 20f, iy, cw * 0.6f, 26f), items[i].t, bPowName);
-                    GUI.Label(new Rect(cx + 20f, iy + 26f, cw * 0.55f, 48f), items[i].d, body);
-                }
-                var cr = new Rect(VW * 0.66f, cy + 84f, VW * 0.34f - 60f, 300f);
-                Box(cr, new Color(1f, 1f, 1f, 0.05f * fade));
-                GUI.color = new Color(1f, 1f, 1f, fade);
-                GUI.Label(new Rect(cr.x + 24f, cr.y + 20f, cr.width, 20f), Sp("CONTROLS"), bSmall);
-                var ctl = new[] { ("W A S D / ARROWS", "move"), ("SPACE", "Energy Blast"), ("TAB", "big map"), ("ESC", "pause"), ("ENTER", "next / continue") };
-                for (int i = 0; i < ctl.Length; i++)
-                {
-                    GUI.Label(new Rect(cr.x + 24f, cr.y + 54f + i * 44f, 240f, 26f), ctl[i].Item1, bPowName);
-                    GUI.Label(new Rect(cr.x + 250f, cr.y + 54f + i * 44f, 260f, 26f), ctl[i].Item2, body);
-                }
-            }
-            else if (hubTab == 2)
-            {
-                GUI.Label(new Rect(cx, cy, cw, 60f), Sp("POWER-UPS"), head);
-                GUI.Label(new Rect(cx, cy + 58f, cw, 26f), "Glowing fruits placed by hand: Apples near Bug groups, Shields halfway out, Speed on long streets.", body);
-                var pp = PlayerPowers.Instance;
-                float dev = pp != null ? pp.devourTime : 8f, spd = pp != null ? pp.speedTime : 6f, mag = pp != null ? pp.magnetTime : 10f;
-                var cards = new (PowerUpType type, string name, string fruit, string what, string time)[]
-                {
-                    (PowerUpType.Devour, "DEVOUR MODE", "APPLE", "Every Bug turns blue and runs away - eat them for 200, 400, 800, 1600 points. They blink white just before it ends.", $"{dev:0} SECONDS"),
-                    (PowerUpType.SpeedBurst, "SPEED BURST", "LIME", "PC Man moves 45% faster and leaves a light trail. Outrun a chase or grab far cores.", $"{spd:0} SECONDS"),
-                    (PowerUpType.Shield, "ENERGY SHIELD", "PLUM", "Absorbs the next Bug hit - your life is safe once. Precious in the Data Core, where you have only one.", "UNTIL A HIT"),
-                    (PowerUpType.Magnet, "MAGNETIC FIELD", "GRAPES", "Pulls every orb within 3 cells to you, so your energy fills fast for the next Energy Blast.", $"{mag:0} SECONDS"),
-                };
-                float w = (cw - 3f * 24f) / 4f;
-                for (int i = 0; i < cards.Length; i++)
-                {
-                    var r = new Rect(cx + i * (w + 24f), cy + 110f, w, VH * 0.42f);
-                    var col = PowerUp.ColorFor(cards[i].type);
-                    Box(r, new Color(1f, 1f, 1f, 0.05f * fade));
-                    Box(new Rect(r.x, r.y, r.width, 4f), new Color(col.r, col.g, col.b, fade));
-                    GUI.color = new Color(1f, 1f, 1f, fade);
-                    GUI.DrawTexture(new Rect(r.x + 24f, r.y + 30f, 72f, 72f), Minimap.FruitIcon(cards[i].type));
-                    GUI.Label(new Rect(r.x + 24f, r.y + 120f, r.width - 48f, 30f), cards[i].name, new GUIStyle(bCardName) { fontSize = 24 });
-                    GUI.Label(new Rect(r.x + 24f, r.y + 152f, r.width - 48f, 20f), Sp(cards[i].fruit), bSmall);
-                    GUI.Label(new Rect(r.x + 24f, r.y + 188f, r.width - 48f, 140f), cards[i].what, body);
-                    Box(new Rect(r.x + 24f, r.yMax - 70f, r.width - 48f, 1f), new Color(1f, 1f, 1f, 0.15f * fade));
-                    GUI.color = new Color(1f, 1f, 1f, fade);
-                    GUI.Label(new Rect(r.x + 24f, r.yMax - 58f, r.width - 48f, 20f), Sp("LASTS"), bSmall);
-                    GUI.Label(new Rect(r.x + 24f, r.yMax - 38f, r.width - 48f, 28f), cards[i].time, bPowName);
-                }
+                // 18 Dec (user): the information as flip cards, like the power-up cards in Blur
+                GUI.Label(new Rect(cx, cy - 12f, cw, 60f), Sp(hubTab == 0 ? "HOW TO PLAY" : hubTab == 1 ? "KNOW YOUR ENEMY" : "POWER-UPS"), head);
+                GUI.color = new Color(1f, 1f, 1f, 0.75f * fade);
+                GUI.Label(new Rect(cx, cy + 46f, cw, 24f), "Click a card to flip it", bSmall);
+                DrawDeck(VW, VH, fade);
             }
             else
             {
@@ -1105,6 +1023,210 @@ namespace Nexus
                 GUI.Label(new Rect(cx, cy + 110f + VH * 0.3f, cw, 22f), "A fan-made course project. Pac-Man is a trademark of Bandai Namco; Blur is by Bizarre Creations / Activision. Names are used only to credit the inspiration.", bSmall);
             }
             GUI.color = Color.white;
+        }
+
+        // ---------------------------------------------------------------- flashcards (18 Dec)
+
+        struct HubCard { public string front, sub, back, foot; public Color col; public Texture2D icon; public int bug; public string big; }
+        readonly int[] deckSel = new int[3];
+        readonly float[][] flipCur = { new float[8], new float[8], new float[8] };
+        readonly float[][] flipTo = { new float[8], new float[8], new float[8] };
+        HubCard[][] decks;
+        Texture2D[] bugIcons;
+
+        void MoveCard(int d)
+        {
+            int n = Deck(hubTab).Length;
+            deckSel[hubTab] = (deckSel[hubTab] + d + n) % n;
+            IntroAudio.Tick();
+        }
+
+        void FlipCard(int i)
+        {
+            if (hubTab > 2) return;
+            deckSel[hubTab] = i;
+            flipTo[hubTab][i] = flipTo[hubTab][i] > 0.5f ? 0f : 1f;
+            IntroAudio.Whoosh(0.3f);
+        }
+
+        HubCard[] Deck(int tab)
+        {
+            if (decks == null) BuildDecks();
+            return decks[tab];
+        }
+
+        void BuildDecks()
+        {
+            var cy = Visuals.Cyan;
+            decks = new HubCard[3][];
+            decks[0] = new[]
+            {
+                new HubCard { big = "01", front = "COLLECT THE CORES", sub = "EVERY MAP", col = Visuals.NeonYellow, foot = "AT LEAST 5 PER MAP",
+                    back = "Every map hides Nexus Cores. The big counter top left is this map, the small line under it the whole level." },
+                new HubCard { big = "02", front = "RESTART THE GENERATOR", sub = "CLEAR THE MAP", col = cy, foot = "GENERATOR · TUBE · ELEVATOR · PORTAL",
+                    back = "With every core collected, reach the Generator - or the tube, elevator or portal - to clear the map." },
+                new HubCard { big = "03", front = "AVOID THE BUGS", sub = "LIVES", col = Visuals.CorruptedRed, foot = "3 · 3 · 2 · 1 LIVES PER MAP",
+                    back = "A touch costs a life. Neon District and Skyline: 3 lives per map. The Park: 2. The Data Core: 1 per sector." },
+                new HubCard { big = "04", front = "FIGHT BACK", sub = "ENERGY BLAST", col = Visuals.Hex("#7CF3FF"), foot = "SPACE",
+                    back = "Orbs fill your energy. SPACE fires an Energy Blast that pushes and stuns nearby Bugs. Fruits turn the hunt around." },
+                new HubCard { big = "05", front = "MAZE MOVES", sub = "TURN EARLY", col = Visuals.Purple, foot = "TAB  ·  BIG MAP",
+                    back = "Press a turn early: PC Man remembers it for 1.5 s and takes the next opening. TAB opens the big map." },
+                new HubCard { big = "06", front = "CONTROLS", sub = "KEYBOARD", col = Visuals.Hex("#A6FF2E"), foot = "ESC  ·  PAUSE",
+                    back = "W A S D / arrows: move\nSPACE: Energy Blast\nTAB: big map\nENTER: next / continue\nESC: pause" },
+            };
+            decks[1] = new HubCard[Bugs.Length];
+            for (int i = 0; i < Bugs.Length; i++)
+                decks[1][i] = new HubCard { bug = i, front = Bugs[i].name, sub = Bugs[i].cls, col = BugAI.ColorFor(Bugs[i].type), back = Bugs[i].desc,
+                    foot = "WEAK TO  ·  APPLE + ENERGY BLAST" };
+            var pp = PlayerPowers.Instance;
+            float dev = pp != null ? pp.devourTime : 8f, spd = pp != null ? pp.speedTime : 6f, mag = pp != null ? pp.magnetTime : 10f;
+            decks[2] = new[]
+            {
+                new HubCard { icon = Minimap.FruitIcon(PowerUpType.Devour), front = "DEVOUR MODE", sub = "APPLE", col = PowerUp.ColorFor(PowerUpType.Devour), foot = $"LASTS  {dev:0} S",
+                    back = "Every Bug turns blue and runs away - eat them for 200, 400, 800, 1600 points. They blink white just before it ends." },
+                new HubCard { icon = Minimap.FruitIcon(PowerUpType.SpeedBurst), front = "SPEED BURST", sub = "LIME", col = PowerUp.ColorFor(PowerUpType.SpeedBurst), foot = $"LASTS  {spd:0} S",
+                    back = "PC Man moves 45% faster and leaves a light trail. Outrun a chase or grab far cores." },
+                new HubCard { icon = Minimap.FruitIcon(PowerUpType.Shield), front = "ENERGY SHIELD", sub = "PLUM", col = PowerUp.ColorFor(PowerUpType.Shield), foot = "LASTS  UNTIL A HIT",
+                    back = "Absorbs the next Bug hit - your life is safe once. Precious in the Data Core, where you have only one." },
+                new HubCard { icon = Minimap.FruitIcon(PowerUpType.Magnet), front = "MAGNETIC FIELD", sub = "GRAPES", col = PowerUp.ColorFor(PowerUpType.Magnet), foot = $"LASTS  {mag:0} S",
+                    back = "Pulls every orb within 3 cells to you, so your energy fills fast for the next Energy Blast." },
+            };
+        }
+
+        /// <summary>A Bug's card picture: a round glowing body with two eyes, in the Bug's colour (made in code).</summary>
+        Texture2D BugIcon(int i)
+        {
+            if (bugIcons == null) bugIcons = new Texture2D[Bugs.Length];
+            if (bugIcons[i] != null) return bugIcons[i];
+            const int n = 128;
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var c = BugAI.ColorFor(Bugs[i].type);
+            float m = (n - 1) / 2f;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float dx = (x - m) / m, dy = (y - m) / m, d = Mathf.Sqrt(dx * dx + dy * dy);
+                    Color px = new Color(0, 0, 0, 0);
+                    if (d < 1f)
+                    {
+                        float shade = 0.55f + 0.45f * Mathf.Clamp01(0.6f - dy * 0.5f - dx * 0.2f);
+                        px = new Color(c.r * shade, c.g * shade, c.b * shade, Mathf.Clamp01((1f - d) * 30f));
+                        if (d > 0.86f) px = Color.Lerp(px, Color.white, 0.35f);
+                    }
+                    foreach (float ex in new[] { -0.33f, 0.33f })
+                    {
+                        float e = Mathf.Sqrt((dx - ex) * (dx - ex) + (dy - 0.12f) * (dy - 0.12f));
+                        if (e < 0.2f) px = new Color(1f, 1f, 1f, 1f);
+                        float pu = Mathf.Sqrt((dx - ex * 1.1f) * (dx - ex * 1.1f) + (dy - 0.08f) * (dy - 0.08f));
+                        if (pu < 0.09f) px = new Color(0.05f, 0.02f, 0.05f, 1f);
+                    }
+                    tex.SetPixel(x, y, px);
+                }
+            tex.Apply();
+            return bugIcons[i] = tex;
+        }
+
+        void DrawDeck(float VW, float VH, float fade)
+        {
+            var cards = Deck(hubTab);
+            int n = cards.Length, tab = hubTab;
+            float gap = 26f, w = Mathf.Min(300f, (VW - 120f - gap * (n - 1)) / n), h = Mathf.Min(460f, VH * 0.5f);
+            float x0 = VW / 2f - (n * w + (n - 1) * gap) / 2f, y0 = VH * 0.3f;
+            var e = Event.current;
+            if (e.type == EventType.Repaint)
+                for (int i = 0; i < n; i++) flipCur[tab][i] = Mathf.MoveTowards(flipCur[tab][i], flipTo[tab][i], Time.unscaledDeltaTime * 3.2f);
+            for (int i = 0; i < n; i++)
+            {
+                var cd = cards[i];
+                bool sel = i == deckSel[tab];
+                var full = new Rect(x0 + i * (w + gap), y0 - (sel ? 16f : 0f), w, h);
+                bool hover = full.Contains(e.mousePosition);
+                float f = flipCur[tab][i], sx = Mathf.Abs(Mathf.Cos(f * Mathf.PI));
+                bool back = f > 0.5f;
+                var r = new Rect(full.center.x - w * sx / 2f, full.y, Mathf.Max(2f, w * sx), h);
+                var c = cd.col;
+                if (sel || hover) Box(new Rect(r.x - 6f, r.y - 6f, r.width + 12f, r.height + 12f), new Color(c.r, c.g, c.b, (sel ? 0.3f : 0.16f) * fade));
+                Box(r, back ? new Color(0.03f, 0.035f, 0.05f, 0.98f * fade) : new Color(0.055f, 0.065f, 0.095f, 0.98f * fade));
+                Box(new Rect(r.x, r.y, r.width, 6f), new Color(c.r, c.g, c.b, fade));
+                Box(new Rect(r.x, r.yMax - 3f, r.width, 3f), new Color(c.r, c.g, c.b, 0.6f * fade));
+                if (sx > 0.55f)
+                {
+                    float a = fade * Mathf.Clamp01((sx - 0.55f) / 0.3f);
+                    if (!back) DrawCardFront(r, cd, a, i);
+                    else DrawCardBack(r, cd, a);
+                }
+                if (HubClick(full)) FlipCard(i);
+            }
+            GUI.color = Color.white;
+        }
+
+        void DrawCardFront(Rect r, HubCard cd, float a, int i)
+        {
+            var c = cd.col;
+            GUI.color = new Color(1f, 1f, 1f, 0.55f * a);
+            GUI.Label(new Rect(r.x + 18f, r.y + 16f, 80f, 20f), (i + 1).ToString("00"), bSmall);
+            float s = r.width * 0.5f;
+            var pic = new Rect(r.center.x - s / 2f, r.y + r.height * 0.14f, s, s);
+            if (cd.big != null)
+            {
+                var bs = new GUIStyle(bHeaderBig) { fontSize = Mathf.RoundToInt(s * 0.62f), alignment = TextAnchor.MiddleCenter };
+                bs.normal.textColor = new Color(c.r, c.g, c.b, a);
+                GUI.color = Color.white;
+                GUI.Label(pic, cd.big, bs);
+            }
+            else
+            {
+                GUI.color = new Color(1f, 1f, 1f, a);
+                GUI.DrawTexture(pic, cd.icon != null ? cd.icon : BugIcon(cd.bug), ScaleMode.ScaleToFit);
+            }
+            var ns = new GUIStyle(bCardName) { fontSize = 24, alignment = TextAnchor.MiddleCenter, wordWrap = true };
+            GUI.color = new Color(1f, 1f, 1f, a);
+            GUI.Label(new Rect(r.x + 10f, r.y + r.height * 0.62f, r.width - 20f, 60f), cd.front, ns);
+            var ss = new GUIStyle(bSmallC) { fontSize = 13 };
+            ss.normal.textColor = new Color(c.r, c.g, c.b, a);
+            GUI.Label(new Rect(r.x, r.y + r.height * 0.62f + 58f, r.width, 20f), Sp(cd.sub), ss);
+            GUI.color = new Color(1f, 1f, 1f, 0.45f * a);
+            GUI.Label(new Rect(r.x, r.yMax - 34f, r.width, 20f), "CLICK TO FLIP", new GUIStyle(bSmallC) { fontSize = 11 });
+            GUI.color = Color.white;
+        }
+
+        void DrawCardBack(Rect r, HubCard cd, float a)
+        {
+            var c = cd.col;
+            float x = r.x + 20f, w = r.width - 40f, y = r.y + 22f;
+            GUI.color = new Color(1f, 1f, 1f, a);
+            GUI.Label(new Rect(x, y, w, 30f), cd.front, new GUIStyle(bCardName) { fontSize = 20 });
+            y += 34f;
+            var body = new GUIStyle(bBugText) { wordWrap = true, fontSize = 16 };
+            float bh = body.CalcHeight(new GUIContent(cd.back), w);
+            GUI.Label(new Rect(x, y, w, bh + 4f), cd.back, body);
+            y += bh + 14f;
+            if (cd.icon == null && cd.big == null)
+            {
+                // Bug stats: three bars of 10 + its two powers
+                var b = Bugs[cd.bug];
+                var stats = new (string, int)[] { ("SPEED", b.speed), ("AGGRESSION", b.aggression), ("DETECTION", b.detection) };
+                float pw = (w - 92f) / 10f;
+                foreach (var (label, v) in stats)
+                {
+                    GUI.color = new Color(1f, 1f, 1f, 0.8f * a);
+                    GUI.Label(new Rect(x, y - 3f, 92f, 18f), label, new GUIStyle(bSmall) { fontSize = 11 });
+                    for (int k = 0; k < 10; k++)
+                        Box(new Rect(x + 92f + k * pw, y + 2f, pw - 3f, 7f), k < v ? new Color(c.r, c.g, c.b, a) : new Color(1f, 1f, 1f, 0.12f * a));
+                    y += 20f;
+                }
+                y += 6f;
+                GUI.color = new Color(1f, 1f, 1f, a);
+                GUI.Label(new Rect(x, y, w, 20f), b.p1, new GUIStyle(bPowName) { fontSize = 14 });
+                GUI.Label(new Rect(x, y + 18f, w, 34f), b.p1d, new GUIStyle(bSmall) { fontSize = 12, wordWrap = true });
+                GUI.Label(new Rect(x, y + 46f, w, 20f), b.p2, new GUIStyle(bPowName) { fontSize = 14 });
+                GUI.Label(new Rect(x, y + 64f, w, 34f), b.p2d, new GUIStyle(bSmall) { fontSize = 12, wordWrap = true });
+            }
+            Box(new Rect(x, r.yMax - 50f, w, 1f), new Color(1f, 1f, 1f, 0.15f * a));
+            var fs = new GUIStyle(bPowName) { fontSize = 14, wordWrap = true };
+            fs.normal.textColor = new Color(c.r, c.g, c.b, a);
+            GUI.color = Color.white;
+            GUI.Label(new Rect(x, r.yMax - 42f, w, 30f), cd.foot, fs);
         }
 
         void DrawRoster(float VW, float VH)
