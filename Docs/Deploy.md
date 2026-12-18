@@ -26,7 +26,7 @@ Open http://localhost:8000 in Chrome. Check: the intro and info hub, the 3D city
 3. Zip the *contents* of `Builds/WebGL` (so `index.html` is at the top of the zip, not inside a folder):
    select `index.html`, `Build`, `TemplateData` → right-click → *Send to > Compressed (zipped) folder* → `PC-Man-Nexus-web.zip`.
 4. **Uploads > Upload files** → choose the zip → tick **This file will be played in the browser**.
-5. **Embed options**: viewport 1280 × 720, tick **Fullscreen button** and **Click to launch in fullscreen** is optional.
+5. **Embed options**: Embed in page, viewport **960 × 540** (16:9, same as the build), tick **Fullscreen button**; leave Mobile friendly off (keyboard game). The NexusFit WebGL template fills whatever frame itch gives it.
 6. Add a short description and 3–4 screenshots (`Claude outputs/` has some), set **Visibility: Public** (or *Restricted* with a password for the class), **Save**.
 7. Open the public page and play once in Chrome, Edge and Firefox.
 

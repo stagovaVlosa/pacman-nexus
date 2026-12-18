@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #080D1B; }
+    #unity-canvas { display: block; width: 100%; height: 100%; background: #080D1B; outline: none; }
+    #loading { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+               color: #00D9FF; font: 600 16px/1.4 sans-serif; letter-spacing: 2px; text-align: center; }
+    #bar { width: 260px; height: 6px; margin: 12px auto 0; background: #111A2E; border: 1px solid #00D9FF; }
+    #fill { width: 0; height: 100%; background: #00D9FF; }
+    #error { color: #FF3158; max-width: 80vw; }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <div id="loading">LOADING PC MAN – NEXUS<div id="bar"><div id="fill"></div></div><div id="error"></div></div>
+  <script>
+    var canvas = document.querySelector("#unity-canvas");
+    var config = {
+      arguments: [],
+      dataUrl: "Build/{{{ DATA_FILENAME }}}",
+      frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_THREADS
+      workerUrl: "Build/{{{ WORKER_FILENAME }}}",
+#endif
+#if USE_WASM
+      codeUrl: "Build/{{{ CODE_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+      symbolsUrl: "Build/{{{ SYMBOLS_FILENAME }}}",
+#endif
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+      productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+      productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+      matchWebGLToCanvasSize: true,
+      devicePixelRatio: 1
+    };
+    canvas.addEventListener("mousedown", function () { canvas.focus(); });
+    var script = document.createElement("script");
+    script.src = "Build/{{{ LOADER_FILENAME }}}";
+    script.onload = function () {
+      createUnityInstance(canvas, config, function (p) {
+        document.querySelector("#fill").style.width = (100 * p) + "%";
+      }).then(function () {
+        document.querySelector("#loading").remove();
+        canvas.focus();
+      }).catch(function (message) {
+        document.querySelector("#error").textContent = message;
+      });
+    };
+    document.body.appendChild(script);
+  </script>
+</body>
+</html>

@@ -772,7 +772,7 @@ namespace Nexus
         {
             if (bTag == null) CreateCinematicStyles();
             // designed for 1080p and scaled to any window (not clamped like the HUD, so nothing is cut off)
-            float W = Screen.width, H = Screen.height, k = Mathf.Max(0.35f, H / 1080f);
+            float W = Screen.width, H = Screen.height, k = Mathf.Max(0.35f, Mathf.Min(H / 1080f, W / 1920f)); // fit 1920x1080 inside any window, never crop the sides
             var saved = GUI.matrix;
             var scaled = Matrix4x4.Scale(new Vector3(k, k, 1f));
             GUI.matrix = scaled;

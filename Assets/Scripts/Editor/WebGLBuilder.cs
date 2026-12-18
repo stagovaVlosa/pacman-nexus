@@ -23,6 +23,13 @@ namespace Nexus.EditorTools
             PlayerSettings.WebGL.decompressionFallback = true;
             PlayerSettings.WebGL.dataCaching = true;
 
+            // itch.io: 16:9 embed (viewport 960 x 540 on the itch page). The NexusFit
+            // template makes the canvas fill the frame, so itch's fullscreen button
+            // and any viewport size work without cropping or a footer bar.
+            PlayerSettings.defaultWebScreenWidth = 960;
+            PlayerSettings.defaultWebScreenHeight = 540;
+            PlayerSettings.WebGL.template = "PROJECT:NexusFit";
+
             var scenes = EditorBuildSettings.scenes
                 .Where(s => s.enabled)
                 .Select(s => s.path)
